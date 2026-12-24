@@ -84,6 +84,8 @@ export function AskProvider({ children }: { children: React.ReactNode }) {
     <AskCtx.Provider value={ask}>
       {children}
       {o && (
+        // Rendered outside the app shell, so re-enter the .crm style scope.
+        <div className="crm crmAskLayer">
         <Modal title={o.title} onClose={() => close(null)} small>
           <form
             className="crmForm one"
@@ -118,6 +120,7 @@ export function AskProvider({ children }: { children: React.ReactNode }) {
             </footer>
           </form>
         </Modal>
+        </div>
       )}
     </AskCtx.Provider>
   );

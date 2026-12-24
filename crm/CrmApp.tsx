@@ -32,7 +32,7 @@ import {
   type Stage,
 } from "./api";
 import { Skyline } from "./art";
-import { AskProvider, ErrorBox, Spinner, Toasts, useDebounced } from "./ui";
+import { AskProvider, ErrorBox, Spinner, Toasts, useAsk, useDebounced } from "./ui";
 import { SessionCtx, hasPerm, type Session } from "./session";
 import Sidebar from "./Sidebar";
 import "./crm.css";
@@ -197,6 +197,29 @@ function Login({ onDone }: { onDone: () => void }) {
         </Link>
       </div>
     </div>
+  );
+}
+
+// Sign-out asks first, so a stray tap doesn't end the session.
+function SignOut({ onConfirm }: { onConfirm: () => void }) {
+  const ask = useAsk();
+  return (
+    <button
+      className="crmGhost"
+      aria-label="Sign out"
+      title="Sign out"
+      onClick={async () => {
+        const ok = await ask({
+          title: "Sign out?",
+          body: "You will need to sign in again to use the CRM.",
+          confirmLabel: "Sign out",
+          danger: true,
+        });
+        if (ok) onConfirm();
+      }}
+    >
+      <LogOut size={16} />
+    </button>
   );
 }
 
@@ -494,13 +517,7 @@ export default function CrmApp() {
                   <b>{u.name}</b>
                   <small>{session.roleLabel}</small>
                 </div>
-                <button
-                  className="crmGhost"
-                  aria-label="Sign out"
-                  onClick={out}
-                >
-                  <LogOut size={16} />
-                </button>
+                <SignOut onConfirm={out} />
               </div>
             </div>
             <div className="crmTop">

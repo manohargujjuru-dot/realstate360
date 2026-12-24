@@ -2239,3 +2239,15 @@
   .crm .crmRow{flex-wrap:wrap;max-width:100%;min-width:0}
   .crm .crmRow select,.crm .crmRow input{max-width:100%;min-width:0}
 }
+
+/* Confirm dialogs render outside the shell; this wrapper only re-scopes styles. */
+.crm.crmAskLayer {
+  position: static;
+  inset: auto;
+  overflow: visible;
+  background: none;
+  z-index: auto;
+}
+.crm.crmAskLayer .crmModalBack {
+  z-index: 200;
+}

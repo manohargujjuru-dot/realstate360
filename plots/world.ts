@@ -298,7 +298,10 @@ export function buildWorld(
   const cube = new T.BoxGeometry(),
     leaf = new T.IcosahedronGeometry(0.5, 1),
     trunk = new T.CylinderGeometry(0.32, 0.56, 1, 9),
-    palm = frond();
+    palm = frond(),
+    // Eye-level only: barked trunks/branches and ringed palm trunks.
+    bark = new T.CylinderGeometry(0.34, 0.6, 1, 10, 3),
+    palmTrunk = new T.CylinderGeometry(0.4, 0.56, 1, 10, 10);
   const batches = new Map<
     T.BufferGeometry,
     { matrix: T.Matrix4; color: T.Color }[]
@@ -325,6 +328,66 @@ export function buildWorld(
       .get(geo)!
       .push({ matrix: object.matrix.clone(), color: new T.Color(color) });
   }
+  // Photographic trees for eye-level views: a tapered, slightly leaning trunk,
+  // branches into the crown, and a layered canopy that is darker underneath.
+  function realTree(x: number, z: number, size: number, isPalm: boolean) {
+    const barkTone = [0x6b5540, 0x5d4a38, 0x75604a][Math.floor(rand() * 3)];
+    if (isPalm) {
+      const h = size * (1.05 + rand() * 0.25),
+        lean = (rand() - 0.5) * 0.16,
+        dir = rand() * Math.PI * 2;
+      const topX = x - Math.sin(lean) * h * Math.cos(dir),
+        topZ = z + Math.sin(lean) * h * Math.sin(dir);
+      part(palmTrunk, 0x8a7458, (x + topX) / 2, h / 2, (z + topZ) / 2, size * 0.05, h, size * 0.05, dir, lean);
+      const fronds = 20 + Math.floor(rand() * 6);
+      for (let j = 0; j < fronds; j++) {
+        const l = size * (0.4 + rand() * 0.24),
+          old = j % 7 === 0;
+        part(
+          palm,
+          old ? 0x8c7a3f : [0x4f6e22, 0x5b7b2a, 0x6c8536, 0x3c5c22][j % 4],
+          topX, h, topZ, l, l, l,
+          j * 2.399 + rand() * 0.3,
+          old ? -0.55 - rand() * 0.3 : (j / fronds - 0.46) * 1.35,
+        );
+      }
+      for (let k = 0; k < 5; k++) {
+        const a = k * 1.3 + rand();
+        part(leaf, 0x6b5a2a, topX + Math.cos(a) * size * 0.035, h - size * 0.03, topZ + Math.sin(a) * size * 0.035, size * 0.05, size * 0.06, size * 0.05);
+      }
+      return;
+    }
+    const h = size * (0.42 + rand() * 0.12);
+    const lean = (rand() - 0.5) * 0.08,
+      dir = rand() * Math.PI * 2;
+    part(bark, barkTone, x, h / 2, z, size * 0.05, h, size * 0.05, dir, lean);
+    const crown = h + size * 0.22;
+    const branches = 4 + Math.floor(rand() * 2);
+    for (let k = 0; k < branches; k++) {
+      const yaw = (k / branches) * Math.PI * 2 + rand() * 0.6,
+        tilt = 0.45 + rand() * 0.4,
+        len = size * (0.26 + rand() * 0.12),
+        by = h * (0.72 + rand() * 0.2);
+      const dx = -Math.sin(tilt) * Math.cos(yaw),
+        dz = Math.sin(tilt) * Math.sin(yaw);
+      part(bark, barkTone, x + (dx * len) / 2, by + (Math.cos(tilt) * len) / 2, z + (dz * len) / 2, size * 0.022, len, size * 0.022, yaw, tilt);
+    }
+    const R = size * (0.4 + rand() * 0.08),
+      Ry = size * (0.3 + rand() * 0.06),
+      clumps = 30;
+    for (let j = 0; j < clumps; j++) {
+      const a = j * 2.399 + rand() * 0.4,
+        v = rand() * 2 - 1,
+        ring = Math.sqrt(1 - v * v),
+        r = 0.55 + rand() * 0.45;
+      const cy = crown + v * Ry * r;
+      // Lower and inner clumps are in the canopy's own shade.
+      const shade = (v + 1) / 2;
+      const color = new T.Color(0x34501f).lerp(new T.Color(0x86a64c), shade * 0.85 + rand() * 0.15);
+      const l = size * (0.16 + rand() * 0.15);
+      part(leaf, color.getHex(), x + Math.cos(a) * ring * R * r, cy, z + Math.sin(a) * ring * R * r, l, l * 0.9, l, a);
+    }
+  }
   function tree(x: number, z: number, size: number, isPalm: boolean) {
     if (displayModel) {
       x = T.MathUtils.clamp(x, 14, 1330);
@@ -339,6 +402,10 @@ export function buildWorld(
         (x > 1320 && z > 525 && z < 747)
       )
         return;
+    }
+    if (real) {
+      realTree(x, z, size, isPalm);
+      return;
     }
     const h = size * (isPalm ? 1.15 : 0.68);
     part(trunk, 0x836548, x, h / 2, z, size * 0.065, h, size * 0.065);
@@ -411,6 +478,16 @@ export function buildWorld(
       yaw = -Math.atan2(b[1] - a[1], b[0] - a[0]);
     part(cube, 0xc7b59a, x, 1.37, z, l, 2.74, 1.38, yaw);
     part(cube, 0xfff4d8, x, 2.84, z, l + 0.1, 0.32, 1.67, yaw);
+    if (real) {
+      // Plinth course at the foot of the wall, and pillars at regular spacing.
+      part(cube, 0x9c8a6c, x, 0.24, z, l + 0.04, 0.48, 1.62, yaw);
+      const n = Math.max(1, Math.round(l / 11));
+      for (let k = 0; k <= n; k++) {
+        const [px, pz] = mid(a, b, k / n);
+        part(cube, 0xcdb99b, px, 1.6, pz, 1.75, 3.2, 1.95, yaw);
+        part(cube, 0xf1e3c5, px, 3.3, pz, 2.05, 0.24, 2.25, yaw);
+      }
+    }
   }
   for (const p of plots) {
     if (!closeup) {
@@ -571,23 +648,62 @@ export function buildWorld(
       }),
       parts.length,
     );
+    if (real && (geo === bark || geo === palmTrunk)) {
+      const palmy = geo === palmTrunk;
+      mesh.material.onBeforeCompile = (shader) => {
+        shader.vertexShader =
+          "varying vec3 barkLocal;\n" +
+          shader.vertexShader.replace(
+            "#include <begin_vertex>",
+            "#include <begin_vertex>\nbarkLocal=position;",
+          );
+        shader.fragmentShader =
+          "varying vec3 barkLocal;\n" +
+          shader.fragmentShader.replace(
+            "#include <color_fragment>",
+            palmy
+              ? `#include <color_fragment>
+           float ringV=abs(fract(barkLocal.y*34.)-.5);
+           diffuseColor.rgb*=mix(.62,1.05,smoothstep(.12,.42,ringV));
+           diffuseColor.rgb*=mix(.8,1.,smoothstep(-.5,.2,barkLocal.y));`
+              : `#include <color_fragment>
+           float ang=atan(barkLocal.z,barkLocal.x);
+           float fis=fract(sin(floor(ang*5.)*91.7+floor(barkLocal.y*9.)*13.1)*4375.5);
+           float groove=smoothstep(.0,.25,abs(fract(ang*2.55+barkLocal.y*.6)-.5));
+           diffuseColor.rgb*=(.72+fis*.22)*mix(.6,1.,groove);`,
+          );
+      };
+    }
     if (closeup && geo === cube) {
       mesh.material.onBeforeCompile = (shader) => {
         shader.vertexShader =
-          "varying vec3 stonePosition;\n" +
+          "varying vec3 stonePosition;\nvarying vec2 stoneLocal;\n" +
           shader.vertexShader.replace(
             "#include <project_vertex>",
-            "#include <project_vertex>\nstonePosition=(instanceMatrix*vec4(transformed,1.)).xyz;",
+            "#include <project_vertex>\nstonePosition=(instanceMatrix*vec4(transformed,1.)).xyz;\nstoneLocal=vec2(transformed.x*length(instanceMatrix[0].xyz),transformed.z*length(instanceMatrix[2].xyz));",
           );
         shader.fragmentShader =
-          "varying vec3 stonePosition;\n" +
+          "varying vec3 stonePosition;\nvarying vec2 stoneLocal;\n" +
           shader.fragmentShader.replace(
             "#include <color_fragment>",
             `#include <color_fragment>
            vec3 st=stonePosition;
            float grain=fract(sin(dot(floor(st*21.),vec3(12.138,13.225,7.411)))*1347.523);
            float patina=sin(st.y*15.+sin(st.x*1.23+st.z*2.15))*0.026;
-           diffuseColor.rgb *= (0.925+grain*0.14+patina)*mix(.71,1.,smoothstep(.0,1.5,st.y));`,
+           diffuseColor.rgb *= (0.925+grain*0.14+patina)*mix(.71,1.,smoothstep(.0,1.5,st.y));
+           ${real ? `
+           // Block courses with mortar joints, staggered every other course.
+           float along=stoneLocal.x+stoneLocal.y;
+           float course=st.y/.44;
+           float row=floor(course);
+           float bx=fract(along/1.05+mod(row,2.)*.5);
+           float joint=max(1.-smoothstep(.0,.07,fract(course)),1.-smoothstep(.0,.035,min(bx,1.-bx)));
+           float block=fract(sin(row*17.3+floor(along/1.05+mod(row,2.)*.5)*7.1)*9341.7);
+           diffuseColor.rgb*=mix(.94+block*.1,.78,joint);
+           // Rain streaks below the coping and damp/moss at the foot.
+           float streak=fract(sin(floor(along*3.)*12.9898)*43758.5)*smoothstep(1.4,2.6,st.y)*(1.-smoothstep(2.6,2.7,st.y));
+           diffuseColor.rgb*=1.-streak*.12;
+           diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.86,.66),(1.-smoothstep(.05,.7,st.y))*.5);` : ""}`,
           );
       };
     }
