@@ -61,6 +61,102 @@ const Reports = P(() => import("./pages/Reports"));
 const Team = P(() => import("./pages/Team"));
 const Settings = P(() => import("./pages/Settings"));
 
+function BuildScene() {
+  const tower = (x: number, w: number, h: number, fill: string, id: string) => (
+    <g key={id}>
+      <rect x={x} y={600 - h} width={w} height={h} fill={fill} />
+      <rect x={x} y={600 - h} width={w} height={h} fill="url(#win)" />
+      <rect x={x - 4} y={600 - h - 8} width={w + 8} height={8} fill="#1d3a57" />
+    </g>
+  );
+  return (
+    <svg className="royalScene" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <pattern id="win" width="22" height="30" patternUnits="userSpaceOnUse">
+          <rect x="5" y="7" width="11" height="15" rx="1.5" fill="#efd19c" opacity=".78" />
+        </pattern>
+        <pattern id="winDim" width="22" height="30" patternUnits="userSpaceOnUse">
+          <rect x="5" y="7" width="11" height="15" rx="1.5" fill="#6f8fb0" opacity=".35" />
+        </pattern>
+        <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#10263b" />
+          <stop offset="1" stopColor="#081522" />
+        </linearGradient>
+      </defs>
+      <g opacity=".5">{tower(620, 70, 240, "#12293f", "b1")}{tower(940, 64, 200, "#12293f", "b2")}</g>
+      {/* completed towers (right) */}
+      <g>
+        {tower(1010, 96, 330, "#17324d", "c1")}
+        <rect x="1054" y="244" width="8" height="26" fill="#1d3a57" />
+        {tower(1130, 120, 430, "#1a3956", "c2")}
+        <path d="M1130 170 1190 130 1250 170Z" fill="#1d3a57" />
+        {tower(1270, 84, 270, "#17324d", "c3")}
+        {tower(1370, 110, 360, "#1a3956", "c4")}
+        <rect x="1421" y="226" width="8" height="34" fill="#1d3a57" />
+        {tower(1490, 90, 220, "#17324d", "c5")}
+      </g>
+      {/* finished villas */}
+      <g>
+        {[0, 1, 2].map((i) => (
+          <g key={i} transform={`translate(${760 + i * 80} 0)`}>
+            <rect x="0" y="520" width="62" height="80" fill="#1a3956" />
+            <path d="M-6 520 31 486 68 520Z" fill="#244764" />
+            <rect x="10" y="540" width="14" height="18" fill="#efd19c" opacity=".8" />
+            <rect x="38" y="540" width="14" height="18" fill="#efd19c" opacity=".8" />
+            <rect x="26" y="566" width="12" height="34" fill="#0f2236" />
+          </g>
+        ))}
+      </g>
+      {/* under construction (left) */}
+      <g>
+        {/* tower crane */}
+        <g stroke="#e6b85c" strokeWidth="3" fill="none">
+          <path d="M210 600V90M226 600V90M210 120 226 100M210 170 226 150M210 220 226 200M210 270 226 250M210 320 226 300M210 370 226 350M210 420 226 400M210 470 226 450M210 520 226 500M210 570 226 550" />
+          <path d="M100 90H430M218 40 100 90M218 40 430 90M218 40V90" />
+          <path d="M100 90V110H150V90" fill="#e6b85c" opacity=".7" />
+          <path d="M380 90V230" strokeWidth="1.5" />
+          <path d="M370 230H390V246H370Z" fill="#e6b85c" />
+        </g>
+        <rect x="203" y="22" width="30" height="18" fill="#e6b85c" opacity=".85" />
+        {/* building frame */}
+        <g>
+          <rect x="270" y="360" width="190" height="240" fill="#102740" />
+          <rect x="270" y="360" width="190" height="240" fill="url(#winDim)" opacity=".7" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <rect key={i} x="262" y={590 - i * 30} width="206" height="6" fill="#2a4a6b" />
+          ))}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <rect key={i} x={266 + i * 49} y="268" width="7" height="332" fill="#2a4a6b" />
+          ))}
+          <path d="M262 268H468" stroke="#e6b85c" strokeWidth="3" />
+          {/* scaffolding cross-bracing */}
+          <g stroke="#e6b85c" strokeOpacity=".55" strokeWidth="1.5">
+            <path d="M270 360 466 600M466 360 270 600M270 300 466 360M270 360 466 420" />
+          </g>
+        </g>
+        {/* second frame, earlier stage */}
+        <g>
+          {[0, 1, 2].map((i) => (
+            <rect key={i} x="510" y={560 - i * 40} width="120" height="6" fill="#2a4a6b" />
+          ))}
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x={510 + i * 38} y="440" width="7" height="160" fill="#2a4a6b" />
+          ))}
+        </g>
+        {/* materials & barrier */}
+        <g>
+          <rect x="30" y="566" width="90" height="34" fill="#e6b85c" opacity=".85" />
+          <path d="M30 566h90M30 578h90" stroke="#0b1a2a" strokeWidth="2" />
+          <path d="M140 600 160 548 180 600Z" fill="#c9893a" opacity=".9" />
+          <path d="M150 600h20" stroke="#fff" strokeWidth="3" />
+        </g>
+      </g>
+      <rect x="0" y="596" width="1600" height="4" fill="#1d3a57" />
+      <rect x="0" y="600" width="1600" height="0" fill="url(#ground)" />
+    </svg>
+  );
+}
+
 const quick = Object.values(
   import.meta.glob("./demoLogins.local.ts", { eager: true }) as Record<
     string,
@@ -83,23 +179,12 @@ function Login({ onDone }: { onDone: () => void }) {
   const [ok, setOk] = useState(false);
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
-  const [shake, setShake] = useState(0);
   const [tag, setTag] = useState(0);
   const [picked, setPicked] = useState("");
-  const card = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const t = setInterval(() => setTag((n) => (n + 1) % taglines.length), 4200);
     return () => clearInterval(t);
   }, []);
-  function move(e: React.PointerEvent<HTMLDivElement>) {
-    const r = e.currentTarget.getBoundingClientRect(),
-      x = (e.clientX - r.left) / r.width - 0.5,
-      y = (e.clientY - r.top) / r.height - 0.5;
-    e.currentTarget.style.setProperty("--mx", e.clientX - r.left + "px");
-    e.currentTarget.style.setProperty("--my", e.clientY - r.top + "px");
-    if (card.current && !matchMedia("(prefers-reduced-motion:reduce)").matches)
-      card.current.style.transform = `perspective(1100px) rotateY(${x * 5}deg) rotateX(${-y * 4}deg)`;
-  }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -115,44 +200,14 @@ function Login({ onDone }: { onDone: () => void }) {
       setTimeout(onDone, 650);
     } catch (x) {
       setErr((x as Error).message);
-      setShake((n) => n + 1);
     } finally {
       setBusy(false);
     }
   }
   return (
-    <div
-      className="royalLogin"
-      onPointerMove={move}
-      onPointerLeave={() => {
-        if (card.current) card.current.style.transform = "";
-      }}
-    >
-      <div className="royalGlow" aria-hidden="true" />
-      <div className="royalMotes" aria-hidden="true">
-        {Array.from({ length: 18 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: ((i * 53) % 100) + "%",
-              animationDelay: -((i * 1.7) % 14) + "s",
-              animationDuration: 11 + (i % 6) * 2 + "s",
-              width: 2 + (i % 3) + "px",
-              height: 2 + (i % 3) + "px",
-            }}
-          />
-        ))}
-      </div>
-      <svg className="royalSky" viewBox="0 0 1200 260" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
-        <path d="M0 260V190h60v-50h50v60h40v-90h56v110h46v-70h60v90h50V120h64v140h44v-80h56v60h48v-110h60v130h52v-60h58v90h60v-100h52v120h46v-70h60v70h60v-130h50v130h40v-60h56v60h46V170h60v90Z" />
-      </svg>
-      <div
-        ref={card}
-        key={shake}
-        className={
-          "royalCard" + (shake ? " shake" : "") + (ok ? " done" : "")
-        }
-      >
+    <div className="royalLogin">
+      <BuildScene />
+      <div className={"royalCard" + (ok ? " done" : "")}>
         <div className="royalCrest">
           <svg viewBox="0 0 54 50" fill="none" stroke="currentColor" strokeWidth="2.2">
             <path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z" />

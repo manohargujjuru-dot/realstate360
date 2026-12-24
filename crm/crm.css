@@ -2152,3 +2152,9 @@
 .royalLogin .royalQuick button.on,.royalLogin .royalQuick button:hover{background:#efd19c1c!important;border-color:#efd19c!important}
 .royalLogin a.royalBack{color:#efd19cb0}
 .royalLogin .royalTag,.royalLogin .royalCrest b{color:#f7e9c8}
+
+.royalLogin .royalScene{position:absolute;left:0;right:0;bottom:0;width:100%;height:68vh;min-height:360px;pointer-events:none}
+.royalLogin .royalCard{transition:none;animation:royalIn .6s ease-out both}
+.royalLogin .royalCard:before{animation:none;background:#efd19c55}
+.royalLogin .royalCard.done{animation:royalOut .5s forwards}
+.royalLogin .royalBtn:before{display:none}
