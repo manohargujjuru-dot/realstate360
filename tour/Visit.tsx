@@ -12,6 +12,7 @@ import {
   Minus,
   Plus,
   Move3d,
+  Map as MapIcon,
 } from "lucide-react";
 import type { Flat } from "./data";
 import { furnished } from "./home";
@@ -85,6 +86,10 @@ export default function Visit({ flat, block, close, choose }: Options) {
     [current, setCurrent] = useState(-1),
     [playing, setPlaying] = useState(false);
   const [pausedView, setPausedView] = useState(false);
+  // The floor plan starts closed on phones so it never covers the view.
+  const [planOpen, setPlanOpen] = useState(
+    () => !matchMedia("(max-width: 820px), (pointer: coarse)").matches,
+  );
   const [activeRoom, setActiveRoom] = useState("");
   const send = useRef<Action>(() => {});
   const pick = useRef(choose);
@@ -790,7 +795,16 @@ export default function Visit({ flat, block, close, choose }: Options) {
         </div>
       ) : (
         <div className="av-controls">
-          {floorPlan && (
+          {floorPlan && !planOpen && (
+            <button
+              className="av-plan-toggle"
+              aria-expanded="false"
+              onClick={() => setPlanOpen(true)}
+            >
+              <MapIcon size={15} /> Plan
+            </button>
+          )}
+          {floorPlan && planOpen && (
             <div
               className="av-minimap"
               aria-label="Walkthrough floor plan. Drag to move, double-click to reset"
@@ -835,6 +849,14 @@ export default function Visit({ flat, block, close, choose }: Options) {
               }}
             >
               <div className="av-minimap-title">
+                <button
+                  className="av-plan-close"
+                  aria-label="Hide floor plan"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => setPlanOpen(false)}
+                >
+                  <X size={14} />
+                </button>
                 <span>
                   FLOOR PLAN <i>drag to move</i>
                 </span>

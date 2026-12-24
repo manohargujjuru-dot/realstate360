@@ -1292,3 +1292,58 @@ header nav a[href="#/properties"] {
     border-left: 0;
   }
 }
+
+/* ===== Compact cards (phone list + homepage rows): icon-only overlays ===== */
+@media (max-width: 960px) {
+  .collection .tourPhoto .cardTours,
+  .asList .tourPhoto .cardTours {
+    left: 7px;
+    right: auto;
+    bottom: 7px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .collection .tourPhoto .cardTour,
+  .asList .tourPhoto .cardTour {
+    width: 36px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .collection .tourPhoto .cardTour svg,
+  .asList .tourPhoto .cardTour svg {
+    display: block;
+  }
+  .collection .tourPhoto .tourLabel,
+  .asList .tourPhoto .tourLabel {
+    display: none;
+  }
+  .collection .tourPhoto .saveBtn,
+  .asList .tourPhoto .saveBtn {
+    top: 7px;
+    right: 7px;
+    width: 34px;
+    height: 34px;
+  }
+  .collection .tourPhoto .saveBtn.mapBtn,
+  .asList .tourPhoto .saveBtn.mapBtn {
+    top: 47px;
+  }
+  .collection .tourPhoto .saveBtn svg,
+  .asList .tourPhoto .saveBtn svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+/* Properties toolbar: keep "3 properties" on one line. */
+.tools > strong {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .tools { flex-wrap: wrap; row-gap: 10px; }
+  .tools > strong { flex-basis: 100%; margin-right: 0; }
+}

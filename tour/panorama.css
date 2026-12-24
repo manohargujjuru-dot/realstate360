@@ -271,3 +271,13 @@
   fill: #ffe2a8;
   font-weight: 800;
 }
+
+/* Smaller plan and room card everywhere; compact on phones. */
+.av-pano-floorplan { width: min(320px, 32vw); }
+@media (max-width: 720px) {
+  .av-pano-floorplan { width: min(230px, 64vw); padding: 8px; bottom: 64px; }
+  .av-pano-floorplan i { display: none; }
+  .av-pano-card { max-width: 58vw; padding: 10px 12px; }
+  .av-pano-title { font-size: 20px; line-height: 1.1; }
+  .av-pano-crumbs { font-size: 9px; }
+}

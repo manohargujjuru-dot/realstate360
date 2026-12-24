@@ -25,7 +25,8 @@ const TABS = [
   ["completed", "Completed"],
 ];
 export default function FollowUps() {
-  const { team } = useSession();
+  const session = useSession();
+  const { team } = session;
   const can = useCan();
   const ask = useAsk();
   const toast = useToast();
@@ -183,8 +184,28 @@ export default function FollowUps() {
             ...(can("lead:assign") ? [assigneeField(team)] : []),
           ]}
           onSubmit={async (v) => {
-            await post("/followups", clean(v));
-            toast("Follow-up added");
+            const body = clean(v);
+            const made = await post<{ id: string; assigned_to?: string }>("/followups", body);
+            // Show the tab the new follow-up actually lands in (the default due
+            // date is tomorrow, so it would otherwise be hidden under "Today").
+            const due = body.due_at ? new Date(String(body.due_at)) : null;
+            const now = new Date();
+            const next = !due
+              ? "pending"
+              : due < now
+                ? "overdue"
+                : due.toDateString() === now.toDateString()
+                  ? "today"
+                  : "upcoming";
+            // Assigned to someone else (explicitly or via the customer's agent):
+            // include the team's follow-ups so it stays visible.
+            const owner = made?.assigned_to || body.assigned_to;
+            if (owner && owner !== session.user.id) setMine(false);
+            setBucket(next);
+            toast(
+              "Follow-up added" +
+                (next !== bucket ? " · showing " + (TABS.find((t) => t[0] === next)?.[1] || next) : ""),
+            );
             setAdd(false);
             list.reload();
           }}

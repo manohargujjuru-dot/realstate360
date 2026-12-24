@@ -65,7 +65,10 @@ export default function PanoramaTour({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [fallbackNote, setFallbackNote] = useState("");
-  const [showPlan, setShowPlan] = useState(true);
+  // Closed by default on phones so the plan never covers the panorama.
+  const [showPlan, setShowPlan] = useState(
+    () => !matchMedia("(max-width: 820px), (pointer: coarse)").matches,
+  );
   const [yawDeg, setYawDeg] = useState(0);
   // Floor-plan panel can be dragged by its header; the offset is clamped to the screen.
   const planBox = useRef<HTMLDivElement | null>(null);

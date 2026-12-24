@@ -23,9 +23,12 @@ export function Launch({
       : project === "indohouse"
         ? "/tour/sunset-community"
         : base;
+  const label = land ? "Plot view" : isPhoto ? "Photo tour" : "Virtual tour";
   return (
     <Link
       className={"tourLaunch " + className}
+      aria-label={label}
+      title={label}
       to={target}
       state={{
         origin: loc.pathname + loc.search,
@@ -42,7 +45,7 @@ export function Launch({
       ) : (
         <Box size={18} />
       )}
-      {land ? "Plot view" : isPhoto ? "Photo tour" : "Virtual tour"}
+      <span className="tourLabel">{label}</span>
     </Link>
   );
 }

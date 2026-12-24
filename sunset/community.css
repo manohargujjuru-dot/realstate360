@@ -239,3 +239,22 @@
 @media(max-width:760px){.house-choices .villa-start{grid-column:1/-1}.house-choices .arrival-primary{padding-inline:5px}}
 @media(max-height:590px){.vo-title span,.vo-bar p,.vo-title h1{display:none}.vo-tools{display:block;right:2%;bottom:67px;transform:none}.vo-bar{padding:0 2% 8px}.villa-orbit button{padding:0 7px;min-height:36px;min-width:36px}}
 .walk-map svg{max-height:30dvh}
+
+/* Direction controls: arrow icons only (labels stay as tooltips / screen-reader names). */
+.av-manual-row button,
+.av-visit button[aria-label="Turn left"],
+.av-visit button[aria-label="Turn right"],
+.garden-pad button[aria-label] {
+  width: 46px;
+  min-width: 46px;
+  height: 42px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+}
+.garden-pad button[aria-label="Reset garden"] { width: auto; padding: 0 12px; gap: 6px; }
+@media (max-width: 600px) {
+  .av-manual-row button,
+  .av-visit button[aria-label="Turn left"],
+  .av-visit button[aria-label="Turn right"] { width: 42px; min-width: 42px; height: 40px; }
+}

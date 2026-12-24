@@ -828,6 +828,7 @@ export default function LeadPage() {
           onSubmit={async (v) => {
             await post("/followups", clean({ ...v, lead_id: l.id }));
             toast("Follow-up added");
+            setTab("followups");
             done();
           }}
         />

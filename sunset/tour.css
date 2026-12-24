@@ -1190,3 +1190,17 @@
 .av-visit .av-play:hover {
   background: #f4d39f;
 }
+
+/* Phones: room buttons in one scrollable row so they don't cover the view. */
+@media (max-width: 820px) {
+  .av-visit .av-guide { display: none; }
+  .av-visit .av-destinations {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .av-visit .av-destinations::-webkit-scrollbar { display: none; }
+  .av-visit .av-destinations button { flex: none; white-space: nowrap; }
+}

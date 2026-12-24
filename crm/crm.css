@@ -2251,3 +2251,35 @@
 .crm.crmAskLayer .crmModalBack {
   z-index: 200;
 }
+
+/* Never let the CRM page pan sideways (e.g. with large system font sizes);
+   wide tables keep their own horizontal scroll inside .crmTableWrap. */
+.crm.crmShell { overflow-x: hidden; }
+.crm .crmMain { max-width: 100vw; overflow-x: clip; }
+.crm .crmTableWrap { max-width: 100%; overflow-x: auto; }
+@media (max-width: 600px) {
+  .crm .crmFilters > * { min-width: 0; max-width: 100%; }
+  .crm .crmHead { flex-wrap: wrap; }
+}
+
+/* ===== Phone tables, tabs and page headers ===== */
+@media (max-width: 600px) {
+  .crm .crmTabs { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .crm .crmTabs::-webkit-scrollbar { display: none; }
+  .crm .crmTabs button { flex: none; white-space: nowrap; padding: 8px 12px; font-size: 14px; }
+  .crm .crmTable th,
+  .crm .crmTable td { padding: 10px 10px; }
+  .crm .crmTable th { font-size: 11px; letter-spacing: 0.06em; }
+  /* Names never break one word per line. */
+  .crm .crmTable td:first-child { min-width: 128px; }
+  .crm .crmTable td:first-child b,
+  .crm .crmTable td:first-child a { white-space: normal; word-break: normal; }
+  /* Inline controls in table cells (status, assignee pickers) stay compact. */
+  .crm .crmTable td select,
+  .crm .crmTable td .crmCombo { max-width: 140px; min-width: 110px; font-size: 13px; }
+  .crm .crmHead h1 { font-size: 24px; }
+  .crm .crmHead .crmBtn { padding: 8px 12px; font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .crm .crmTable td select { width: 128px !important; max-width: 128px !important; min-width: 0 !important; padding-right: 24px; }
+}

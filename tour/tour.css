@@ -1364,3 +1364,56 @@
     display: none;
   }
 }
+
+/* ===== Walkthrough controls: keep the view clear ===== */
+.av-minimap { width: min(270px, 30vw); }
+.av-minimap-title { position: relative; padding-right: 26px; }
+.av-visit .av-plan-close {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.av-visit .av-plan-toggle {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #07151de8;
+}
+/* Touch screens: drag to look, tap the floor or "Hold to walk" — no arrow pad. */
+@media (pointer: coarse) {
+  .av-visit .av-movement { display: none; }
+}
+@media (max-width: 820px) {
+  .av-minimap { width: min(200px, 52vw); padding: 8px; }
+  .av-minimap-title strong { font-size: 13px; }
+  .av-minimap-title i { display: none; }
+  .av-visit .av-guide { display: none; }
+  .av-controls { gap: 8px; padding-top: 30px; }
+  /* Rooms: one row that scrolls sideways instead of three stacked rows. */
+  .av-visit .av-destinations {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .av-visit .av-destinations::-webkit-scrollbar { display: none; }
+  .av-visit .av-destinations button { flex: none; white-space: nowrap; min-height: 36px; }
+  .av-movement { grid-template-columns: repeat(3, 38px); }
+  .av-movement button { width: 38px; height: 34px; min-height: 34px; }
+  .av-controlrow button { min-height: 40px; }
+}
+.av-tour .av-visit .av-plan-close { background: #ffffff14; color: #f4e3c4; border: 1px solid #dfc39366; }
+.av-tour .av-visit .av-plan-close svg { stroke: currentColor; fill: none; }

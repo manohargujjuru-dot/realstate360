@@ -1286,3 +1286,10 @@ footer .textlink:hover {
     animation: none;
   }
 }
+
+/* No sideways panning on phones anywhere on the site. "clip" (not "hidden")
+   keeps sticky headers working. */
+html,
+body {
+  overflow-x: clip;
+}

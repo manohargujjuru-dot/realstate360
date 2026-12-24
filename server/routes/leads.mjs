@@ -420,9 +420,9 @@ export function leadsRoutes(api) {
       }
       if (assignee !== req.user.id) await notify(db, [assignee], "followup_due", "Follow-up assigned: " + b.title, b.due_at ? b.due_at.toISOString() : null, "/crm/followups");
       await audit(db, req, "create", "followup", rows[0].id);
-      return rows[0].id;
+      return { id: rows[0].id, assigned_to: assignee };
     });
-    res.status(201).json({ id: out });
+    res.status(201).json(out);
   }));
   r.patch("/followups/:id", need("followup:update"), wrap(async (req, res) => {
     const id = Number(req.params.id);

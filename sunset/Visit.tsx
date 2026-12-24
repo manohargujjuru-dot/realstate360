@@ -878,7 +878,7 @@ export default function Visit({ planImage,flat, block, close, choose, communityM
             {walk&&<button disabled={climbing} className="render-switch" onClick={()=>switchView(!photoMode)}>{photoMode?"3D model":"Furnished walk"}</button>}
             {walk&&photoMode&&softwareFallback&&<button aria-pressed={hd} title="Keep high resolution during movement. May reduce frame rate." onClick={()=>{send.current("quality",hd?0:1);setHD(!hd)}}>{hd?"HD on":"HD"}</button>}
             {walk&&photoMode&&photoRoom!=="Garden"&&<button disabled={climbing} onClick={()=>{resumeAfterPhoto.current=playing;if(playing)send.current("toggle");setInspect(true)}}>Room photo</button>}
-            {(communityMode || softwareFallback) && <button aria-label="Turn left" onClick={()=>send.current("left")}><RotateCcw size={17}/> Turn left</button>}
+            {(communityMode || softwareFallback) && <button aria-label="Turn left" title="Turn left" onClick={()=>send.current("left")}><RotateCcw size={17}/></button>}
             {flat && (
               <button
                 disabled={climbing} aria-label="Replay entrance"
@@ -938,11 +938,11 @@ export default function Visit({ planImage,flat, block, close, choose, communityM
                 </button>
               </>
             ) : null}
-            {(communityMode || softwareFallback) && <button aria-label="Turn right" onClick={()=>send.current("right")}><RotateCcw size={17} style={{transform:"scaleX(-1)"}}/> Turn right</button>}
+            {(communityMode || softwareFallback) && <button aria-label="Turn right" title="Turn right" onClick={()=>send.current("right")}><RotateCcw size={17} style={{transform:"scaleX(-1)"}}/></button>}
           </div>
           {communityMode==="walk"&&<div className="av-manual-row">
             {
-            ([["Step left",3,ArrowLeft],["Walk forward",1,ArrowUp],["Walk backward",2,ArrowDown],["Step right",4,ArrowRight]] as const).map(([label,value,Icon])=><button key={label} aria-label={label} title={label} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);send.current("move",value)}} onPointerUp={()=>send.current("move",0)} onPointerCancel={()=>send.current("move",0)} onLostPointerCapture={()=>send.current("move",0)} onClick={e=>{if(e.detail===0)send.current("step",value)}} onKeyDown={e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)send.current("move",value)}}} onKeyUp={e=>{if(e.key===" "||e.key==="Enter")send.current("move",0)}} onBlur={()=>send.current("move",0)}><Icon size={17}/><span>{label}</span></button>)}
+            ([["Step left",3,ArrowLeft],["Walk forward",1,ArrowUp],["Walk backward",2,ArrowDown],["Step right",4,ArrowRight]] as const).map(([label,value,Icon])=><button key={label} aria-label={label} title={label} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);send.current("move",value)}} onPointerUp={()=>send.current("move",0)} onPointerCancel={()=>send.current("move",0)} onLostPointerCapture={()=>send.current("move",0)} onClick={e=>{if(e.detail===0)send.current("step",value)}} onKeyDown={e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)send.current("move",value)}}} onKeyUp={e=>{if(e.key===" "||e.key==="Enter")send.current("move",0)}} onBlur={()=>send.current("move",0)}><Icon size={17}/></button>)}
           </div>}
         </div>
       )}
