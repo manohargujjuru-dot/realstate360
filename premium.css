@@ -721,3 +721,6 @@ nav > div {
     font-size: clamp(40px, 11.5vw, 56px);
   }
 }
+
+footer a.crmDoor{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;opacity:.55;border:1px solid currentColor;transition:opacity .2s,transform .2s}
+footer a.crmDoor:hover,footer a.crmDoor:focus-visible{opacity:1;transform:scale(1.1)}

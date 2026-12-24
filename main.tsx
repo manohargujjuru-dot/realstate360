@@ -25,6 +25,7 @@ import {
   Minus,
   ChevronDown,
   ArrowUp,
+  LayoutDashboard,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -1096,6 +1097,14 @@ function Footer() {
           illustrative imagery
         </span>
         <Link to="/privacy">Privacy policy</Link>
+        <Link
+          to="/crm"
+          className="crmDoor"
+          aria-label="Staff sign-in (CRM)"
+          title="Staff sign-in (CRM)"
+        >
+          <LayoutDashboard size={16} />
+        </Link>
         <button
           onClick={() =>
             window.scrollTo({
