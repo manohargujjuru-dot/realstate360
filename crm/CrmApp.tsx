@@ -61,12 +61,45 @@ const Reports = P(() => import("./pages/Reports"));
 const Team = P(() => import("./pages/Team"));
 const Settings = P(() => import("./pages/Settings"));
 
+const quick = Object.values(
+  import.meta.glob("./demoLogins.local.ts", { eager: true }) as Record<
+    string,
+    { demoLogins: { role: string; email: string; password: string }[] }
+  >,
+).flatMap((m) => m.demoLogins);
+const taglines = [
+  "Every lead, plot and tower in one place.",
+  "From first enquiry to keys in hand.",
+  "Know your pipeline. Close with confidence.",
+];
+
 function Login({ onDone }: { onDone: () => void }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(
+    () => localStorage.getItem("avara.crm.email") || "",
+  );
   const [password, setPassword] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [ok, setOk] = useState(false);
   const [show, setShow] = useState(false);
+  const [caps, setCaps] = useState(false);
+  const [shake, setShake] = useState(0);
+  const [tag, setTag] = useState(0);
+  const [picked, setPicked] = useState("");
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const t = setInterval(() => setTag((n) => (n + 1) % taglines.length), 4200);
+    return () => clearInterval(t);
+  }, []);
+  function move(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect(),
+      x = (e.clientX - r.left) / r.width - 0.5,
+      y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.setProperty("--mx", e.clientX - r.left + "px");
+    e.currentTarget.style.setProperty("--my", e.clientY - r.top + "px");
+    if (card.current && !matchMedia("(prefers-reduced-motion:reduce)").matches)
+      card.current.style.transform = `perspective(1100px) rotateY(${x * 5}deg) rotateX(${-y * 4}deg)`;
+  }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -76,75 +109,133 @@ function Login({ onDone }: { onDone: () => void }) {
         email,
         password,
       });
+      localStorage.setItem("avara.crm.email", email);
       token.set(r.token);
-      onDone();
+      setOk(true);
+      setTimeout(onDone, 650);
     } catch (x) {
       setErr((x as Error).message);
+      setShake((n) => n + 1);
     } finally {
       setBusy(false);
     }
   }
   return (
-    <div className="crmLogin">
-      <div className="crmLoginCard">
-        <div className="crmLoginArt">
-          <div className="crmBrand">
-            <svg
-              viewBox="0 0 54 50"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-            >
-              <path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z" />
-            </svg>
-            <b>AVARA</b>
-            <small>CRM</small>
-          </div>
+    <div
+      className="royalLogin"
+      onPointerMove={move}
+      onPointerLeave={() => {
+        if (card.current) card.current.style.transform = "";
+      }}
+    >
+      <div className="royalGlow" aria-hidden="true" />
+      <div className="royalMotes" aria-hidden="true">
+        {Array.from({ length: 18 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 53) % 100) + "%",
+              animationDelay: -((i * 1.7) % 14) + "s",
+              animationDuration: 11 + (i % 6) * 2 + "s",
+              width: 2 + (i % 3) + "px",
+              height: 2 + (i % 3) + "px",
+            }}
+          />
+        ))}
+      </div>
+      <svg className="royalSky" viewBox="0 0 1200 260" aria-hidden="true" preserveAspectRatio="xMidYMax slice">
+        <path d="M0 260V190h60v-50h50v60h40v-90h56v110h46v-70h60v90h50V120h64v140h44v-80h56v60h48v-110h60v130h52v-60h58v90h60v-100h52v120h46v-70h60v70h60v-130h50v130h40v-60h56v60h46V170h60v90Z" />
+      </svg>
+      <div
+        ref={card}
+        key={shake}
+        className={
+          "royalCard" + (shake ? " shake" : "") + (ok ? " done" : "")
+        }
+      >
+        <div className="royalCrest">
+          <svg viewBox="0 0 54 50" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z" />
+          </svg>
+          <b>AVARA</b>
+          <small>Client Relationship Suite</small>
         </div>
-        <form onSubmit={submit}>
-          <h2>Sign in</h2>
-          <label className="crmField">
-            <span>Email</span>
+        <p className="royalTag" key={tag}>
+          {taglines[tag]}
+        </p>
+        <form onSubmit={submit} autoComplete="on">
+          <label className="royalField">
             <input
               type="email"
+              name="email"
               autoComplete="username"
               required
+              placeholder=" "
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              autoFocus
+              autoFocus={!email}
             />
+            <span>Email address</span>
           </label>
-          <label className="crmField">
+          <label className="royalField">
+            <input
+              type={show ? "text" : "password"}
+              name="password"
+              autoComplete="current-password"
+              required
+              placeholder=" "
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyUp={(e) => setCaps(e.getModifierState("CapsLock"))}
+              autoFocus={!!email}
+            />
             <span>Password</span>
-            <div className="crmPw">
-              <input
-                type={show ? "text" : "password"}
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="crmPwBtn"
-                aria-label={show ? "Hide password" : "Show password"}
-                aria-pressed={show}
-                onClick={() => setShow(!show)}
-              >
-                {show ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="royalEye"
+              aria-label={show ? "Hide password" : "Show password"}
+              aria-pressed={show}
+              onClick={() => setShow(!show)}
+            >
+              {show ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
           </label>
+          {caps && <div className="royalHint">Caps Lock is on</div>}
           {err && (
-            <div className="crmError" role="alert">
+            <div className="royalErr" role="alert">
               {err}
             </div>
           )}
-          <button className="crmBtn" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
+          <button className="royalBtn" disabled={busy || ok}>
+            <span>{ok ? "Welcome ✓" : busy ? "Signing in…" : "Enter the suite"}</span>
           </button>
-          <Link to="/">← Back to website</Link>
         </form>
+        {quick.length > 0 && (
+          <div className="royalQuick">
+            <small>Quick access · local only</small>
+            <div>
+              {quick.map((q) => (
+                <button
+                  type="button"
+                  key={q.email}
+                  className={picked === q.email ? "on" : ""}
+                  onClick={() => {
+                    setEmail(q.email);
+                    setPassword(q.password);
+                    setPicked(q.email);
+                    setErr("");
+                  }}
+                >
+                  <b>{q.role}</b>
+                  <span>{q.email}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <Link className="royalBack" to="/">
+          ← Back to website
+        </Link>
       </div>
     </div>
   );

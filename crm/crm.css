@@ -2075,3 +2075,80 @@
   background: var(--hover);
   color: var(--text);
 }
+
+.crmQuick{display:grid;gap:6px;margin:4px 0 12px}
+.crmQuick small{opacity:.7}
+.crmQuick button{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid #c9b98c66;border-radius:8px;background:transparent;color:inherit;cursor:pointer;text-align:left;font:inherit}
+.crmQuick button:hover{border-color:#c9b98c;background:#c9b98c1a}
+.crmQuick span{opacity:.75}
+
+/* ===== Royal sign-in ===== */
+.royalLogin{--mx:50%;--my:40%;position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;padding:24px;
+  background:radial-gradient(120% 90% at 50% 0%,#17314a 0%,#0b1a2a 55%,#060e18 100%);color:#f4ecd8;font-family:inherit}
+.royalGlow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px circle at var(--mx) var(--my),#efd19c26,transparent 60%)}
+.royalMotes i{position:absolute;bottom:-10px;border-radius:50%;background:#efd19c;opacity:0;box-shadow:0 0 8px #efd19c;animation:royalRise linear infinite}
+@keyframes royalRise{0%{transform:translateY(0) translateX(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-105vh) translateX(40px);opacity:0}}
+.royalSky{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh;fill:#0d2236;opacity:.9;pointer-events:none;
+  filter:drop-shadow(0 -2px 0 #efd19c33)}
+.royalCard{position:relative;z-index:1;width:min(440px,100%);padding:38px 36px 28px;border-radius:22px;transition:transform .25s ease-out;
+  background:linear-gradient(160deg,#14283dcc,#0b1a2acc);backdrop-filter:blur(18px);
+  border:1px solid #efd19c55;box-shadow:0 30px 80px #000a,0 0 0 1px #00000040,inset 0 1px 0 #efd19c33;animation:royalIn .8s cubic-bezier(.2,.8,.2,1) both}
+.royalCard:before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--a,0deg),transparent 0 70%,#efd19c 85%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:royalSpin 7s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes royalSpin{to{--a:360deg}}
+@keyframes royalIn{from{opacity:0;transform:translateY(28px) scale(.97)}}
+.royalCard.shake{animation:royalShake .45s}
+@keyframes royalShake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.royalCard.done{animation:royalOut .6s forwards}
+@keyframes royalOut{to{opacity:0;transform:scale(1.05) translateY(-10px)}}
+.royalLogin .royalCrest{display:grid;justify-items:center;gap:2px;text-align:center}
+.royalLogin .royalCrest svg{width:54px;color:#efd19c;filter:drop-shadow(0 0 12px #efd19c66)}
+.royalLogin .royalCrest b{font:600 30px/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.38em;margin:8px 0 0 .38em;color:#f7e9c8}
+.royalLogin .royalCrest small{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#efd19cb0}
+.royalLogin .royalTag{height:22px;margin:16px 0 22px;text-align:center;font:italic 16px "Cormorant Garamond",Georgia,serif;color:#e6d8b8;animation:royalFade 4.2s both}
+@keyframes royalFade{0%{opacity:0;transform:translateY(6px)}12%,85%{opacity:1;transform:none}100%{opacity:0}}
+.royalLogin form{display:grid;gap:16px}
+.royalLogin .royalField{position:relative;display:block}
+.royalLogin .royalField input{width:100%;box-sizing:border-box;height:54px;padding:22px 46px 6px 16px;border-radius:12px;font:inherit;font-size:15px;color:#fff;
+  background:#ffffff0d;border:1px solid #efd19c33;outline:0;transition:border-color .2s,box-shadow .2s,background .2s}
+.royalLogin .royalField input:focus{border-color:#efd19c;background:#ffffff14;box-shadow:0 0 0 4px #efd19c1f}
+.royalLogin .royalField span{position:absolute;left:16px;top:17px;font-size:15px;color:#efd19c99;pointer-events:none;transition:all .18s}
+.royalLogin .royalField input:focus+span,.royalLogin .royalField input:not(:placeholder-shown)+span{top:7px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#efd19c}
+.royalLogin .royalField input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 40px #17314a inset}
+.royalLogin .royalEye{position:absolute;right:8px;top:9px;width:36px;height:36px;display:grid;place-items:center;border:0;background:none;color:#efd19cb0;cursor:pointer;border-radius:8px}
+.royalLogin .royalEye:hover{color:#efd19c;background:#ffffff10}
+.royalLogin .royalHint{font-size:12px;color:#efd19c;margin-top:-8px}
+.royalLogin .royalErr{padding:10px 14px;border-radius:10px;font-size:13.5px;color:#ffd6d1;background:#c4463c30;border:1px solid #c4463c88}
+.royalLogin .royalBtn{position:relative;overflow:hidden;height:52px;border:0;border-radius:12px;cursor:pointer;font:600 14px inherit;letter-spacing:.16em;text-transform:uppercase;color:#1a1204;
+  background:linear-gradient(110deg,#e8c986,#f7e3b0 45%,#d9b36a);box-shadow:0 10px 26px #efd19c33;transition:transform .15s,box-shadow .2s}
+.royalLogin .royalBtn:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff9,transparent);transform:skewX(-20deg);animation:royalShine 3.4s infinite}
+@keyframes royalShine{60%,100%{left:130%}}
+.royalLogin .royalBtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 32px #efd19c4d}
+.royalLogin .royalBtn:disabled{opacity:.75;cursor:progress}
+.royalLogin .royalBtn span{position:relative}
+.royalLogin .royalQuick{margin-top:22px;padding-top:16px;border-top:1px solid #efd19c26}
+.royalLogin .royalQuick small{display:block;margin-bottom:10px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#efd19c99}
+.royalLogin .royalQuick div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.royalLogin .royalQuick button{display:grid;gap:2px;text-align:left;padding:9px 12px;border-radius:10px;cursor:pointer;font:inherit;color:#f4ecd8;
+  background:#ffffff0a;border:1px solid #efd19c2a;transition:all .18s}
+.royalLogin .royalQuick button:first-child{grid-column:1/-1}
+.royalLogin .royalQuick button b{font-size:13px;color:#efd19c}
+.royalLogin .royalQuick button span{font-size:11.5px;opacity:.7;overflow:hidden;text-overflow:ellipsis}
+.royalLogin .royalQuick button:hover,.royalLogin .royalQuick button.on{transform:translateY(-2px);border-color:#efd19c;background:#efd19c1c}
+.royalLogin .royalBack{display:block;margin-top:20px;text-align:center;font-size:13px;color:#efd19cb0;text-decoration:none}
+.royalLogin .royalBack:hover{color:#efd19c}
+@media (max-width:480px){.royalCard{padding:30px 22px 22px}.royalQuick div{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.royalLogin *{animation:none!important}}
+
+.royalLogin .royalField input{background:#ffffff0d!important;color:#fff!important;border:1px solid #efd19c33!important;box-shadow:none;border-radius:12px!important}
+.royalLogin .royalField input:focus{border-color:#efd19c!important;background:#ffffff14!important;box-shadow:0 0 0 4px #efd19c1f}
+.royalLogin .royalField{display:block;position:relative}
+.royalLogin .royalField span{position:absolute!important;margin:0}
+.royalLogin button.royalBtn{background:linear-gradient(110deg,#e8c986,#f7e3b0 45%,#d9b36a)!important;color:#1a1204!important;border:0!important;width:100%}
+.royalLogin button.royalEye{position:absolute!important;background:none!important;color:#efd19cb0!important;border:0!important;width:36px;padding:0}
+.royalLogin .royalQuick button{background:#ffffff0a!important;color:#f4ecd8!important;border:1px solid #efd19c2a!important}
+.royalLogin .royalQuick button.on,.royalLogin .royalQuick button:hover{background:#efd19c1c!important;border-color:#efd19c!important}
+.royalLogin a.royalBack{color:#efd19cb0}
+.royalLogin .royalTag,.royalLogin .royalCrest b{color:#f7e9c8}

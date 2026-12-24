@@ -6,3 +6,4 @@ server/.data
 server-dev.log
 
 .vercel
+crm/demoLogins.local.ts
