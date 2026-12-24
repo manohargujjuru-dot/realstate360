@@ -629,3 +629,7 @@
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 45%, transparent 58%, #0a120c40 100%);
 }
+
+/* Plan card: size comes from the block's shape (set inline), never cropped. */
+.landTour .landMini svg { display: block; max-width: calc(100vw - 40px); }
+.landTour .landMini svg image { opacity: .95; }

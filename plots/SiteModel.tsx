@@ -42,8 +42,15 @@ export default function SiteModel(props: Props) {
   // Viewpoints come from the shared plot geometry (see siteStops in data.ts).
   const stopList = siteStops(props.block, props.plot);
   const stopNames = stopList.map((s) => s.name);
-  const planItems = props.plot ? [props.plot] : props.block ? byBlock(props.block) : [];
+  // The plan card always frames the whole block (the selected plot is highlighted).
+  const planItems = props.block ? byBlock(props.block) : props.plot ? [props.plot] : [];
   const planBox = planItems.length ? frame(planItems) : null;
+  const pad = 46;
+  const planW = planBox ? planBox.w + pad * 2 : 1,
+    planH = planBox ? planBox.h + pad * 2 : 1;
+  // Card is 230 px wide (170 on phones); height follows the block's shape.
+  const cardW = typeof window !== "undefined" && window.innerWidth <= 820 ? 170 : 230;
+  const cardH = Math.round(Math.min(220, Math.max(96, (cardW * planH) / planW)));
   const pano = props.mode === "Panorama";
   // Floating labels for the 360° view: blocks, plot codes, frontage roads, compass.
   const tags: { text: string; kind: string; pt?: Point; y?: number; dir?: Point }[] = pano
@@ -573,18 +580,19 @@ export default function SiteModel(props: Props) {
                 refresh.current();
               }}
             >
-              {mini ? "Hide plan" : props.plot ? "Plot plan" : "Block plan"}
+              {mini ? "Hide plan" : "Block plan"}
             </button>
             {/* Same aerial plate and coordinates as the aerial view. */}
             <svg
-              style={{ display: mini ? "block" : "none" }}
+              style={{ display: mini ? "block" : "none", width: cardW, height: cardH }}
               role="group"
               aria-label="Aerial position map"
+              preserveAspectRatio="xMidYMid meet"
               viewBox={[
-                planBox.x - planBox.w / 2 - (props.plot ? 14 : 40),
-                planBox.y - planBox.h / 2 - (props.plot ? 15 : 40),
-                planBox.w + (props.plot ? 28 : 80),
-                planBox.h + (props.plot ? 30 : 80),
+                planBox.x - planW / 2,
+                planBox.y - planH / 2,
+                planW,
+                planH,
               ].join(" ")}
             >
               <image href={aerial} x="0" y="0" width="1344" height="756" preserveAspectRatio="none" />
@@ -611,11 +619,11 @@ export default function SiteModel(props: Props) {
                     }
                   }}
                 >
-                  <circle cx={x} cy={y} r={props.plot ? 6 : 11} stroke="#fff5dd" fill="#102635" />
+                  <circle cx={x} cy={y} r={props.plot ? 7 : 11} stroke="#fff5dd" fill="#102635" />
                   <text
                     x={x}
-                    y={y + (props.plot ? 2.6 : 4.4)}
-                    fontSize={props.plot ? 7.8 : 13}
+                    y={y + (props.plot ? 3 : 4.4)}
+                    fontSize={props.plot ? 9 : 13}
                     textAnchor="middle"
                     fill="white"
                   >
@@ -624,7 +632,7 @@ export default function SiteModel(props: Props) {
                 </g>
               ))}
               <g ref={marker} pointerEvents="none">
-                <g transform={props.plot ? "" : "scale(1.8)"}>
+                <g transform="scale(1.6)">
                   <path d="M0 0L-7 -16A17 17 0 0 1 7 -16Z" fill="#ffcf7766" />
                   <path d="M0 -10L5 -5H-5Z" fill="#ffcf77" />
                   <circle r="7" stroke="#ffcf77" strokeWidth="2" fill="#10263588" />
