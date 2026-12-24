@@ -17,6 +17,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { Eye, EyeOff, LogOut, Menu, Moon, Search, Sun } from "lucide-react";
+import { Boxes, Briefcase, ShieldCheck, UserRound } from "lucide-react";
 import { Bell as BellI } from "lucide-react";
 import {
   ApiError,
@@ -165,24 +166,29 @@ function Login({ onDone }: { onDone: () => void }) {
         </form>
         {quick.length > 0 && (
           <div className="royalQuick">
-            <small>Quick sign-in · tap to fill</small>
+            <small>Tap an icon to fill the login</small>
             <div>
-              {quick.map((q) => (
-                <button
-                  type="button"
-                  key={q.email}
-                  className={picked === q.email ? "on" : ""}
-                  onClick={() => {
-                    setEmail(q.email);
-                    setPassword(q.password);
-                    setPicked(q.email);
-                    setErr("");
-                  }}
-                >
-                  <b>{q.role}</b>
-                  <span>{q.email}</span>
-                </button>
-              ))}
+              {quick.map((q) => {
+                const I = q.role === "Admin" ? ShieldCheck : q.role.includes("manager") && q.role.startsWith("Sales") ? Briefcase : q.role.startsWith("Inventory") ? Boxes : UserRound;
+                return (
+                  <button
+                    type="button"
+                    key={q.email}
+                    title={q.role + " · " + q.email}
+                    aria-label={"Fill " + q.role + " login: " + q.email}
+                    className={picked === q.email ? "on" : ""}
+                    onClick={() => {
+                      setEmail(q.email);
+                      setPassword(q.password);
+                      setPicked(q.email);
+                      setErr("");
+                    }}
+                  >
+                    <I size={22} />
+                    <span>{q.role === "Sales agent" ? q.email.split("@")[0] : q.role.replace("Sales ", "").replace(" manager", "")}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
