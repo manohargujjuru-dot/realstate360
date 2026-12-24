@@ -2198,3 +2198,44 @@
 .royalLogin .royalQuick button:hover svg,.royalLogin .royalQuick button.on svg{background:#efd19c;color:#1a1204;border-color:#efd19c;transform:translateY(-2px)}
 .royalLogin .royalQuick button:hover,.royalLogin .royalQuick button.on{transform:none;background:none!important}
 .royalLogin .royalBack{margin-top:16px}
+
+
+/* ===== v5 layout fix: fixed sidebar (never scrolls with the page), no gap on mobile ===== */
+.crm.crmShell{--navw:276px;grid-template-columns:var(--navw) minmax(0,1fr);grid-template-rows:54px 1fr;align-content:start}
+.crm.crmShell.navCollapsed{--navw:78px;grid-template-columns:var(--navw) minmax(0,1fr)}
+.crm.crmShell .crmNav{position:fixed;left:0;top:0;bottom:0;width:var(--navw);height:auto;z-index:90;isolation:isolate;overflow:hidden}
+.crm.crmShell .crmTop,.crm.crmShell .crmMain{grid-column:2}
+.crm.crmShell .crmTop{grid-row:1}
+.crm.crmShell .crmMain{grid-row:2;min-width:0}
+.crm .crmScrim{display:none}
+@media (max-width:900px){
+  .crm.crmShell,.crm.crmShell.navCollapsed{--navw:min(290px,84vw);grid-template-columns:minmax(0,1fr)}
+  .crm.crmShell .crmNav{transform:translateX(-102%);transition:transform .24s ease;box-shadow:none}
+  .crm.crmShell.navOpen .crmNav{transform:none;box-shadow:12px 0 40px #0008}
+  .crm.crmShell .crmTop,.crm.crmShell .crmMain{grid-column:1}
+  .crm.crmShell .crmTop{padding:0 10px;gap:6px}
+  .crm .crmScrim{display:block;position:fixed;inset:0;z-index:80;background:#0a1420a0;opacity:0;pointer-events:none;transition:opacity .2s}
+  .crm.navOpen .crmScrim{opacity:1;pointer-events:auto}
+  .crm .crmMain{padding:12px 12px 40px}
+  .crm .crmGlobal{max-width:none}
+  .crm .crmGlobal kbd{display:none}
+}
+@media (max-width:480px){
+  .crm{font-size:14px}
+  .crm .crmMain{padding:10px 10px 36px}
+}
+
+/* sign-in: roomier fields so the value never touches the label */
+.royalLogin .royalField input{height:58px!important;padding:26px 46px 8px 16px!important;font-size:15px!important;line-height:1.2}
+.royalLogin .royalField span{top:11px!important;left:16px!important;font-size:10.5px!important;letter-spacing:.08em;text-transform:uppercase}
+.royalLogin .royalField input:placeholder-shown+span{top:20px!important;font-size:14.5px!important;text-transform:none;letter-spacing:0}
+.royalLogin .royalField input:focus+span{top:11px!important;font-size:10.5px!important;text-transform:uppercase;letter-spacing:.08em}
+.royalLogin .royalEye{top:11px!important}
+.royalLogin form{gap:14px}
+@media (max-width:480px){.royalLogin{padding:14px;align-items:center}.royalLogin .royalCard{padding:24px 18px 18px}.royalLogin .royalQuick div{gap:10px}}
+
+/* mobile: let inline control rows wrap instead of pushing the page wider */
+@media (max-width:900px){
+  .crm .crmRow{flex-wrap:wrap;max-width:100%;min-width:0}
+  .crm .crmRow select,.crm .crmRow input{max-width:100%;min-width:0}
+}

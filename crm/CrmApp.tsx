@@ -468,6 +468,7 @@ export default function CrmApp() {
               (dark ? " dark" : "")
             }
           >
+            <div className="crmScrim" onClick={() => setNav(false)} />
             <div className="crmNav">
               <Link to="/crm" className="crmBrand">
                 <svg
