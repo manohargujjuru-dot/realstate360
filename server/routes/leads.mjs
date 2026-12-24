@@ -395,6 +395,9 @@ export function leadsRoutes(api) {
     if (req.query.mine === "1") w.add("t.assigned_to = ?", req.user.id);
     if (req.query.assigned) w.add("t.assigned_to = ?", parse(z_.uuid, req.query.assigned));
     if (req.query.lead) w.add("t.lead_id = ?", parse(z_.uuid, req.query.lead));
+    // Tab counts use the same scope/filters but NOT the selected tab, so every
+    // tab shows its real number (previously only the open tab had a count).
+    const baseSql = w.sql(), baseVals = [...w.vals];
     const b = String(req.query.bucket || "");
     if (b === "pending") w.raw("t.done_at IS NULL");
     else if (b) w.raw(`(${BUCKET}) = '${["today", "overdue", "upcoming", "completed"].includes(b) ? b : "pending"}'`);
@@ -404,8 +407,11 @@ export function leadsRoutes(api) {
              ORDER BY t.done_at NULLS FIRST, t.due_at NULLS LAST LIMIT ${p.limit} OFFSET ${p.offset}`, w.vals),
       query(`SELECT count(*)::int AS n FROM tasks t${w.sql()}`, w.vals),
     ]);
-    const counts = (await query(`SELECT (${BUCKET}) AS bucket, count(*)::int AS n FROM tasks t${w.sql()} GROUP BY 1`, w.vals)).rows;
-    res.json({ items: rows.rows, total: total.rows[0].n, counts: Object.fromEntries(counts.map((c) => [c.bucket, c.n])), page: p.page, limit: p.limit });
+    const grouped = (await query(`SELECT (${BUCKET}) AS bucket, count(*)::int AS n FROM tasks t${baseSql} GROUP BY 1`, baseVals)).rows;
+    const counts = { today: 0, overdue: 0, upcoming: 0, completed: 0, ...Object.fromEntries(grouped.map((c) => [c.bucket, c.n])) };
+    // "All pending" = everything not completed (today + overdue + upcoming + undated).
+    counts.pending = grouped.filter((c) => c.bucket !== "completed").reduce((n, c) => n + c.n, 0);
+    res.json({ items: rows.rows, total: total.rows[0].n, counts, page: p.page, limit: p.limit });
   }));
   r.post("/followups", need("followup:create"), wrap(async (req, res) => {
     const b = parse(z.object({ title: z_.req(200, 2), lead_id: z_.idO, due_at: z_.dateN, priority: z_.prio.optional(), assigned_to: z_.idO }), req.body);

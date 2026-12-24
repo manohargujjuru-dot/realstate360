@@ -11,6 +11,7 @@
     "server": "node server/index.mjs",
     "db:migrate": "node server/migrate.mjs",
     "db:demo": "node server/demo-seed.mjs",
+    "db:demo:topup": "node server/demo-topup.mjs",
     "test:api": "node server/api.test.mjs"
   },
   "keywords": [],
