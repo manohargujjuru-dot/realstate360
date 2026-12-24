@@ -2283,3 +2283,60 @@
 @media (max-width: 600px) {
   .crm .crmTable td select { width: 128px !important; max-width: 128px !important; min-width: 0 !important; padding-right: 24px; }
 }
+
+/* ===== Searchable dropdown: one inline field + floating list ===== */
+.crm .crmComboField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 8px 0 11px;
+  background: var(--panel);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px #895c3022;
+  color: var(--muted);
+}
+.crm .crmComboField > svg { flex: none; }
+.crm .crmComboField input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  color: var(--text);
+  font: inherit;
+}
+.crm .crmComboField input::placeholder { color: var(--muted); }
+.crm .crmComboField button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.crm .crmComboField button:hover { background: var(--hover); }
+.crm .crmComboMenu {
+  position: fixed;
+  z-index: 400;
+  min-width: 0;
+  max-width: none;
+}
+.crm .crmComboMenu ul { max-height: none; }
+/* Page-header dropdowns (e.g. "Choose a customer") get a sensible width. */
+.crm .crmHead .crmCombo { min-width: 220px; width: min(320px, 100%); }
+@media (max-width: 600px) {
+  .crm .crmHead .crmCombo { width: 100%; min-width: 0; }
+}

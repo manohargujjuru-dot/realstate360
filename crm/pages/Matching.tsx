@@ -101,7 +101,12 @@ export default function Matching() {
             value={lead}
             placeholder="Choose a customer…"
             load={leadLoader}
-            onChange={(v) => setSp(v ? { lead: v } : {})}
+            // The page remounts when the URL changes, so keep the customer's name
+            // in the URL too; otherwise the field would show "…" after picking.
+            valueLabel={sp.get("name") || undefined}
+            onChange={(v, o) =>
+              setSp(v ? { lead: v, ...(o?.label ? { name: o.label } : {}) } : {})
+            }
             clearable
           />
         </div>

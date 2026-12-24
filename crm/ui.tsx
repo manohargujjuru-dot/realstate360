@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -471,58 +472,101 @@ export function Combo({
     setOpen(false);
     setQ("");
   };
+  const searchable = !!load || (options?.length ?? 0) > 7;
+  // The list is positioned against the viewport, so a header or card with
+  // overflow:hidden can never clip it.
+  const [pos, setPos] = useState<{ left: number; top: number; width: number; maxH: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = root.current?.getBoundingClientRect();
+      if (!r) return;
+      const below = window.innerHeight - r.bottom - 10,
+        above = r.top - 10;
+      const up = below < 180 && above > below;
+      const maxH = Math.max(120, Math.min(300, up ? above : below));
+      const width = Math.min(Math.max(r.width, 240), window.innerWidth - 16);
+      setPos({
+        left: Math.min(Math.max(8, r.left), window.innerWidth - width - 8),
+        top: up ? Math.max(8, r.top - 4 - maxH) : r.bottom + 4,
+        width,
+        maxH,
+      });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
+  const keys = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown")
+      (e.preventDefault(), setHi((h) => Math.min(list.length - 1, h + 1)));
+    else if (e.key === "ArrowUp")
+      (e.preventDefault(), setHi((h) => Math.max(0, h - 1)));
+    else if (e.key === "Enter")
+      (e.preventDefault(), list[hi] && choose(list[hi]));
+    else if (e.key === "Escape") setOpen(false);
+  };
   return (
     <div className={"crmCombo " + (className || "")} ref={root}>
-      <button
-        type="button"
-        className="crmComboBtn"
-        disabled={disabled}
-        onClick={() => setOpen(!open)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-      >
-        <span className={value ? "" : "ph"}>{value ? label : placeholder}</span>
-        {value && clearable && !disabled ? (
-          <i
-            role="button"
-            aria-label="Clear"
-            onClick={(e) => (
-              e.stopPropagation(),
-              onChange(""),
-              setPicked(null)
-            )}
-          >
-            <X size={13} />
-          </i>
-        ) : (
-          <ChevronDown size={14} />
-        )}
-      </button>
-      {open && (
-        <div className="crmComboMenu">
-          {(load || (options && options.length > 7)) && (
-            <div className="crmComboSearch">
-              <Search size={13} />
-              <input
-                autoFocus
-                value={q}
-                placeholder="Search…"
-                onChange={(e) => setQ(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown")
-                    (e.preventDefault(),
-                      setHi((h) => Math.min(list.length - 1, h + 1)));
-                  else if (e.key === "ArrowUp")
-                    (e.preventDefault(), setHi((h) => Math.max(0, h - 1)));
-                  else if (e.key === "Enter")
-                    (e.preventDefault(), list[hi] && choose(list[hi]));
-                  else if (e.key === "Escape") setOpen(false);
-                }}
-              />
-              {busy && <Loader2 size={13} className="spin" />}
-            </div>
+      {open && searchable ? (
+        // One field: typing happens right here, no separate search box.
+        <div className="crmComboField">
+          <Search size={14} />
+          <input
+            autoFocus
+            value={q}
+            placeholder={value ? label : placeholder}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={keys}
+            aria-label="Search"
+            role="combobox"
+            aria-expanded="true"
+          />
+          {busy ? (
+            <Loader2 size={14} className="spin" />
+          ) : (
+            <button type="button" aria-label="Close" onClick={() => setOpen(false)}>
+              <ChevronDown size={14} style={{ transform: "rotate(180deg)" }} />
+            </button>
           )}
-          <ul role="listbox">
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="crmComboBtn"
+          disabled={disabled}
+          onClick={() => setOpen(!open)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+        >
+          <span className={value ? "" : "ph"}>{value ? label : placeholder}</span>
+          {value && clearable && !disabled ? (
+            <i
+              role="button"
+              aria-label="Clear"
+              onClick={(e) => (
+                e.stopPropagation(),
+                onChange(""),
+                setPicked(null)
+              )}
+            >
+              <X size={13} />
+            </i>
+          ) : (
+            <ChevronDown size={14} />
+          )}
+        </button>
+      )}
+      {open && pos && (
+        <div
+          className="crmComboMenu"
+          style={{ left: pos.left, top: pos.top, width: pos.width }}
+        >
+          <ul role="listbox" style={{ maxHeight: pos.maxH }}>
             {list.map((o, i) => (
               <li
                 key={o.value}
