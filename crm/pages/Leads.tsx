@@ -49,7 +49,7 @@ export function useLeadFields(): FieldDef[] {
   const { team, lookups } = useSession();
   const can = useCan();
   return [
-    { name: "name", label: "Customer name", required: true },
+    { name: "name", label: "Customer name", required: true, person: true },
     { name: "phone", label: "Phone", kind: "tel", placeholder: "10-digit mobile number" },
     { name: "email", label: "Email", kind: "email" },
     {

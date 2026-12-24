@@ -33,7 +33,11 @@ const tenDigitPhone = z.string().trim().transform((v, ctx) => {
   }
   return m[1];
 });
+// People's names: letters (any language), spaces and . ' - only; no digits.
+const personName = z.string().trim().min(2, "Name must be at least 2 letters").max(120)
+  .regex(/^\p{L}[\p{L}\s.'’-]*$/u, "Name can contain letters only (no numbers)");
 export const z_ = {
+  person: personName,
   uuid: z.string().uuid(),
   str: (n = 200) => z.preprocess(empty, z.string().trim().max(n).optional()),
   strN: (n = 200) => z.preprocess(nul, z.string().trim().max(n).nullable().optional()),

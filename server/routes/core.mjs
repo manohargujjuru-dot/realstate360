@@ -66,7 +66,7 @@ export function coreRoutes(api) {
     res.json((await query(`SELECT ${userCols} ${userFrom}${w.sql()} ORDER BY u.created_at`, w.vals)).rows);
   }));
   const userBody = {
-    name: z_.req(120, 2), phone: z_.phone, employee_id: z_.str(40), designation: z_.str(80), department: z_.str(80),
+    name: z_.person, phone: z_.phone, employee_id: z_.str(40), designation: z_.str(80), department: z_.str(80),
     branch_id: z_.intN, team_id: z_.intN, manager_id: z_.idN,
   };
   r.post("/users", need("team:manage"), wrap(async (req, res) => {

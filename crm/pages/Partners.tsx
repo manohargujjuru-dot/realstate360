@@ -247,7 +247,7 @@ export default function Partners() {
           onClose={() => setAdd(false)}
           initial={{ commission_pct: 2 }}
           fields={[
-            { name: "name", label: "Contact name", required: true },
+            { name: "name", label: "Contact name", required: true, person: true },
             { name: "company", label: "Company" },
             {
               name: "email",
@@ -303,7 +303,7 @@ export default function Partners() {
             rera_no: edit.rera_no || "",
           }}
           fields={[
-            { name: "name", label: "Contact name" },
+            { name: "name", label: "Contact name", person: true },
             { name: "company", label: "Company" },
             { name: "phone", label: "Phone", kind: "tel" },
             { name: "rera_no", label: "RERA number" },

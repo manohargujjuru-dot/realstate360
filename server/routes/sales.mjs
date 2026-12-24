@@ -452,7 +452,7 @@ export function salesRoutes(api) {
       COALESCE((SELECT sum(amount) FROM commissions c WHERE c.partner_id=p.id AND c.status='paid'),0)::float8 AS paid FROM partners p ORDER BY p.created_at DESC`)).rows);
   }));
   r.post("/partners", need("partner:manage"), wrap(async (req, res) => {
-    const b = parse(z.object({ name: z_.req(120, 2), company: z_.str(120), phone: z_.phone, email: z.string().trim().toLowerCase().email(), rera_no: z_.str(40), commission_pct: z.coerce.number().min(0).max(100).optional(), password: z.string().min(10).max(200), branch_id: z_.intN }), req.body);
+    const b = parse(z.object({ name: z_.person, company: z_.str(120), phone: z_.phone, email: z.string().trim().toLowerCase().email(), rera_no: z_.str(40), commission_pct: z.coerce.number().min(0).max(100).optional(), password: z.string().min(10).max(200), branch_id: z_.intN }), req.body);
     const id = await tx(async (db) => {
       const u = await db.query("INSERT INTO users(name,email,phone,role,password_hash,branch_id) VALUES($1,$2,$3,'CHANNEL_PARTNER',$4,$5) RETURNING id", [b.name, b.email, b.phone ?? null, await bcrypt.hash(b.password, 12), b.branch_id ?? null])
         .catch((e) => { if (e.code === "23505") throw conflict("That email already has an account"); throw e; });
@@ -494,7 +494,7 @@ export function salesRoutes(api) {
     res.json(own ? rows.map(({ id, customer_name, project, status, created_at }) => ({ id, customer_name, project, status, created_at })) : rows);
   }));
   r.post("/referrals", need("referral:create"), wrap(async (req, res) => {
-    const b = parse(z.object({ customer_name: z_.req(120, 2), phone: z_.phone, email: z_.email, project_id: z_.idO, notes: z_.str(500) }).refine((v) => v.phone || v.email, { message: "phone or email is required" }), req.body);
+    const b = parse(z.object({ customer_name: z_.person, phone: z_.phone, email: z_.email, project_id: z_.idO, notes: z_.str(500) }).refine((v) => v.phone || v.email, { message: "phone or email is required" }), req.body);
     const partner = await myPartner(req);
     const out = await tx(async (db) => {
       const dup = await findDuplicate(db, b.phone, b.email);

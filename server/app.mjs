@@ -44,7 +44,7 @@ export function createApp() {
   api.post("/public/enquiries", enquiryLimit, wrap(async (req, res) => {
     const b = parse(
       z.object({
-        name: z_.req(120, 2), phone: z_.phone, email: z_.email, message: z_.str(1000), project: z_.str(20), company: z.string().max(0).optional(), // honeypot
+        name: z_.person, phone: z_.phone, email: z_.email, message: z_.str(1000), project: z_.str(20), company: z.string().max(0).optional(), // honeypot
       }).refine((v) => v.phone || v.email, { message: "phone or email is required" }),
       req.body,
     );

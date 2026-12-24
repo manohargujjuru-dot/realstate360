@@ -627,9 +627,17 @@ export const SelectBox = ({
 );
 
 // ---------- config-driven form ----------
+// Digits only, max 10 (a leading +91 is allowed, then 10 more digits).
+const cleanPhone = (raw: string) => {
+  const v = raw.replace(/[^\d+]/g, "");
+  if (v.startsWith("+")) return "+" + v.slice(1).replace(/\D/g, "").slice(0, 12);
+  return v.replace(/\D/g, "").slice(0, 10);
+};
 export type FieldDef = {
   name: string;
   label: string;
+  /** A person's name: letters, spaces . ' - only (digits are blocked). */
+  person?: boolean;
   kind?:
     | "text"
     | "number"
@@ -695,6 +703,10 @@ export function FormModal({
       for (const f of fields) {
         if (f.show && !f.show(v)) continue;
         let x = v[f.name];
+        if (f.person && x && !/^\p{L}[\p{L}\s.'’-]*$/u.test(String(x).trim()))
+          throw new Error(f.label + " can contain letters only (no numbers)");
+        if (f.person && x && String(x).trim().length < 2)
+          throw new Error(f.label + " must be at least 2 letters");
         if (f.kind === "tel" && x) {
           // Mobile numbers: exactly 10 digits (an optional +91 is dropped).
           const m = String(x).replace(/[\s\-()]/g, "").match(/^(?:\+91)?(\d{10})$/);
@@ -803,18 +815,23 @@ export function FormModal({
                 }
                 {...(f.kind === "tel"
                   ? {
-                      inputMode: "tel" as const,
-                      maxLength: 14,
-                      pattern: "(\\+91[ -]?)?[0-9]{10}",
+                      inputMode: "numeric" as const,
+                      maxLength: 13,
+                      pattern: "(\\+91)?[0-9]{10}",
                       title: "Enter a 10-digit mobile number",
                     }
+                  : {})}
+                {...(f.person
+                  ? { maxLength: 120, title: "Letters, spaces . ' - only" }
                   : {})}
                 onChange={(e) =>
                   set(
                     f,
                     f.kind === "tel"
-                      ? e.target.value.replace(/[^\d+\s-]/g, "")
-                      : e.target.value,
+                      ? cleanPhone(e.target.value)
+                      : f.person
+                        ? e.target.value.replace(/[^\p{L}\s.'’-]/gu, "")
+                        : e.target.value,
                   )
                 }
               />

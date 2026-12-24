@@ -43,7 +43,7 @@ export default function Team() {
     }
   };
   const fields = (isNew: boolean) => [
-    { name: "name", label: "Full name", required: true },
+    { name: "name", label: "Full name", required: true, person: true },
     {
       name: "email",
       label: "Email",

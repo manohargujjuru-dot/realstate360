@@ -192,7 +192,7 @@ ok((await call("POST", "/bookings", { lead_id: L2.j.id, unit_id: u1, total: 7500
 // ---- partners ----
 const pt = await call("POST", "/partners", { name: "Broker Bob", email: "bob@broker.com", password: "Partner-Pass-123", commission_pct: 2 }, A);
 ok(pt.s === 201, "partner registered");
-ok((await call("POST", "/partners", { name: "Bob2", email: "BOB@broker.com", password: "Partner-Pass-123" }, A)).s === 409, "duplicate partner email 409");
+ok((await call("POST", "/partners", { name: "Bobby", email: "BOB@broker.com", password: "Partner-Pass-123" }, A)).s === 409, "duplicate partner email 409");
 const PT = await login("bob@broker.com", "Partner-Pass-123");
 ok((await call("GET", "/leads", null, PT)).s === 403, "partner cannot read leads");
 ok((await call("GET", "/dashboard", null, PT)).s === 403, "partner has no dashboard");

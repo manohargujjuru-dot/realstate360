@@ -948,7 +948,21 @@ function Contact() {
       >
         <label>
           Full name
-          <input name="Name" autoComplete="name" pattern=".*\S.*" required />
+          <input
+            name="Name"
+            autoComplete="name"
+            maxLength={80}
+            pattern="\p{L}[\p{L} .'\-]+"
+            title="Letters only, at least 2 characters (no numbers)"
+            placeholder="Your full name"
+            onInput={(e) => {
+              e.currentTarget.value = e.currentTarget.value.replace(
+                /[^\p{L} .'\-]/gu,
+                "",
+              );
+            }}
+            required
+          />
         </label>
         <label>
           Phone number
@@ -956,11 +970,16 @@ function Contact() {
             type="tel"
             name="Phone"
             autoComplete="tel"
-            inputMode="tel"
-            maxLength={14}
-            pattern="(\+91[ \-]?)?[0-9]{10}"
-            title="Enter a 10-digit mobile number"
+            inputMode="numeric"
+            maxLength={10}
+            pattern="[0-9]{10}"
+            title="Enter exactly 10 digits"
             placeholder="10-digit mobile number"
+            onInput={(e) => {
+              e.currentTarget.value = e.currentTarget.value
+                .replace(/\D/g, "")
+                .slice(0, 10);
+            }}
             required
           />
         </label>

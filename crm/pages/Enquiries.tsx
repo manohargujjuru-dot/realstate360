@@ -193,7 +193,7 @@ export default function Enquiries() {
           onClose={() => setAdd(false)}
           initial={{ source: "phone" }}
           fields={[
-            { name: "name", label: "Name", required: true },
+            { name: "name", label: "Name", required: true, person: true },
             { name: "phone", label: "Phone", kind: "tel" },
             { name: "email", label: "Email", kind: "email" },
             {

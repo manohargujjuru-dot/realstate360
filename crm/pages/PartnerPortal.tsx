@@ -118,7 +118,7 @@ export default function PartnerPortal() {
           title="Refer a customer"
           onClose={() => setAdd(false)}
           fields={[
-            { name: "customer_name", label: "Customer name", required: true },
+            { name: "customer_name", label: "Customer name", required: true, person: true },
             { name: "phone", label: "Phone", kind: "tel" },
             { name: "email", label: "Email", kind: "email" },
             {

@@ -57,7 +57,7 @@ async function leadOr404(req, id, db = { query }) {
 export { leadOr404 };
 
 const leadFields = {
-  name: z_.req(120, 2), phone: z_.phone, email: z_.email, source: z_.str(40), stage_id: z.coerce.number().int().positive().optional(),
+  name: z_.person, phone: z_.phone, email: z_.email, source: z_.str(40), stage_id: z.coerce.number().int().positive().optional(),
   assigned_to: z_.idO, budget_min: z_.num, budget_max: z_.num, interested_block: z_.str(4), interested_plot: z_.str(10),
   preferred_location: z_.str(120), property_type: z_.str(40), bhk: z_.int, interest_level: z.enum(["cold", "warm", "hot"]).optional(),
   project_id: z_.idO, priority: z_.prio.optional(), notes: z_.str(4000), tags: z_.list().optional(), next_follow_up: z_.dateN,
@@ -272,7 +272,7 @@ export function leadsRoutes(api) {
     res.json({ items: rows.rows, total: total.rows[0].n, page: p.page, limit: p.limit });
   }));
   r.post("/enquiries", need("enquiry:update"), wrap(async (req, res) => {
-    const b = parse(z.object({ name: z_.req(120, 2), phone: z_.phone, email: z_.email, message: z_.str(1000), source: z_.str(40), project_id: z_.idO }).refine((v) => v.phone || v.email, { message: "phone or email is required" }), req.body);
+    const b = parse(z.object({ name: z_.person, phone: z_.phone, email: z_.email, message: z_.str(1000), source: z_.str(40), project_id: z_.idO }).refine((v) => v.phone || v.email, { message: "phone or email is required" }), req.body);
     const { rows } = await query("INSERT INTO enquiries(name,phone,email,message,source,project_id) VALUES($1,$2,$3,$4,$5,$6) RETURNING id", [b.name, b.phone ?? null, b.email ?? null, b.message ?? null, b.source || "manual", b.project_id ?? null]);
     await audit({ query }, req, "create", "enquiry", rows[0].id);
     res.status(201).json({ id: rows[0].id });
