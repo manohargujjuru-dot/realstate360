@@ -633,3 +633,6 @@
 /* Plan card: size comes from the block's shape (set inline), never cropped. */
 .landTour .landMini svg { display: block; max-width: calc(100vw - 40px); }
 .landTour .landMini svg image { opacity: .95; }
+
+/* Plot panorama: the master-plan card shows the plot and where you are looking. */
+.landMini.landPhotoPlan svg { width:clamp(160px,17vw,250px);height:auto;aspect-ratio:1;background:white; }

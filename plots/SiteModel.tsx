@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import * as T from "three";
 import { ArrowUpRight } from "lucide-react";
 import aerial from "./aerial.webp";
+import { photoWorld } from "./photoWorld";
+import { panoramaYaw } from "./stopPhotos";
 import { at, buildWorld } from "./world";
 import {
   byBlock,
@@ -52,8 +54,11 @@ export default function SiteModel(props: Props) {
   const cardW = typeof window !== "undefined" && window.innerWidth <= 820 ? 170 : 230;
   const cardH = Math.round(Math.min(220, Math.max(96, (cardW * planH) / planW)));
   const pano = props.mode === "Panorama";
+  // A single plot opens that plot's own panorama (plan-views/<code>.webp); a whole
+  // block opens the site-model 360° built from the shared coordinates.
+  const photo = pano && !!props.plot;
   // Floating labels for the 360° view: blocks, plot codes, frontage roads, compass.
-  const tags: { text: string; kind: string; pt?: Point; y?: number; dir?: Point }[] = pano
+  const tags: { text: string; kind: string; pt?: Point; y?: number; dir?: Point }[] = pano && !photo
     ? [
         ...blocks.map((b) => ({ text: "Block " + b, kind: "block", pt: blockCentre(b), y: 26 })),
         ...(props.block ? byBlock(props.block) : []).map((p) => ({
@@ -115,8 +120,11 @@ export default function SiteModel(props: Props) {
     // The 360° view renders the same site model as the aerial and 3D views,
     // from eye level at the selected block or plot, so its surroundings match.
     const pano = mode === "Panorama";
+    const photo = pano && !!plot;
     const firstStop = siteStops(block, plot)[0]?.at;
-    const world = buildWorld(plot, !orbit, refresh.current, firstStop);
+    const world = photo
+      ? photoWorld(refresh.current, props.onFail, plot!)
+      : buildWorld(plot, !orbit, refresh.current, firstStop);
     const camera = new T.PerspectiveCamera(50, 1, orbit ? 1 : 0.35, 12500);
     const bounds = frame(plot ? [plot] : block ? byBlock(block) : plots);
     const focus: Point = [bounds.x, bounds.y];
@@ -125,12 +133,16 @@ export default function SiteModel(props: Props) {
     const stops = siteStops(block, plot);
     const points = !orbit && stops.length ? stops.map((s) => s.at) : [focus];
     const aims = stops.map(stopYaw);
-    const gate = points[0],
+    const gate = photo ? insidePoint : points[0],
       hotspots = [...el.querySelectorAll<HTMLButtonElement>("[data-stop]")];
-    const initialYaw = aims.length
-      ? aims[0]
-      : Math.atan2(approach[0] - insidePoint[0], approach[1] - insidePoint[1]);
-    const initialPitch = orbit ? (plot ? 1.04 : 1.13) : pano ? -0.05 : -0.12;
+    const initialYaw = photo
+      ? panoramaYaw(plot!)
+      : aims.length
+        ? aims[0]
+        : Math.atan2(approach[0] - insidePoint[0], approach[1] - insidePoint[1]);
+    // Plot panoramas are north-centred equirectangular images.
+    if (photo) world.globe.rotation.y = -Math.PI / 2;
+    const initialPitch = orbit ? (plot ? 1.04 : 1.13) : photo ? -0.14 : pano ? -0.05 : -0.12;
     const last = points.length - 1;
     let yaw = orbit ? 0 : initialYaw,
       pitch = initialPitch,
@@ -169,7 +181,7 @@ export default function SiteModel(props: Props) {
       auto = on;
       current.current.setPlaying(on);
       dirty = true;
-      if (on && pano && index === last) step(0, true);
+      if (on && pano && !photo && index === last) step(0, true);
       if (on && walk) {
         if (manual || (index === 3 && !dest)) {
           index = 0;
@@ -211,7 +223,7 @@ export default function SiteModel(props: Props) {
       dirty = true;
     }
     function scale(factor: number) {
-      zoom = clamp(zoom * factor, 0.72, orbit ? 3.8 : 2.4);
+      zoom = clamp(zoom * factor, 0.72, orbit ? 3.8 : photo ? 1.65 : 2.4);
       dirty = true;
     }
     controls.current = {
@@ -354,7 +366,7 @@ export default function SiteModel(props: Props) {
     window.addEventListener("keyup", key);
     window.addEventListener("blur", release);
     function render() {
-      camera.fov = orbit ? 44 : (pano ? (w < h ? 92 : 72) : 75) / zoom;
+      camera.fov = orbit ? 44 : (photo ? (w < h ? 94 : 74) : pano ? (w < h ? 92 : 72) : 75) / zoom;
       if (orbit) {
         const extent = Math.max(bounds.w / camera.aspect, bounds.h);
         const r = (extent * (plot ? 2.02 : 1.8)) / zoom;
@@ -474,7 +486,8 @@ export default function SiteModel(props: Props) {
             if (index === last) playback(false);
             else step(index + 1, true);
           }
-        } else if (pano) {
+        } else if (photo) yaw += dt * 0.09;
+        else if (pano) {
           if (dest) pause = 0;
           else {
             pause += dt;
@@ -565,12 +578,43 @@ export default function SiteModel(props: Props) {
     };
   }, []);
   return (
-    <div ref={root} className={"landWorld" + (props.mode === "3D" ? "" : " landLens")}>
+    <div ref={root} className={"landWorld" + (props.mode === "3D" || photo ? "" : " landLens")}>
       <canvas
         aria-label={props.mode + " view of " + (props.plot?.code || "the site")}
         onPointerLeave={() => props.light()}
       />
-      {props.mode !== "3D" && planBox && stopList.length > 0 && (
+      {photo && props.plot && (
+        <div className="landMini landPhotoPlan">
+          <button aria-expanded={mini} onClick={() => openMini(!mini)}>
+            {mini ? "Hide plan" : "Show plan"}
+          </button>
+          <svg
+            style={{ display: mini ? "block" : "none" }}
+            role="img"
+            aria-label={props.plot.code + " on the master plan, north up"}
+            viewBox={[
+              props.plot.center[0] - 146,
+              props.plot.center[1] - 146,
+              292,
+              292,
+            ].join(" ")}
+          >
+            <image href="./plots-plan.webp" width="1344" height="756" />
+            <polygon
+              points={props.plot.shape.join(" ")}
+              fill="#29744f"
+              fillOpacity=".86"
+              stroke="#114936"
+              strokeWidth="3"
+            />
+            <g ref={marker}>
+              <path d="M0 0L-37 -43Q0 -64 37 -43Z" fill="#ffdb83" fillOpacity=".65" />
+              <path d="M0 -23L13 12L0 6L-13 12Z" fill="#112739" stroke="white" strokeWidth="2.5" />
+            </g>
+          </svg>
+        </div>
+      )}
+      {props.mode !== "3D" && !photo && planBox && stopList.length > 0 && (
         <>
           <div className="landMini">
             <button
@@ -640,7 +684,7 @@ export default function SiteModel(props: Props) {
               </g>
             </svg>
           </div>
-          {pano &&
+          {pano && !photo &&
             stopNames.map((label, i) => (
               <button
                 hidden

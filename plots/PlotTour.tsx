@@ -45,7 +45,6 @@ import {
 } from "./data";
 import aerial from "./aerial.webp";
 import { PhotoStrip } from "./PhotoStrip";
-import { stopPhotos } from "./stopPhotos";
 import MapView from "./MapView";
 const SatelliteMap = lazy(() => import("./SatelliteMap"));
 import "../tour/tour.css";
@@ -236,7 +235,9 @@ export default function PlotTour() {
     visit === "Walk"
       ? "Drag to look · Tap to walk or use W A S D"
       : visit === "Panorama"
-        ? "Drag to look around · Choose a viewpoint"
+        ? plot
+          ? "Drag to look around · Scroll or pinch to zoom"
+          : "Drag to look around · Choose a viewpoint"
         : is3D
           ? "Drag to rotate · Scroll or pinch to zoom"
           : plot
@@ -298,8 +299,8 @@ export default function PlotTour() {
                 edge: edge || previewEdge,
               }}
             />
-          ) : unsupported && visit === "Panorama" ? (
-            <PhotoStrip {...{ controls, playing, setPlaying, setStop }} />
+          ) : unsupported && visit === "Panorama" && plot ? (
+            <PhotoStrip {...{ controls, playing, setPlaying, plot }} />
           ) : (
             <Suspense
               fallback={<div className="landLoading">Preparing the site…</div>}
@@ -322,7 +323,8 @@ export default function PlotTour() {
                 mode={visit || "3D"}
                 onFail={() => {
                   fail(true);
-                  if (visit !== "Panorama") setVisit(null);
+                  // A plot panorama has its own flat-image fallback; the block view does not.
+                  if (visit !== "Panorama" || !plot) setVisit(null);
                   show("Aerial");
                 }}
               />
@@ -389,8 +391,8 @@ export default function PlotTour() {
           )}
           {visit === "Panorama" && (
             <div className="landCaption">
-              {unsupported
-                ? "Sample photos · 3D needs WebGL"
+              {plot
+                ? "Plan-based illustration · Plot " + plot.code
                 : (viewStops[stop]?.name || "") +
                   " · Rendered from the site plan, same layout as the aerial view"}
             </div>
@@ -404,17 +406,20 @@ export default function PlotTour() {
                   : visit === "Walk"
                     ? "Guided walk"
                     : visit === "Panorama"
-                      ? "Guided visit"
+                      ? plot
+                        ? "Auto rotate"
+                        : "Guided visit"
                       : "Auto orbit"}
               </button>
             )}
             <span>{guidance}</span>
             {actions}
           </div>
-          {visit && viewStops.length > 0 && (plot || visit === "Panorama") && (
+          {viewStops.length > 0 &&
+            ((visit === "Walk" && plot) || (visit === "Panorama" && !plot)) && (
             <div
               className={
-                "landStops" + (visit === "Panorama" && unsupported ? " landThumbs" : "")
+                "landStops"
               }
             >
               {viewStops.map((s, i) => (
@@ -423,9 +428,6 @@ export default function PlotTour() {
                   aria-pressed={stop === i}
                   onClick={() => controls.current?.go?.(i)}
                 >
-                  {visit === "Panorama" && unsupported && plot && (
-                    <img alt="" src={stopPhotos[i]} />
-                  )}
                   {s.name}
                   {s.road && !plot ? " · " + s.road + " ft" : ""}
                 </button>

@@ -1,50 +1,48 @@
 import { useLayoutEffect, useRef } from "react";
-import { stopPhotos } from "./stopPhotos";
+import { panoramaYaw, plotPhoto } from "./stopPhotos";
 import type { Controls } from "./PlotTour";
+import type { Plot } from "./data";
 
 // A horizontally pannable crop for devices without a WebGL 2 context.
 export function PhotoStrip({
   controls,
-  setStop,
   playing,
   setPlaying,
+  plot,
 }: {
   controls: React.RefObject<Controls | null>;
-  setStop: (i: number) => void;
   playing: boolean;
   setPlaying: (on: boolean) => void;
+  plot: Plot;
 }) {
   const node = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = node.current!;
-    let index = 0,
-      x = 0,
+    const photo = plotPhoto(plot);
+    let x = 0,
       scale = 1,
       drag: number | undefined,
       timer = 0;
     function draw() {
-      el.style.backgroundImage = "url(" + stopPhotos[index] + ")";
-      el.style.backgroundPosition = "calc(50% + " + x + "px) center";
+      el.style.backgroundImage = "url(" + photo + ")";
+      const width =
+        Math.max(el.clientHeight * 2, el.clientWidth * 1.45) * scale;
+      el.style.backgroundPosition =
+        "calc(50% + " +
+        (x + (width * panoramaYaw(plot)) / (2 * Math.PI)) +
+        "px) center";
       el.style.backgroundSize =
         Math.max(el.clientHeight * 2, el.clientWidth * 1.45) * scale +
         "px auto";
     }
-    function select(i: number) {
-      index = i;
-      setStop(i);
-      x = 0;
-      draw();
-    }
     function play(on: boolean) {
       clearInterval(timer);
       setPlaying(on);
-      if (on) {
-        if (index === 3) select(0);
-        timer = window.setInterval(
-          () => (index === 3 ? play(false) : select(index + 1)),
-          6000,
-        );
-      }
+      if (on)
+        timer = window.setInterval(() => {
+          x += 1;
+          draw();
+        }, 32);
     }
     function down(e: PointerEvent) {
       play(false);
@@ -71,14 +69,11 @@ export function PhotoStrip({
     controls.current = {
       play,
       zoom,
-      go(i) {
-        play(false);
-        select(i);
-      },
       reset() {
         play(false);
         scale = 1;
-        select(0);
+        x = 0;
+        draw();
       },
     };
     el.addEventListener("pointerdown", down);
@@ -98,12 +93,12 @@ export function PhotoStrip({
       el.removeEventListener("wheel", wheel);
       controls.current = null;
     };
-  }, []);
+  }, [plot]);
   return (
     <div
       ref={node}
       role="img"
-      aria-label="Illustrative site panorama"
+      aria-label={plot.code + " site panorama"}
       className="landWorld landStrip"
     />
   );
