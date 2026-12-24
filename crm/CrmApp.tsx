@@ -61,12 +61,7 @@ const Reports = P(() => import("./pages/Reports"));
 const Team = P(() => import("./pages/Team"));
 const Settings = P(() => import("./pages/Settings"));
 
-const quick = Object.values(
-  import.meta.glob("./demoLogins.local.ts", { eager: true }) as Record<
-    string,
-    { demoLogins: { role: string; email: string; password: string }[] }
-  >,
-).flatMap((m) => m.demoLogins);
+import { demoLogins as quick } from "./quickLogins";
 const taglines = [
   "Every lead, plot and tower in one place.",
   "From first enquiry to keys in hand.",
@@ -81,7 +76,7 @@ function Login({ onDone }: { onDone: () => void }) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [ok, setOk] = useState(false);
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(true);
   const [caps, setCaps] = useState(false);
   const [tag, setTag] = useState(0);
   const [picked, setPicked] = useState("");
