@@ -972,8 +972,8 @@ function Contact() {
             autoComplete="tel"
             inputMode="numeric"
             maxLength={10}
-            pattern="[0-9]{10}"
-            title="Enter exactly 10 digits"
+            pattern="[6-9][0-9]{9}"
+            title="10-digit mobile number starting with 6, 7, 8 or 9"
             placeholder="10-digit mobile number"
             onInput={(e) => {
               e.currentTarget.value = e.currentTarget.value

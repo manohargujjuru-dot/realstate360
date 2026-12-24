@@ -24,15 +24,17 @@ import { STATUS_COLORS, get, nice, qs, uploadFile, type Row } from "./api";
 import { Skyline, hashSeed } from "./art";
 
 // ---------- toasts ----------
-type Toast = { id: number; text: string; bad?: boolean };
-const ToastCtx = createContext<(text: string, bad?: boolean) => void>(() => {});
+// bad: true = error, "warn" = warning, otherwise success.
+type Toast = { id: number; text: string; bad?: boolean | "warn" };
+const ToastCtx = createContext<(text: string, bad?: boolean | "warn") => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
 export function Toasts({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<Toast[]>([]);
   const n = useRef(0);
-  const push = useCallback((text: string, bad?: boolean) => {
+  const push = useCallback((text: string, bad?: boolean | "warn") => {
     const id = ++n.current;
-    setItems((s) => [...s.slice(-3), { id, text, bad }]);
+    // Never stack the same message twice.
+    setItems((s) => [...s.filter((t) => t.text !== text).slice(-3), { id, text, bad }]);
     setTimeout(
       () => setItems((s) => s.filter((t) => t.id !== id)),
       bad ? 6000 : 3800,
@@ -43,7 +45,7 @@ export function Toasts({ children }: { children: React.ReactNode }) {
       {children}
       <div className="crmToasts" role="status" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={t.bad ? "bad" : ""}>
+          <div key={t.id} className={t.bad === "warn" ? "warn" : t.bad ? "bad" : ""}>
             {t.text}
           </div>
         ))}
@@ -305,16 +307,24 @@ export const Field = ({
   children,
   hint,
   span,
+  error,
 }: {
   label: string;
   children: React.ReactNode;
   hint?: string;
   span?: 2;
+  error?: string;
 }) => (
-  <label className={"crmField" + (span ? " full" : "")}>
+  <label className={"crmField" + (span ? " full" : "") + (error ? " invalid" : "")}>
     <span>{label}</span>
     {children}
-    {hint && <small>{hint}</small>}
+    {error ? (
+      <small className="crmFieldErr" role="alert">
+        {error}
+      </small>
+    ) : (
+      hint && <small>{hint}</small>
+    )}
   </label>
 );
 export const Badge = ({
@@ -687,17 +697,60 @@ export function FormModal({
 }) {
   const [v, setV] = useState<Row>(initial);
   const [err, setErr] = useState("");
+  const [fieldErr, setFieldErr] = useState<Record<string, string>>({});
+  const toastRef = useToast();
   const [busy, setBusy] = useState(false);
-  const set = (f: FieldDef, val: unknown) =>
+  const set = (f: FieldDef, val: unknown) => {
+    // Typing in a field clears its own error straight away.
+    setFieldErr((e) => {
+      if (!e[f.name]) return e;
+      const { [f.name]: _gone, ...rest } = e;
+      return rest;
+    });
     setV((s) => {
       const n = { ...s, [f.name]: val };
       for (const r of f.resets || []) n[r] = "";
       return n;
     });
+  };
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    if (busy) return; // never submit twice
     setErr("");
+    // ---- client-side checks, shown next to each field ----
+    const bad: Record<string, string> = {};
+    for (const f of fields) {
+      if (f.show && !f.show(v)) continue;
+      const raw = v[f.name];
+      const txt = typeof raw === "string" ? raw.trim() : raw;
+      const has = !(txt === "" || txt == null || (Array.isArray(txt) && !txt.length));
+      if (f.required && !has && f.kind !== "check") bad[f.name] = f.label + " is required";
+      else if (has && f.person && !/^\p{L}[\p{L}\s.'’-]*$/u.test(String(txt)))
+        bad[f.name] = "Letters only (no numbers)";
+      else if (has && f.person && String(txt).length < 2) bad[f.name] = "At least 2 letters";
+      else if (has && f.kind === "tel") {
+        const m = String(txt).replace(/[\s\-()]/g, "").match(/^(?:\+91)?(\d{10})$/);
+        if (!m) bad[f.name] = "Enter exactly 10 digits";
+        else if (!/^[6-9]/.test(m[1])) bad[f.name] = "Mobile numbers start with 6, 7, 8 or 9";
+      } else if (has && f.kind === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(txt)))
+        bad[f.name] = "Enter a valid email address";
+      else if (has && f.kind === "number") {
+        const n = Number(txt);
+        if (!Number.isFinite(n)) bad[f.name] = "Enter a number";
+        else if (f.min !== undefined && n < Number(f.min)) bad[f.name] = "Must be at least " + f.min;
+        else if (f.max !== undefined && n > Number(f.max)) bad[f.name] = "Must be at most " + f.max;
+      }
+    }
+    if (Object.keys(bad).length) {
+      setFieldErr(bad);
+      toastRef("Please fix the highlighted fields", "warn");
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>(".crmModal .crmField.invalid input, .crmModal .crmField.invalid select, .crmModal .crmField.invalid textarea")?.focus(),
+      );
+      return;
+    }
+    setFieldErr({});
+    setBusy(true);
     try {
       const out: Row = {};
       for (const f of fields) {
@@ -711,6 +764,7 @@ export function FormModal({
           // Mobile numbers: exactly 10 digits (an optional +91 is dropped).
           const m = String(x).replace(/[\s\-()]/g, "").match(/^(?:\+91)?(\d{10})$/);
           if (!m) throw new Error(f.label + " must be exactly 10 digits");
+          if (!/^[6-9]/.test(m[1])) throw new Error(f.label + " must start with 6, 7, 8 or 9");
           x = m[1];
         }
         if (f.kind === "number" && x !== "" && x != null) x = Number(x);
@@ -724,14 +778,25 @@ export function FormModal({
       }
       await onSubmit(out);
     } catch (x) {
-      setErr((x as Error).message);
+      // The API reports "field: message; field2: message". Show each under its
+      // field; anything else goes in the banner.
+      const rest: string[] = [],
+        mine: Record<string, string> = {};
+      for (const part of String((x as Error).message).split("; ")) {
+        const m = part.match(/^([\w.]+): (.+)$/);
+        if (m && fields.some((f) => f.name === m[1])) mine[m[1]] = m[2];
+        else rest.push(part);
+      }
+      setFieldErr(mine);
+      if (rest.length) setErr(rest.join("; "));
+      else toastRef("Please fix the highlighted fields", "warn");
     } finally {
       setBusy(false);
     }
   }
   return (
     <Modal title={title} onClose={onClose} wide={wide}>
-      <form onSubmit={submit} className="crmForm">
+      <form onSubmit={submit} className="crmForm" noValidate>
         {fields.map((f) => {
           if (f.show && !f.show(v)) return null;
           const opts =
@@ -817,8 +882,8 @@ export function FormModal({
                   ? {
                       inputMode: "numeric" as const,
                       maxLength: 13,
-                      pattern: "(\\+91)?[0-9]{10}",
-                      title: "Enter a 10-digit mobile number",
+                      pattern: "(\\+91)?[6-9][0-9]{9}",
+                      title: "10-digit mobile number starting with 6, 7, 8 or 9",
                     }
                   : {})}
                 {...(f.person
@@ -842,6 +907,7 @@ export function FormModal({
               label={f.label + (f.required ? " *" : "")}
               hint={f.hint}
               span={f.span}
+              error={fieldErr[f.name]}
             >
               {input}
             </Field>

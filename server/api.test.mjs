@@ -247,6 +247,40 @@ ok((await call("PUT", "/settings/company", { name: "AVARA Builders", phone: "999
 ok((await call("PUT", "/settings/company", { name: "Hacked" }, M)).s === 403, "manager cannot change settings");
 ok((await call("DELETE", "/projects/" + sky, null, INV)).s === 409, "project with units cannot be deleted");
 
+// ---- validation & security (added in the validation audit) ----
+const bad = async (path, body, tok = A, method = "POST") => (await call(method, path, body, tok)).s === 400;
+ok(await bad("/leads", { name: "Test One", phone: "5876543210" }), "mobile starting with 5 rejected");
+ok(await bad("/leads", { name: "Test One", phone: "987654321" }), "9-digit mobile rejected");
+ok(await bad("/leads", { name: "Test One", phone: "98765432101" }), "11-digit mobile rejected");
+ok(await bad("/leads", { name: "Test One", phone: "98765abcde" }), "letters in mobile rejected");
+ok(await bad("/leads", { name: "Ravi2", phone: "9111111111" }), "digits in name rejected");
+ok(await bad("/leads", { name: "   ", phone: "9111111112" }), "blank name rejected");
+ok(await bad("/leads", { name: "Valid Name", email: "not-an-email" }), "invalid email rejected");
+ok(await bad("/leads", { name: "Valid Name", phone: "9111111113", bhk: 0 }), "bhk 0 rejected");
+ok(await bad("/leads", { name: "Valid Name", phone: "9111111114", bhk: 11 }), "bhk 11 rejected");
+ok(await bad("/leads", { name: "Valid Name", phone: "9111111115", budget_min: -5 }), "negative budget rejected");
+ok(await bad("/leads", { name: "Valid Name", phone: "9111111116", budget_min: 9000000, budget_max: 4000000 }), "budget max below min rejected");
+ok(await bad("/leads", { name: "Valid Name", phone: "9111111117", next_follow_up: "0001-01-01" }), "absurd date rejected");
+const okLead = await lead(A, { name: "D'Souza-Rao", phone: "+91 91111 11118", budget_min: 100, budget_max: 200, bhk: 2 });
+ok(okLead.s === 201 && okLead.j.phone === "9111111118", "valid apostrophe/hyphen name + +91 mobile saved as 10 digits");
+ok(await bad("/users", { name: "Weak Pass", email: "weak@test.local", role: "SALES_AGENT", password: "onlylettersnodigit" }), "password without a digit rejected");
+ok(await bad("/users", { name: "Short Pass", email: "short@test.local", role: "SALES_AGENT", password: "a1b2c3" }), "short password rejected");
+ok(await bad("/enquiries", { name: "Web 2", phone: "9111111119" }, A), "digits in enquiry name rejected");
+ok(await bad("/public/enquiries", { name: "12345", phone: "9111111119" }, null), "public enquiry digits-only name rejected");
+// authorization / ID manipulation
+ok((await call("GET", "/leads/" + L2.j.id, null, AG1)).s >= 403, "agent cannot open another agent's lead");
+ok((await call("PATCH", "/users/" + a1Id, { role: "SUPER_ADMIN" }, AG1)).s === 403, "agent cannot promote self");
+ok((await call("GET", "/users", null, AG1)).s === 403, "agent cannot list users");
+ok((await call("GET", "/settings", null, M)).s === 403, "manager cannot read settings");
+ok((await call("GET", "/leads/not-a-uuid", null, A)).s === 400, "malformed id rejected");
+ok((await call("GET", "/leads?q=" + encodeURIComponent("%'\\;--"), null, A)).s === 200, "special characters in search handled safely");
+ok((await call("GET", "/leads", null, null)).s === 401, "no token -> 401");
+ok((await call("GET", "/leads?from=%27%3B--", null, A)).s === 400, "garbage date filter -> 400 (not 500)");
+ok((await call("GET", "/payments?to=not-a-date", null, A)).s === 400, "garbage payments date -> 400");
+ok((await call("GET", "/enquiries?status=%00", null, A)).s === 400, "NUL byte in query -> 400");
+ok((await call("POST", "/leads", { name: "Nul\u0000Byte", phone: "9111111120" }, A)).s === 400, "NUL byte in body -> 400");
+ok((await call("GET", "/leads?from=2024-01-01&to=2024-12-31", null, A)).s === 200, "valid date range still works");
+
 console.log(`api tests: ${pass} passed, ${fail} failed`);
 server.close();
 await close();

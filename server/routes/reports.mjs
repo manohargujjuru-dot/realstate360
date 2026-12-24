@@ -3,7 +3,7 @@ import express from "express";
 import { z } from "zod";
 import { query, tx } from "../db.mjs";
 import { ROLES, leadScope } from "../rbac.mjs";
-import { audit, bad, can, managersOf, need, notFound, notify, parse, sendCsv, where, wrap, z_ } from "../lib.mjs";
+import { audit, bad, can, managersOf, need, notFound, notify, parse, sendCsv, where, wrap, z_, dayStart, dayEnd } from "../lib.mjs";
 import { setPlotStatus, setUnitStatus } from "./inventory.mjs";
 
 let lastSweep = 0;
@@ -56,6 +56,9 @@ export function reportRoutes(api) {
     const w = where(); const sc = leadScope(u, w.vals); if (sc) w.raw(sc);
     const L = w.sql(), vals = w.vals;
     const andL = L ? L.replace(" WHERE ", " AND ") : "";
+    // The signed-in user id is bound as a parameter, never spliced into SQL text.
+    const owner = u.role === ROLES.SUPER_ADMIN;
+    const mv = owner ? vals : [...vals, u.id], uid = "$" + mv.length;
     const [k, months, bookTrend, perf, recent, followups, visits, money] = await Promise.all([
       query(`SELECT count(*)::int total, count(*) FILTER (WHERE l.created_at > now()-interval '7 days')::int new_leads,
         count(*) FILTER (WHERE l.interest_level='hot' AND l.closed_at IS NULL)::int hot, count(*) FILTER (WHERE s.name='Qualified')::int qualified,
@@ -76,8 +79,8 @@ export function reportRoutes(api) {
         COALESCE((SELECT sum(CASE WHEN p.kind='refund' THEN -p.amount ELSE p.amount END) FROM payments p JOIN bookings b ON b.id=p.booking_id JOIN leads l ON l.id=b.lead_id WHERE TRUE${andL}),0)::float8 AS revenue,
         (SELECT count(*)::int FROM bookings b JOIN leads l ON l.id=b.lead_id WHERE b.status<>'cancelled'${andL}) AS bookings,
         (SELECT count(*)::int FROM site_visits v JOIN leads l ON l.id=v.lead_id WHERE v.scheduled_at::date=current_date AND v.status='scheduled'${andL}) AS visits_today,
-        (SELECT count(*)::int FROM tasks t WHERE t.done_at IS NULL AND ${u.role === ROLES.SUPER_ADMIN ? "TRUE" : "t.assigned_to=" + "'" + u.id + "'"}) AS pending_followups,
-        (SELECT count(*)::int FROM tasks t WHERE t.done_at IS NULL AND t.due_at < now() AND ${u.role === ROLES.SUPER_ADMIN ? "TRUE" : "t.assigned_to=" + "'" + u.id + "'"}) AS overdue_followups`, vals),
+        (SELECT count(*)::int FROM tasks t WHERE t.done_at IS NULL AND ${u.role === ROLES.SUPER_ADMIN ? "TRUE" : "t.assigned_to=" + uid}) AS pending_followups,
+        (SELECT count(*)::int FROM tasks t WHERE t.done_at IS NULL AND t.due_at < now() AND ${u.role === ROLES.SUPER_ADMIN ? "TRUE" : "t.assigned_to=" + uid}) AS overdue_followups`, mv),
     ]);
     Object.assign(out, { kpis: { ...k.rows[0], ...money.rows[0], conversion: k.rows[0].total ? Math.round((k.rows[0].won / k.rows[0].total) * 1000) / 10 : 0 }, leadsByMonth: months.rows, bookingsByMonth: bookTrend.rows, performance: perf.rows, recent: recent.rows, followups: followups.rows, visitsToday: visits.rows });
     res.json(out);
@@ -117,7 +120,7 @@ export function reportRoutes(api) {
   // ================= reports =================
   const f = (req) => {
     const q = req.query, w = where();
-    return { q, w, from: q.from ? new Date(String(q.from)) : new Date(Date.now() - 90 * 86400000), to: q.to ? new Date(new Date(String(q.to)).getTime() + 86400000) : new Date(Date.now() + 86400000) };
+    return { q, w, from: q.from ? dayStart(q.from) : new Date(Date.now() - 90 * 86400000), to: q.to ? dayEnd(q.to) : new Date(Date.now() + 86400000) };
   };
   const REPORTS = {
     "lead-generation": { label: "Lead generation", cols: ["day", "source", "leads"], run: async (req, p) => {

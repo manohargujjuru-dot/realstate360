@@ -87,7 +87,7 @@ const { chromium } = require("playwright"),
       await click("form button.btn");
       assert.equal(await p.locator("pre").count(), 0);
       await p.fill("input[name=Name]", "Test");
-      await p.fill("input[name=Phone]", "1234567890");
+      await p.fill("input[name=Phone]", "9876543210");
       await click("form button.btn");
       assert.match(await p.innerText("pre"), /Meadows/);
       await click('nav a[href="#/gallery"]');

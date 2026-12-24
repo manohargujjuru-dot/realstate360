@@ -28,6 +28,14 @@ export function createApp() {
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
   if (process.env.CORS_ORIGIN) app.use(cors({ origin: process.env.CORS_ORIGIN.split(","), credentials: false }));
   app.use(express.json({ limit: "2mb" }));
+  // NUL characters can never be stored by Postgres; refuse them up front (400, not a 500).
+  app.use((req, res, next) => {
+    const hasNul = (v) =>
+      typeof v === "string" ? v.includes("\u0000") : v && typeof v === "object" ? Object.values(v).some(hasNul) : false;
+    if (hasNul(decodeURIComponent(req.url.replace(/%(?![0-9a-f]{2})/gi, "%25"))) || hasNul(req.body))
+      return res.status(400).json({ error: "Invalid characters in request" });
+    next();
+  });
   app.use("/uploads", express.static(uploadDir, { index: false, dotfiles: "deny", maxAge: "7d" }));
 
   const api = express.Router();

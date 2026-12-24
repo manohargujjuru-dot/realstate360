@@ -15,6 +15,13 @@ export const notFound = (m = "Not found") => new HttpError(404, m);
 export const conflict = (m) => new HttpError(409, m);
 export const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
+// Date filters from the query string: bad input is a 400, never a database error.
+export const dayStart = (v) => {
+  const d = new Date(String(v));
+  if (Number.isNaN(+d) || d.getFullYear() < 2000 || d.getFullYear() > 2100) throw new HttpError(400, "Invalid date");
+  return d;
+};
+export const dayEnd = (v) => new Date(+dayStart(v) + 86400000);
 export const parse = (schema, data) => {
   const r = schema.safeParse(data);
   if (!r.success)
@@ -31,8 +38,17 @@ const tenDigitPhone = z.string().trim().transform((v, ctx) => {
     ctx.addIssue({ code: "custom", message: "Phone number must be exactly 10 digits" });
     return z.NEVER;
   }
+  // Indian mobile numbers start with 6, 7, 8 or 9.
+  if (!/^[6-9]/.test(m[1])) {
+    ctx.addIssue({ code: "custom", message: "Enter a valid Indian mobile number (starts with 6, 7, 8 or 9)" });
+    return z.NEVER;
+  }
   return m[1];
 });
+// Passwords: at least 10 characters with a letter and a digit.
+export const strongPassword = z.string().min(10, "Password must be at least 10 characters").max(200)
+  .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), "Password must contain a letter and a digit");
+const sane = (d) => d.getFullYear() >= 2000 && d.getFullYear() <= 2100;
 // People's names: letters (any language), spaces and . ' - only; no digits.
 const personName = z.string().trim().min(2, "Name must be at least 2 letters").max(120)
   .regex(/^\p{L}[\p{L}\s.'’-]*$/u, "Name can contain letters only (no numbers)");
@@ -42,14 +58,16 @@ export const z_ = {
   str: (n = 200) => z.preprocess(empty, z.string().trim().max(n).optional()),
   strN: (n = 200) => z.preprocess(nul, z.string().trim().max(n).nullable().optional()),
   req: (n = 200, min = 1) => z.string().trim().min(min).max(n),
-  num: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().nonnegative().optional()),
-  numN: z.preprocess(nul, z.coerce.number().nonnegative().nullable().optional()),
+  num: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().nonnegative("Must be zero or more").max(1e12, "Value is too large").optional()),
+  numN: z.preprocess(nul, z.coerce.number().nonnegative("Must be zero or more").max(1e12, "Value is too large").nullable().optional()),
+  bhk: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().int().min(1, "BHK must be 1 to 10").max(10, "BHK must be 1 to 10").optional()),
+  bhkN: z.preprocess(nul, z.coerce.number().int().min(1, "BHK must be 1 to 10").max(10, "BHK must be 1 to 10").nullable().optional()),
   int: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().int().optional()),
   intN: z.preprocess(nul, z.coerce.number().int().nullable().optional()),
   idN: z.preprocess(nul, z.string().uuid().nullable().optional()),
   idO: z.preprocess(empty, z.string().uuid().optional()),
-  date: z.preprocess(empty, z.coerce.date().optional()),
-  dateN: z.preprocess(nul, z.coerce.date().nullable().optional()),
+  date: z.preprocess(empty, z.coerce.date().refine(sane, "Enter a valid date").optional()),
+  dateN: z.preprocess(nul, z.coerce.date().refine(sane, "Enter a valid date").nullable().optional()),
   // Mobile numbers: exactly 10 digits (an optional +91 is accepted and dropped).
   phone: z.preprocess(empty, tenDigitPhone.optional()),
   phoneN: z.preprocess(nul, tenDigitPhone.nullable().optional()),

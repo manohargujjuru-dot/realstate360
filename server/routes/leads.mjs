@@ -4,8 +4,7 @@ import { z } from "zod";
 import { query, tx } from "../db.mjs";
 import { ROLES, leadScope } from "../rbac.mjs";
 import {
-  HttpError, activity, audit, bad, conflict, can, managersOf, need, normEmail, normPhone, notFound, notify, page, parse, sendCsv, where, wrap, z_,
-} from "../lib.mjs";
+  HttpError, activity, audit, bad, conflict, can, managersOf, need, normEmail, normPhone, notFound, notify, page, parse, sendCsv, where, wrap, z_, dayStart, dayEnd } from "../lib.mjs";
 
 export const LEAD_SELECT = `
   SELECT l.id, l.name, l.phone, l.email, l.source, l.project_id, pr.name AS project, l.stage_id, s.name AS stage, s.color AS stage_color,
@@ -59,14 +58,15 @@ export { leadOr404 };
 const leadFields = {
   name: z_.person, phone: z_.phone, email: z_.email, source: z_.str(40), stage_id: z.coerce.number().int().positive().optional(),
   assigned_to: z_.idO, budget_min: z_.num, budget_max: z_.num, interested_block: z_.str(4), interested_plot: z_.str(10),
-  preferred_location: z_.str(120), property_type: z_.str(40), bhk: z_.int, interest_level: z.enum(["cold", "warm", "hot"]).optional(),
+  preferred_location: z_.str(120), property_type: z_.str(40), bhk: z_.bhk, interest_level: z.enum(["cold", "warm", "hot"]).optional(),
   project_id: z_.idO, priority: z_.prio.optional(), notes: z_.str(4000), tags: z_.list().optional(), next_follow_up: z_.dateN,
 };
+const budgetRange = [(v) => v.budget_min == null || v.budget_max == null || v.budget_min <= v.budget_max, { message: "Maximum budget must be at least the minimum budget", path: ["budget_max"] }];
 const patchSchema = z.object({
   ...leadFields, name: leadFields.name.optional(), phone: z_.phoneN, email: z_.emailN, assigned_to: z_.idN, project_id: z_.idN,
   budget_min: z_.numN, budget_max: z_.numN, interested_block: z_.strN(4), interested_plot: z_.strN(10), preferred_location: z_.strN(120),
-  property_type: z_.strN(40), bhk: z_.intN, notes: z_.strN(4000),
-}).strict();
+  property_type: z_.strN(40), bhk: z_.bhkN, notes: z_.strN(4000),
+}).strict().refine(...budgetRange);
 
 export function leadsRoutes(api) {
   const r = express.Router();
@@ -87,8 +87,8 @@ export function leadsRoutes(api) {
     if (q.status === "open") w.raw("l.closed_at IS NULL");
     if (q.status === "won") w.raw("s.is_won");
     if (q.status === "lost") w.raw("s.is_lost");
-    if (q.from) w.add("l.created_at >= ?", new Date(String(q.from)));
-    if (q.to) w.add("l.created_at < ?", new Date(new Date(String(q.to)).getTime() + 86400000));
+    if (q.from) w.add("l.created_at >= ?", dayStart(q.from));
+    if (q.to) w.add("l.created_at < ?", dayEnd(q.to));
     if (q.followup === "overdue") w.raw("l.next_follow_up < now() AND l.closed_at IS NULL");
     return w;
   }
@@ -141,7 +141,7 @@ export function leadsRoutes(api) {
   }));
 
   r.post("/leads", need("lead:create"), wrap(async (req, res) => {
-    const b = parse(z.object(leadFields).refine((v) => v.phone || v.email, { message: "phone or email is required" }), req.body);
+    const b = parse(z.object(leadFields).refine((v) => v.phone || v.email, { message: "phone or email is required" }).refine(...budgetRange), req.body);
     const id = await tx(async (db) => {
       const dup = await findDuplicate(db, b.phone, b.email);
       if (dup) {
@@ -333,8 +333,8 @@ export function leadsRoutes(api) {
     if (req.query.user) w.add("c.user_id = ?", parse(z_.uuid, req.query.user));
     if (req.query.outcome) w.add("c.outcome = ?", String(req.query.outcome));
     if (req.query.callback === "1") w.raw("c.callback_required AND (c.callback_at IS NULL OR c.callback_at >= now() - interval '7 days')");
-    if (req.query.from) w.add("c.called_at >= ?", new Date(String(req.query.from)));
-    if (req.query.to) w.add("c.called_at < ?", new Date(new Date(String(req.query.to)).getTime() + 86400000));
+    if (req.query.from) w.add("c.called_at >= ?", dayStart(req.query.from));
+    if (req.query.to) w.add("c.called_at < ?", dayEnd(req.query.to));
     const [rows, total] = await Promise.all([
       query(`SELECT c.*, l.name AS lead_name, l.phone AS lead_phone, u.name AS user_name FROM calls c JOIN leads l ON l.id=c.lead_id LEFT JOIN users u ON u.id=c.user_id${w.sql()} ORDER BY c.called_at DESC LIMIT ${p.limit} OFFSET ${p.offset}`, w.vals),
       query(`SELECT count(*)::int AS n FROM calls c JOIN leads l ON l.id=c.lead_id${w.sql()}`, w.vals),

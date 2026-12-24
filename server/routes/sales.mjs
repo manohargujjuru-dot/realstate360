@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { query, tx } from "../db.mjs";
 import { ROLES, leadScope } from "../rbac.mjs";
-import { activity, audit, bad, can, conflict, managersOf, need, normEmail, normPhone, notFound, notify, page, parse, where, wrap, z_ } from "../lib.mjs";
+import { activity, audit, bad, can, conflict, managersOf, need, normEmail, normPhone, notFound, notify, page, parse, where, wrap, z_, strongPassword, dayStart, dayEnd } from "../lib.mjs";
 import { findDuplicate, leadOr404, pickAssignee, scoreOf } from "./leads.mjs";
 import { setPlotStatus, setUnitStatus } from "./inventory.mjs";
 
@@ -336,8 +336,8 @@ export function salesRoutes(api) {
     if (q.status) w.raw(`(${INV_STATUS}) = '${["pending", "partially_paid", "paid", "overdue", "cancelled", "refunded"].includes(q.status) ? q.status : "pending"}'`);
     if (q.booking) w.add("i.booking_id = ?", Number(q.booking));
     if (q.project) w.add("i.project_id = ?", parse(z_.uuid, q.project));
-    if (q.from) w.add("i.due_date >= ?", new Date(String(q.from)));
-    if (q.to) w.add("i.due_date <= ?", new Date(String(q.to)));
+    if (q.from) w.add("i.due_date >= ?", dayStart(q.from));
+    if (q.to) w.add("i.due_date <= ?", dayStart(q.to));
     if (q.search) w.add("(i.number ILIKE ? OR l.name ILIKE ?)", "%" + String(q.search).slice(0, 40) + "%");
     const from = "FROM invoices i JOIN leads l ON l.id=i.lead_id JOIN bookings b ON b.id=i.booking_id LEFT JOIN plots pl ON pl.id=b.plot_id LEFT JOIN units un ON un.id=b.unit_id LEFT JOIN projects pr ON pr.id=i.project_id";
     const [rows, total, sums] = await Promise.all([
@@ -395,8 +395,8 @@ export function salesRoutes(api) {
     const w = where(), p = page(req, 200, 50);
     const sc = leadScope(req.user, w.vals); if (sc) w.raw(sc);
     if (req.query.booking) w.add("p.booking_id = ?", Number(req.query.booking));
-    if (req.query.from) w.add("p.paid_at >= ?", new Date(String(req.query.from)));
-    if (req.query.to) w.add("p.paid_at < ?", new Date(new Date(String(req.query.to)).getTime() + 86400000));
+    if (req.query.from) w.add("p.paid_at >= ?", dayStart(req.query.from));
+    if (req.query.to) w.add("p.paid_at < ?", dayEnd(req.query.to));
     const { rows } = await query(`SELECT p.id,p.amount::float8 AS amount,p.kind,p.method,p.reference,p.paid_at,p.receipt_no,i.number AS invoice,l.name AS customer,COALESCE(pl.code,un.unit_no) AS item
       FROM payments p JOIN bookings b ON b.id=p.booking_id JOIN leads l ON l.id=b.lead_id LEFT JOIN invoices i ON i.id=p.invoice_id LEFT JOIN plots pl ON pl.id=b.plot_id LEFT JOIN units un ON un.id=b.unit_id${w.sql()} ORDER BY p.paid_at DESC LIMIT ${p.limit} OFFSET ${p.offset}`, w.vals);
     res.json(rows);
@@ -452,7 +452,7 @@ export function salesRoutes(api) {
       COALESCE((SELECT sum(amount) FROM commissions c WHERE c.partner_id=p.id AND c.status='paid'),0)::float8 AS paid FROM partners p ORDER BY p.created_at DESC`)).rows);
   }));
   r.post("/partners", need("partner:manage"), wrap(async (req, res) => {
-    const b = parse(z.object({ name: z_.person, company: z_.str(120), phone: z_.phone, email: z.string().trim().toLowerCase().email(), rera_no: z_.str(40), commission_pct: z.coerce.number().min(0).max(100).optional(), password: z.string().min(10).max(200), branch_id: z_.intN }), req.body);
+    const b = parse(z.object({ name: z_.person, company: z_.str(120), phone: z_.phone, email: z.string().trim().toLowerCase().email(), rera_no: z_.str(40), commission_pct: z.coerce.number().min(0).max(100).optional(), password: strongPassword, branch_id: z_.intN }), req.body);
     const id = await tx(async (db) => {
       const u = await db.query("INSERT INTO users(name,email,phone,role,password_hash,branch_id) VALUES($1,$2,$3,'CHANNEL_PARTNER',$4,$5) RETURNING id", [b.name, b.email, b.phone ?? null, await bcrypt.hash(b.password, 12), b.branch_id ?? null])
         .catch((e) => { if (e.code === "23505") throw conflict("That email already has an account"); throw e; });

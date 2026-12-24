@@ -2340,3 +2340,12 @@
 @media (max-width: 600px) {
   .crm .crmHead .crmCombo { width: 100%; min-width: 0; }
 }
+
+/* ===== Field-level validation + warning toast ===== */
+.crm .crmField.invalid > input,
+.crm .crmField.invalid > select,
+.crm .crmField.invalid > textarea,
+.crm .crmField.invalid .crmComboBtn,
+.crm .crmField.invalid .crmComboField { border-color: var(--bad) !important; background: #c4463c10; }
+.crm .crmField .crmFieldErr { color: var(--bad); font-size: 12px; margin-top: 3px; font-weight: 600; }
+.crmToasts div.warn { border-color: #e0b24d; background: #3b3114; }

@@ -109,7 +109,7 @@ const { chromium } = require("playwright"),
       await click(".cardLinks a:last-child");
       assert.equal(await p.inputValue("[name=Property]"), "The Sunset Home");
       await p.fill("[name=Name]", "Test");
-      await p.fill("[name=Phone]", "1234567890");
+      await p.fill("[name=Phone]", "9876543210");
       await click("form button.btn");
       assert.match(
         await p.innerText("pre"),

@@ -10,7 +10,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { query, tx } from "../db.mjs";
 import { DEFAULTS, PERMISSIONS, ROLES, ROLE_LABELS, invalidatePermissions, permissionsFor } from "../rbac.mjs";
-import { HttpError, audit, bad, conflict, need, notFound, page, parse, roleIs, where, wrap, z_, sendCsv, can } from "../lib.mjs";
+import { HttpError, audit, bad, conflict, need, notFound, page, parse, roleIs, where, wrap, z_, sendCsv, can, strongPassword, dayStart, dayEnd } from "../lib.mjs";
 
 export const uploadDir = process.env.UPLOAD_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "uploads");
 const ALLOWED = { "image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "application/pdf": ".pdf" };
@@ -70,7 +70,7 @@ export function coreRoutes(api) {
     branch_id: z_.intN, team_id: z_.intN, manager_id: z_.idN,
   };
   r.post("/users", need("team:manage"), wrap(async (req, res) => {
-    const b = parse(z.object({ ...userBody, email: z.string().trim().toLowerCase().email(), role: z.nativeEnum(ROLES), password: z.string().min(10).max(200) }), req.body);
+    const b = parse(z.object({ ...userBody, email: z.string().trim().toLowerCase().email(), role: z.nativeEnum(ROLES), password: strongPassword }), req.body);
     if (b.role === ROLES.CHANNEL_PARTNER) throw bad("Create partners from the Partners screen");
     const id = await tx(async (db) => {
       const { rows } = await db.query(
@@ -89,7 +89,7 @@ export function coreRoutes(api) {
   r.patch("/users/:id", need("team:manage"), wrap(async (req, res) => {
     const id = parse(z_.uuid, req.params.id);
     const b = parse(z.object({
-      name: z_.str(120), phone: z_.phoneN, role: z.nativeEnum(ROLES).optional(), active: z.boolean().optional(), password: z.string().min(10).max(200).optional(),
+      name: z_.str(120), phone: z_.phoneN, role: z.nativeEnum(ROLES).optional(), active: z.boolean().optional(), password: strongPassword.optional(),
       employee_id: z_.strN(40), designation: z_.strN(80), department: z_.strN(80), branch_id: z_.intN, team_id: z_.intN, manager_id: z_.idN,
     }).strict(), req.body);
     if (id === req.user.id && (b.active === false || (b.role && b.role !== ROLES.SUPER_ADMIN))) throw bad("You cannot demote or disable your own account");
@@ -215,8 +215,8 @@ export function coreRoutes(api) {
     const p = page(req, 200, 50), w = where();
     if (req.query.entity) w.add("a.entity = ?", String(req.query.entity));
     if (req.query.user) w.add("a.user_id = ?", parse(z_.uuid, req.query.user));
-    if (req.query.from) w.add("a.created_at >= ?", new Date(String(req.query.from)));
-    if (req.query.to) w.add("a.created_at < ?", new Date(new Date(String(req.query.to)).getTime() + 86400000));
+    if (req.query.from) w.add("a.created_at >= ?", dayStart(req.query.from));
+    if (req.query.to) w.add("a.created_at < ?", dayEnd(req.query.to));
     const [rows, total] = await Promise.all([
       query(`SELECT a.id,a.action,a.entity,a.entity_id,a.meta,a.created_at,u.name AS user_name FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id${w.sql()} ORDER BY a.created_at DESC, a.id DESC LIMIT ${p.limit} OFFSET ${p.offset}`, w.vals),
       query(`SELECT count(*)::int AS n FROM audit_logs a${w.sql()}`, w.vals),
