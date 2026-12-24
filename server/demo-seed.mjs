@@ -16,7 +16,8 @@ if ((await query("SELECT count(*)::int n FROM leads")).rows[0].n > 0) {
 }
 const names = ["Aarav Sharma", "Diya Reddy", "Vikram Rao", "Ananya Iyer", "Rohan Gupta", "Sneha Patel", "Karthik Naidu", "Meera Nair", "Arjun Das", "Priya Menon", "Rahul Varma", "Lakshmi Prasad", "Sai Kiran", "Nikhil Joshi", "Divya Kumar", "Harsha Vardhan", "Pooja Singh", "Manoj Babu", "Swathi Rani", "Ravi Teja", "Neha Kapoor", "Suresh Reddy", "Kavya Shetty", "Anil Kumar", "Tara Mehta"];
 const sources = ["website", "referral", "walk-in", "phone", "social", "broker"];
-const pw = await bcrypt.hash("Demo-Pass-2026", 12);
+const demoPassword = process.env.DEMO_PASSWORD || "Demo-Pass-2026";
+const pw = await bcrypt.hash(demoPassword, 12);
 await tx(async (db) => {
   const branch = (await db.query("SELECT id FROM branches ORDER BY id LIMIT 1")).rows[0].id;
   const team = (await db.query("INSERT INTO teams(name,branch_id) VALUES('Sales Alpha',$1) ON CONFLICT DO NOTHING RETURNING id", [branch])).rows[0]?.id
@@ -42,7 +43,7 @@ await tx(async (db) => {
           [sky, b, fl, `${tw.slice(-1)}-${fl}0${i}`, bhk, area, area * (5400 + fl * 40), ["North", "East", "South"][(fl + i) % 3], ["Balcony", "Modular kitchen"]]);
       }
   }
-  for (const [i, name] of names.entries()) {
+  for (const [i, name] of names.slice(0, Number(process.env.DEMO_LEADS) || names.length).entries()) {
     const stage = stages[i % stages.length];
     const when = new Date(Date.now() - ((i * 37) % 28) * 86400000 - i * 3600000);
     const phone = "+91 90000 " + String(10000 + i * 137).slice(0, 5);
