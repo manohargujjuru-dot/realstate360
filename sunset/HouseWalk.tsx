@@ -27,12 +27,8 @@ export function HouseWalker({id,onArrive}:{id:number;onArrive:()=>void}){
     <g ref={walker} transform="translate(38 310)">
       <circle r="20" fill="#f4d28c" opacity=".19"/><circle r="17" fill="#132c36" stroke="#f4d28c" strokeWidth="1.5"/>
       <g ref={figure} transform="rotate(90)">
-        <ellipse cx="0" cy="4" rx="6" ry="12" fill="#000" opacity=".25"/>
-        <path className="walker-leg left" d="M-3 3 L-4 9 L-4 13" fill="none" stroke="#c4c2b8" strokeWidth="3.8" strokeLinecap="round"/>
-        <path className="walker-leg right" d="M3 3 L4 9 L4 13" fill="none" stroke="#c4c2b8" strokeWidth="3.8" strokeLinecap="round"/>
-        <path className="walker-arm left" d="M-5 -3 L-7 6" fill="none" stroke="#c49d80" strokeWidth="2.8" strokeLinecap="round"/>
-        <path className="walker-arm right" d="M5 -3 L7 6" fill="none" stroke="#c49d80" strokeWidth="2.8" strokeLinecap="round"/>
-        <rect x="-5" y="-6" width="10" height="13" rx="4" fill="#fff0d9"/><circle cy="-8" r="4.4" fill="#9c674b"/><path d="M-4 -9 Q0 -14 4 -9" fill="#332721"/>
+        <path d="M0 -11 L8 9 L0 4.5 L-8 9 Z" fill="#f4d28c" stroke="#fff8ea" strokeWidth="1.3" strokeLinejoin="round"/>
+        <path d="M0 -6 L3.6 5.2 L0 3 Z" fill="#c9893a" opacity=".55"/>
       </g>
     </g>
   </g>;
