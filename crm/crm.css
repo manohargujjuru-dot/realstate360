@@ -2158,3 +2158,23 @@
 .royalLogin .royalCard:before{animation:none;background:#efd19c55}
 .royalLogin .royalCard.done{animation:royalOut .5s forwards}
 .royalLogin .royalBtn:before{display:none}
+
+/* compact sign-in card */
+.royalLogin .royalCard{width:min(360px,100%);padding:24px 24px 18px;border-radius:18px}
+.royalLogin .royalCrest svg{width:40px}
+.royalLogin .royalCrest b{font-size:23px;margin-top:4px}
+.royalLogin .royalCrest small{font-size:9.5px}
+.royalLogin .royalTag{height:18px;margin:10px 0 14px;font-size:14px}
+.royalLogin form{gap:10px}
+.royalLogin .royalField input{height:46px;padding:19px 42px 4px 14px;font-size:14px}
+.royalLogin .royalField span{top:14px;left:14px;font-size:14px}
+.royalLogin .royalField input:focus+span,.royalLogin .royalField input:not(:placeholder-shown)+span{top:6px;font-size:10px}
+.royalLogin .royalEye{top:5px}
+.royalLogin .royalBtn{height:44px;font-size:12.5px}
+.royalLogin .royalQuick{margin-top:14px;padding-top:10px}
+.royalLogin .royalQuick small{margin-bottom:6px;font-size:9.5px}
+.royalLogin .royalQuick div{gap:6px}
+.royalLogin .royalQuick button{padding:6px 9px;border-radius:8px}
+.royalLogin .royalQuick button b{font-size:12px}
+.royalLogin .royalQuick button span{font-size:10.5px}
+.royalLogin .royalBack{margin-top:12px;font-size:12px}
