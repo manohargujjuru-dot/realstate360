@@ -92,7 +92,12 @@ export default function SiteModel(props: Props) {
     }
     renderer.setPixelRatio(Math.min(1.6, devicePixelRatio));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFShadowMap;
+    renderer.shadowMap.type = orbit ? T.PCFShadowMap : T.PCFSoftShadowMap;
+    if (!orbit) {
+      // Filmic tone mapping: camera-like highlight roll-off and contrast.
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+    }
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     let live = true,
@@ -103,7 +108,8 @@ export default function SiteModel(props: Props) {
     // The 360° view renders the same site model as the aerial and 3D views,
     // from eye level at the selected block or plot, so its surroundings match.
     const pano = mode === "Panorama";
-    const world = buildWorld(plot, !orbit, refresh.current);
+    const firstStop = siteStops(block, plot)[0]?.at;
+    const world = buildWorld(plot, !orbit, refresh.current, firstStop);
     const camera = new T.PerspectiveCamera(50, 1, orbit ? 1 : 0.35, 12500);
     const bounds = frame(plot ? [plot] : block ? byBlock(block) : plots);
     const focus: Point = [bounds.x, bounds.y];
@@ -552,7 +558,7 @@ export default function SiteModel(props: Props) {
     };
   }, []);
   return (
-    <div ref={root} className="landWorld">
+    <div ref={root} className={"landWorld" + (props.mode === "3D" ? "" : " landLens")}>
       <canvas
         aria-label={props.mode + " view of " + (props.plot?.code || "the site")}
         onPointerLeave={() => props.light()}

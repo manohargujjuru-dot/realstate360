@@ -621,3 +621,11 @@
   }
   .landTour .landStops button { flex: none; white-space: nowrap; }
 }
+/* Eye-level views: a soft lens vignette, like a real camera. */
+.landWorld.landLens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 58%, #0a120c40 100%);
+}

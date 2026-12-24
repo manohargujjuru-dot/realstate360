@@ -20,9 +20,9 @@ function texture(
   map.anisotropy = 4;
   return map;
 }
-function terrain(rand: () => number) {
-  return texture(2688, 1512, (c) => {
-    c.scale(2, 2);
+function terrain(rand: () => number, k = 2) {
+  return texture(1344 * k, 756 * k, (c) => {
+    c.scale(k, k);
     c.fillStyle = "#889353";
     c.fillRect(0, 0, 1344, 756);
     const roads: [number, number[][]][] = [
@@ -120,7 +120,7 @@ function terrain(rand: () => number) {
       c.arc(rand() * 1344, rand() * 756, rand() * 10, 0, Math.PI * 2);
       c.fill();
     }
-    const img = c.getImageData(0, 0, 2688, 1512),
+    const img = c.getImageData(0, 0, 1344 * k, 756 * k),
       data = img.data;
     for (let n = 0; n < data.length; n += 4) {
       const noise = (rand() - 0.5) * (data[n + 1] > data[n] ? 42 : 18);
@@ -169,7 +169,16 @@ export function buildWorld(
   selected: Plot | undefined,
   closeup: boolean,
   invalidate: () => void,
+  eye?: Point,
 ) {
+  // Eye-level views use physically based materials, image-based sky light,
+  // soft sun shadows and finer ground detail so they read like photographs.
+  const real = closeup;
+  const small = typeof matchMedia !== "undefined" && matchMedia("(max-width: 760px)").matches;
+  const Mat = (o: T.MeshStandardMaterialParameters) =>
+    real
+      ? new T.MeshStandardMaterial({ roughness: 0.92, metalness: 0, ...o })
+      : new T.MeshLambertMaterial(o as T.MeshLambertMaterialParameters);
   const scene = new T.Scene();
   let seed = 4523;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -199,14 +208,18 @@ export function buildWorld(
     );
     plinth.position.set(672, -12.1, 378);
     scene.add(plinth);
-  } else scene.fog = new T.FogExp2(0xe1e5cf, closeup ? 0.00145 : 0.00025);
-  const hemi = new T.HemisphereLight(0xfffdf5, 0xd9c3a1, 1.75);
-  const sun = new T.DirectionalLight(0xffebc4, 2.1);
-  const focus = selected?.center || ([672, 378] as Point);
-  sun.position.copy(at(focus)).add(new T.Vector3(-540, 620, 260));
+  } else scene.fog = new T.FogExp2(real ? 0xd6dde0 : 0xe1e5cf, closeup ? 0.0011 : 0.00025);
+  const hemi = new T.HemisphereLight(0xeaf3ff, 0xb59e7c, real ? 0.32 : 1.75);
+  const sun = new T.DirectionalLight(0xffe9c7, real ? 3.6 : 2.1);
+  const focus = eye || selected?.center || ([672, 378] as Point);
+  // A low morning sun from the east: shadows fall sideways across roads and
+  // plots, so they read in every viewing direction.
+  sun.position
+    .copy(at(focus))
+    .add(real ? new T.Vector3(560, 330, 170) : new T.Vector3(-540, 620, 260));
   sun.target.position.copy(at(focus));
   sun.castShadow = true;
-  const r = selected ? 220 : 830;
+  const r = real ? (selected ? 240 : 330) : selected ? 220 : 830;
   Object.assign(sun.shadow.camera, {
     left: -r,
     right: r,
@@ -215,13 +228,24 @@ export function buildWorld(
     near: 1,
     far: 2100,
   });
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(real && !small ? 4096 : 2048, real && !small ? 4096 : 2048);
+  if (real) sun.shadow.radius = 3;
+  // Image-based light from the same sky photo the viewer sees.
+  if (real) {
+    new T.TextureLoader().load(sky, (t) => {
+      t.mapping = T.EquirectangularReflectionMapping;
+      t.colorSpace = T.SRGBColorSpace;
+      scene.environment = t;
+      scene.environmentIntensity = 0.38;
+      invalidate();
+    });
+  }
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.24;
   scene.add(hemi, sun, sun.target);
   const carpet = new T.Mesh(
     new T.PlaneGeometry(4000, 4000),
-    new T.MeshLambertMaterial({ color: 0x8b9954 }),
+    Mat({ color: 0x7f8f4a }),
   );
   carpet.position.set(672, -0.6, 378);
   carpet.rotation.x = -Math.PI / 2;
@@ -229,7 +253,7 @@ export function buildWorld(
   scene.add(carpet);
   const ground = new T.Mesh(
     new T.PlaneGeometry(1344, 756),
-    new T.MeshLambertMaterial({ map: terrain(rand) }),
+    Mat({ map: terrain(rand, real && !small ? 3 : 2) }),
   );
   // Layer a much finer grass texture over the colour plan for eye-level views.
   if (closeup) {
@@ -246,7 +270,23 @@ export function buildWorld(
           "#include <map_fragment>",
           `#include <map_fragment>
       vec3 detailColor=texture2D(grain,vMapUv*vec2(48.,27.)).rgb;
-      diffuseColor.rgb *= mix(vec3(1.),vec3(0.22)+detailColor*vec3(3.2,1.75,6.0),smoothstep(0.0,.07,diffuseColor.g-diffuseColor.r));`,
+      float isGrass=smoothstep(0.0,.07,diffuseColor.g-diffuseColor.r);
+      diffuseColor.rgb *= mix(vec3(1.),vec3(0.22)+detailColor*vec3(3.2,1.75,6.0),isGrass);
+      // Large, soft patches of drier and lusher grass break up the flat colour.
+      vec2 cell=vMapUv*vec2(160.,90.);
+      float patchN=sin(cell.x*1.7+sin(cell.y*1.3))*sin(cell.y*1.9+cos(cell.x*.8));
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.05,.82),isGrass*smoothstep(.2,.9,patchN)*.55);
+      diffuseColor.rgb*=mix(1.,.86,isGrass*smoothstep(.3,1.,-patchN));
+      // Asphalt: fine aggregate grain and gentle wear on low-saturation dark surfaces.
+      float lum=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+      float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
+      float isRoad=(1.-smoothstep(.04,.09,sat))*(1.-smoothstep(.38,.5,lum));
+      vec2 g=floor(vMapUv*vec2(1344.,756.)*7.);
+      float h=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);
+      float wear=sin(vMapUv.x*900.+sin(vMapUv.y*700.)*2.)*.5+.5;
+      vec2 g2=floor(vMapUv*vec2(1344.,756.)*26.);
+      float h2=fract(sin(dot(g2,vec2(39.346,11.135)))*24634.6345);
+      diffuseColor.rgb*=mix(1.,(.84+h*.26-wear*.05)*(.9+h2*.2),isRoad);`,
         );
     };
     ground.material.addEventListener("dispose", () => detail.dispose());
@@ -475,7 +515,25 @@ export function buildWorld(
   for (const [geo, parts] of batches) {
     const foliage =
       geo === leaf
-        ? texture(128, 128, (c) => {
+        ? real
+          ? texture(256, 256, (c) => {
+              // Transparent background: only leaves are opaque (see alphaTest).
+              for (let k = 0; k < 2600; k++) {
+                c.fillStyle = ["#5f723e", "#c8dd76", "#e1e49a", "#9ca356", "#e5f9ab", "#7d9148"][k % 6];
+                c.beginPath();
+                c.ellipse(
+                  rand() * 256,
+                  rand() * 256,
+                  2 + rand() * 4.5,
+                  1.4 + rand() * 1.6,
+                  rand() * 3.2,
+                  0,
+                  Math.PI * 2,
+                );
+                c.fill();
+              }
+            })
+          : texture(128, 128, (c) => {
             c.fillStyle = "#d5daa9";
             c.fillRect(0, 0, 128, 128);
             for (let k = 0; k < 3600; k++) {
@@ -504,9 +562,12 @@ export function buildWorld(
     // same grain size as the entry posts and capstones.
     const mesh = new T.InstancedMesh(
       geo,
-      new T.MeshLambertMaterial({
+      Mat({
         map: foliage,
-        side: geo === palm ? T.DoubleSide : T.FrontSide,
+        side: geo === palm || (real && geo === leaf) ? T.DoubleSide : T.FrontSide,
+        // Eye level: leaf-shaped cut-outs so canopies have broken, leafy edges.
+        alphaTest: real && geo === leaf ? 0.5 : 0,
+        roughness: geo === cube ? 0.95 : 0.8,
       }),
       parts.length,
     );
