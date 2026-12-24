@@ -49,19 +49,37 @@ export async function api<T = any>(
   headers: Record<string, string> = {},
 ): Promise<T> {
   // eslint-disable-line @typescript-eslint/no-explicit-any
-  let res: Response;
-  try {
-    res = await fetch("/api" + path, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        ...(token.get() ? { Authorization: "Bearer " + token.get() } : {}),
-        ...headers,
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError(0, "Cannot reach the CRM server. Is it running?");
+  // The free-tier backend sleeps when idle; a gateway error or dropped connection while it
+  // wakes is retried a few times (GET always, other methods only if it was never reached).
+  let res!: Response;
+  const safe = method === "GET" || method === "HEAD";
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await fetch("/api" + path, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token.get() ? { Authorization: "Bearer " + token.get() } : {}),
+          ...headers,
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch {
+      if (attempt < 4) {
+        await new Promise((r) => setTimeout(r, 3000));
+        continue;
+      }
+      throw new ApiError(0, "Cannot reach the CRM server. Please try again in a moment.");
+    }
+    const transient =
+      res.status === 502 ||
+      res.status === 503 ||
+      (safe && res.status === 504);
+    if (transient && attempt < 4) {
+      await new Promise((r) => setTimeout(r, 3000));
+      continue;
+    }
+    break;
   }
   const text = await res.text();
   let data: unknown = null;
