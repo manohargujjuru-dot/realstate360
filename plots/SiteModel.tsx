@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import * as T from "three";
 import { ArrowUpRight } from "lucide-react";
-import { photoWorld } from "./photoWorld";
+import aerial from "./aerial.webp";
 import { at, buildWorld } from "./world";
 import {
   byBlock,
@@ -10,7 +10,10 @@ import {
   mid,
   distance,
   inside,
-  viewpoints,
+  siteStops,
+  stopYaw,
+  blockCentre,
+  blocks,
   type Plot,
   type Point,
 } from "./data";
@@ -36,12 +39,32 @@ const angle = (n: number) => Math.atan2(Math.sin(n), Math.cos(n));
 export default function SiteModel(props: Props) {
   const [mini, openMini] = useState(window.innerWidth > 760);
   const marker = useRef<SVGGElement>(null);
-  const planBox = props.plot ? frame([props.plot]) : null;
-  const stopNames = ["Entrance", "Centre", "Rear", "Road view"];
-  if (!props.plot?.road) {
-    stopNames[0] = "Front";
-    stopNames[3] = "Outlook";
-  }
+  // Viewpoints come from the shared plot geometry (see siteStops in data.ts).
+  const stopList = siteStops(props.block, props.plot);
+  const stopNames = stopList.map((s) => s.name);
+  const planItems = props.plot ? [props.plot] : props.block ? byBlock(props.block) : [];
+  const planBox = planItems.length ? frame(planItems) : null;
+  const pano = props.mode === "Panorama";
+  // Floating labels for the 360° view: blocks, plot codes, frontage roads, compass.
+  const tags: { text: string; kind: string; pt?: Point; y?: number; dir?: Point }[] = pano
+    ? [
+        ...blocks.map((b) => ({ text: "Block " + b, kind: "block", pt: blockCentre(b), y: 26 })),
+        ...(props.block ? byBlock(props.block) : []).map((p) => ({
+          text: p.code,
+          kind: p === props.plot ? "plot active" : "plot",
+          pt: p.center,
+          y: 7,
+        })),
+        ...siteStops(props.block)
+          .filter((s) => s.road)
+          .map((s) => ({ text: s.name + " · " + s.road + " ft", kind: "road", pt: s.at, y: 2 })),
+        ...([["N", [0, -1]], ["E", [1, 0]], ["S", [0, 1]], ["W", [-1, 0]]] as const).map(
+          ([text, dir]) => ({ text, kind: "compass", dir: [dir[0], dir[1]] as Point }),
+        ),
+      ]
+    : [];
+  const tagData = useRef(tags);
+  tagData.current = tags;
   const root = useRef<HTMLDivElement>(null),
     current = useRef(props),
     refresh = useRef(() => {});
@@ -54,6 +77,7 @@ export default function SiteModel(props: Props) {
     const el = root.current!,
       canvas = el.querySelector("canvas")!;
     const labels = Array.from(el.querySelectorAll<HTMLElement>("[data-code]"));
+    const tagEls = Array.from(el.querySelectorAll<HTMLElement>("[data-tag]"));
     const ctx = canvas.getContext("webgl2", { antialias: true, alpha: false });
     if (!ctx) {
       props.onFail();
@@ -76,23 +100,25 @@ export default function SiteModel(props: Props) {
     refresh.current = () => {
       dirty = true;
     };
-    const photos =
-      mode === "Panorama" ? photoWorld(refresh.current, props.onFail) : null;
-    const world = photos ?? buildWorld(plot, !orbit, refresh.current);
+    // The 360° view renders the same site model as the aerial and 3D views,
+    // from eye level at the selected block or plot, so its surroundings match.
+    const pano = mode === "Panorama";
+    const world = buildWorld(plot, !orbit, refresh.current);
     const camera = new T.PerspectiveCamera(50, 1, orbit ? 1 : 0.35, 12500);
     const bounds = frame(plot ? [plot] : block ? byBlock(block) : plots);
     const focus: Point = [bounds.x, bounds.y];
     const insidePoint = plot?.center || focus;
     const approach = plot?.edge || focus;
-    const points = plot ? viewpoints(plot) : [focus];
+    const stops = siteStops(block, plot);
+    const points = !orbit && stops.length ? stops.map((s) => s.at) : [focus];
+    const aims = stops.map(stopYaw);
     const gate = points[0],
       hotspots = [...el.querySelectorAll<HTMLButtonElement>("[data-stop]")];
-    const initialYaw = Math.atan2(
-      approach[0] - insidePoint[0],
-      approach[1] - insidePoint[1],
-    );
-    const initialPitch = orbit ? (plot ? 1.04 : 1.13) : photos ? -0.06 : -0.12;
-    photos?.select(0, initialYaw, false);
+    const initialYaw = aims.length
+      ? aims[0]
+      : Math.atan2(approach[0] - insidePoint[0], approach[1] - insidePoint[1]);
+    const initialPitch = orbit ? (plot ? 1.04 : 1.13) : pano ? -0.05 : -0.12;
+    const last = points.length - 1;
     let yaw = orbit ? 0 : initialYaw,
       pitch = initialPitch,
       zoom = 1,
@@ -130,7 +156,7 @@ export default function SiteModel(props: Props) {
       auto = on;
       current.current.setPlaying(on);
       dirty = true;
-      if (on && photos && index === 3) step(0, true);
+      if (on && pano && index === last) step(0, true);
       if (on && walk) {
         if (manual || (index === 3 && !dest)) {
           index = 0;
@@ -161,9 +187,8 @@ export default function SiteModel(props: Props) {
       manual = false;
       current.current.setStop(i);
       pause = 0;
-      aim = initialYaw + (i >= (photos ? 1 : 2) ? Math.PI : 0);
-      photos?.select(i, aim, !instant);
-      if (walk && (!instant || guide)) dest = points[i];
+      aim = aims[i] ?? initialYaw;
+      if ((walk || pano) && (!instant || guide)) dest = points[i];
       else {
         pos = points[i];
         yaw = aim;
@@ -184,7 +209,6 @@ export default function SiteModel(props: Props) {
         hold = false;
         index = 0;
         approachProgress = 1;
-        photos?.select(0, initialYaw, !instant);
         current.current.setStop(0);
         dest = undefined;
         pos = gate;
@@ -317,7 +341,7 @@ export default function SiteModel(props: Props) {
     window.addEventListener("keyup", key);
     window.addEventListener("blur", release);
     function render() {
-      camera.fov = orbit ? 44 : (photos ? (w < h ? 92 : 68) : 75) / zoom;
+      camera.fov = orbit ? 44 : (pano ? (w < h ? 92 : 72) : 75) / zoom;
       if (orbit) {
         const extent = Math.max(bounds.w / camera.aspect, bounds.h);
         const r = (extent * (plot ? 2.02 : 1.8)) / zoom;
@@ -366,12 +390,38 @@ export default function SiteModel(props: Props) {
           Math.abs(q.x) < 0.82 &&
           Math.abs(q.y) < 0.7 &&
           distance(pos, points[i]) > 7 &&
-          (index === 1 ? i === 0 : index === 2 ? i === 3 : i === 1);
+          (plot
+            ? index === 1
+              ? i === 0
+              : index === 2
+                ? i === 3
+                : i === 1
+            : i !== index);
         button.hidden = !visible;
         if (visible) {
           button.style.left = (q.x + 1) * 50 + "%";
           button.style.top = (1 - q.y) * 50 + "%";
         }
+      });
+      tagEls.forEach((tag, i) => {
+        const t = tagData.current[i];
+        if (!t) return;
+        const v = t.dir
+          ? at([pos[0] + t.dir[0] * 900, pos[1] + t.dir[1] * 900], 150)
+          : at(t.pt!, t.y);
+        const far = t.pt ? distance(pos, t.pt) : 0;
+        const q = v.project(camera);
+        const x = ((q.x + 1) * w) / 2,
+          y = ((1 - q.y) * h) / 2;
+        const hide =
+          q.z > 1 || x < -40 || x > w + 40 || y < -20 || y > h + 20 ||
+          (t.kind.startsWith("plot") && (far > 260 || far < 45)) ||
+          (t.kind === "road" && far < 12) ||
+          (t.kind === "block" && far < 60);
+        tag.style.display = hide ? "none" : "";
+        if (!hide)
+          tag.style.transform =
+            "translate(" + x + "px," + y + "px) translate(-50%,-50%)";
       });
       labels.forEach((label, i) => {
         const p = plots[i];
@@ -403,20 +453,23 @@ export default function SiteModel(props: Props) {
       const dt = Math.min(0.08, (t - prev) * 0.001);
       prev = t;
       const previous = pos;
-      if (photos?.tick(dt)) dirty = true;
       if (auto) {
         if (walk) {
           if (approachProgress < 1)
             approachProgress = Math.min(1, approachProgress + dt / 1.75);
           else if (!dest && (pause += dt) > 1.35) {
-            if (index === 3) playback(false);
+            if (index === last) playback(false);
             else step(index + 1, true);
           }
-        } else if (photos) {
-          pause += dt;
-          if (!instant) yaw = aim + Math.sin((pause * Math.PI) / 3) * 0.34;
-          if (pause > 6) {
-            if (index === 3) playback(false);
+        } else if (pano) {
+          if (dest) pause = 0;
+          else {
+            pause += dt;
+            // Guided visit: turn a full circle at each stop, then move on.
+            if (!instant) yaw = aim + (pause / 7) * Math.PI * 2;
+          }
+          if (pause > 7) {
+            if (index === last) playback(false);
             else step(index + 1, true);
           }
         } else yaw += dt * 0.19;
@@ -448,7 +501,9 @@ export default function SiteModel(props: Props) {
       }
       if (dest && (!guidedLeg || auto)) {
         const d = distance(pos, dest);
-        pos = mid(pos, dest, Math.min(1, (dt * 9) / Math.max(0.01, d)));
+        // Walking pace in the walkthrough; a quicker glide between 360° stops.
+        const pace = pano ? Math.max(45, d * 2.2) : 9;
+        pos = mid(pos, dest, Math.min(1, (dt * pace) / Math.max(0.01, d)));
         if (!manual) {
           const target = guidedLeg && index === 2 && d > 4 ? initialYaw : aim;
           yaw += angle(target - yaw) * Math.min(1, dt * 2.1);
@@ -502,7 +557,7 @@ export default function SiteModel(props: Props) {
         aria-label={props.mode + " view of " + (props.plot?.code || "the site")}
         onPointerLeave={() => props.light()}
       />
-      {props.mode !== "3D" && props.plot && planBox && (
+      {props.mode !== "3D" && planBox && stopList.length > 0 && (
         <>
           <div className="landMini">
             <button
@@ -512,26 +567,31 @@ export default function SiteModel(props: Props) {
                 refresh.current();
               }}
             >
-              {mini ? "Hide plan" : "Plot plan"}
+              {mini ? "Hide plan" : props.plot ? "Plot plan" : "Block plan"}
             </button>
+            {/* Same aerial plate and coordinates as the aerial view. */}
             <svg
               style={{ display: mini ? "block" : "none" }}
               role="group"
-              aria-label="Interactive plot plan"
+              aria-label="Aerial position map"
               viewBox={[
-                planBox.x - planBox.w / 2 - 14,
-                planBox.y - planBox.h / 2 - 15,
-                planBox.w + 28,
-                planBox.h + 30,
+                planBox.x - planBox.w / 2 - (props.plot ? 14 : 40),
+                planBox.y - planBox.h / 2 - (props.plot ? 15 : 40),
+                planBox.w + (props.plot ? 28 : 80),
+                planBox.h + (props.plot ? 30 : 80),
               ].join(" ")}
             >
-              <polygon
-                points={props.plot.shape.join(" ")}
-                fill="#667e55"
-                stroke="#ffe7ba"
-                strokeWidth={1.4}
-              />
-              {viewpoints(props.plot).map(([x, y], i) => (
+              <image href={aerial} x="0" y="0" width="1344" height="756" preserveAspectRatio="none" />
+              {(props.block ? byBlock(props.block) : planItems).map((p) => (
+                <polygon
+                  key={p.code}
+                  points={p.shape.join(" ")}
+                  fill={p === props.plot ? "#ffcb5155" : "transparent"}
+                  stroke={p === props.plot ? "#ffe7ba" : "#ffe7ba88"}
+                  strokeWidth={p === props.plot ? 1.6 : 0.8}
+                />
+              ))}
+              {stopList.map(({ at: [x, y] }, i) => (
                 <g
                   key={i}
                   role="button"
@@ -545,11 +605,11 @@ export default function SiteModel(props: Props) {
                     }
                   }}
                 >
-                  <circle cx={x} cy={y} r="6" stroke="#fff5dd" fill="#102635" />
+                  <circle cx={x} cy={y} r={props.plot ? 6 : 11} stroke="#fff5dd" fill="#102635" />
                   <text
                     x={x}
-                    y={y + 2.6}
-                    fontSize="7.8"
+                    y={y + (props.plot ? 2.6 : 4.4)}
+                    fontSize={props.plot ? 7.8 : 13}
                     textAnchor="middle"
                     fill="white"
                   >
@@ -558,12 +618,15 @@ export default function SiteModel(props: Props) {
                 </g>
               ))}
               <g ref={marker} pointerEvents="none">
-                <path d="M0 -10L5 -5H-5Z" fill="#ffcf77" />
-                <circle r="7" stroke="#ffcf77" strokeWidth="2" fill="none" />
+                <g transform={props.plot ? "" : "scale(1.8)"}>
+                  <path d="M0 0L-7 -16A17 17 0 0 1 7 -16Z" fill="#ffcf7766" />
+                  <path d="M0 -10L5 -5H-5Z" fill="#ffcf77" />
+                  <circle r="7" stroke="#ffcf77" strokeWidth="2" fill="#10263588" />
+                </g>
               </g>
             </svg>
           </div>
-          {props.mode === "Panorama" &&
+          {pano &&
             stopNames.map((label, i) => (
               <button
                 hidden
@@ -578,6 +641,11 @@ export default function SiteModel(props: Props) {
             ))}
         </>
       )}
+      {tags.map((t, i) => (
+        <span key={i} data-tag={i} className={"landTag " + t.kind} style={{ display: "none" }}>
+          {t.text}
+        </span>
+      ))}
       {props.mode === "3D" &&
         plots.map((p) => (
           <span

@@ -532,3 +532,92 @@
     flex-wrap: nowrap;
   }
 }
+
+/* 360° site view labels (blocks, plots, frontage roads, compass) */
+.landTour .landWorld span.landTag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font: 650 12px/1 var(--display);
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 1px 3px #0b1a12;
+}
+.landTour .landWorld span.landTag.block {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #0d1f2ad9;
+  border: 1px solid #ecd2a2;
+  color: #ffdea8;
+  font-size: 13px;
+  text-shadow: none;
+}
+.landTour .landWorld span.landTag.plot {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #182b31cc;
+  color: #ffe4af;
+  font-size: 11px;
+  text-shadow: none;
+}
+.landTour .landWorld span.landTag.plot.active {
+  background: #ffcb51;
+  color: #182b31;
+  font: 700 13px/1 var(--display);
+}
+.landTour .landWorld span.landTag.road {
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: #3b3d40e6;
+  border-left: 3px solid #f2ecdc;
+  font-size: 11px;
+  text-shadow: none;
+}
+.landTour .landWorld span.landTag.compass {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0d1f2acc;
+  border: 1px solid #ecd2a288;
+  color: #ffdea8;
+  font: 700 12px/1 var(--display);
+  text-shadow: none;
+}
+@media (max-width: 600px) {
+  .landTour .landWorld span.landTag { font-size: 10px; }
+  .landTour .landWorld span.landTag.block { font-size: 11px; padding: 4px 8px; }
+}
+.landVisitPick {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.landVisitPick select {
+  min-width: 104px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid #ecd2a288;
+  background: #0d1f2ae6;
+  color: #ffdea8;
+  font: 600 13px var(--display);
+}
+
+@media (max-width: 700px) {
+  .landVisitTop { flex-wrap: wrap; row-gap: 6px; }
+  .landVisitPick { margin-left: 0; width: 100%; }
+  .landVisitPick select { flex: 1; min-width: 0; }
+}
+@media (max-width: 600px) {
+  .landTour .landStops {
+    max-width: calc(100% - 20px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    display: flex;
+  }
+  .landTour .landStops button { flex: none; white-space: nowrap; }
+}

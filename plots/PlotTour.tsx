@@ -41,6 +41,7 @@ import {
   areaText,
   yards,
   type Plot,
+  siteStops,
 } from "./data";
 import aerial from "./aerial.webp";
 import { PhotoStrip } from "./PhotoStrip";
@@ -74,7 +75,6 @@ function readComparison(): Plot[] {
     return [];
   }
 }
-const stops = ["Entrance", "Centre", "Rear", "Road view"];
 export default function PlotTour() {
   const loc = useLocation(),
     navigate = useNavigate();
@@ -101,6 +101,9 @@ export default function PlotTour() {
   const [stop, setStop] = useState(0);
   const [unsupported, fail] = useState(false);
   const [satellite, setSatellite] = useState(true);
+  // Set while switching block/plot from inside the 360° view, so it stays open.
+  const keepVisit = useRef<Mode | null>(null);
+  const viewStops = siteStops(block, plot);
   const controls = useRef<Controls | null>(null),
     dial = useRef<HTMLDivElement>(null),
     shell = useRef<HTMLDivElement>(null);
@@ -108,10 +111,11 @@ export default function PlotTour() {
   const starred = plots.filter((p) => has(p.slug));
   const origin = loc.state?.origin;
   const trail = [base, base + "/" + block, plot?.path || ""];
-  const go = (path: string) => {
+  const go = (path: string, stay = false) => {
     setDialog("");
     if (path !== loc.pathname) light(undefined);
-    setVisit(null);
+    keepVisit.current = stay ? visit : null;
+    if (!stay) setVisit(null);
     setPlaying(false);
     if (path === loc.pathname) return;
     navigate(path, {
@@ -178,7 +182,10 @@ export default function PlotTour() {
     light(undefined);
     setEdge(false);
     highlightEdge(false);
-    setVisit(null);
+    const keep = keepVisit.current;
+    keepVisit.current = null;
+    setVisit(keep);
+    setStop(0);
     setPlaying(false);
     show((m) =>
       m === "Satellite" || (block && m === "2D plan") ? m : "Aerial",
@@ -328,9 +335,36 @@ export default function PlotTour() {
                 <ArrowLeft size={17} /> Back
               </button>
               <b>
-                {plot?.code || project} ·{" "}
-                {visit === "Walk" ? "Walkthrough" : "360° site visit"}
+                {plot ? "Plot " + plot.code : block ? "Block " + block : project} ·{" "}
+                {visit === "Walk" ? "Walkthrough" : "360° site view"}
               </b>
+              {visit === "Panorama" && block && (
+                <div className="landVisitPick">
+                  <select
+                    aria-label="Block in 360° view"
+                    value={block}
+                    onChange={(e) => go(base + "/" + e.target.value, true)}
+                  >
+                    {blocks.map((b) => (
+                      <option key={b} value={b}>
+                        Block {b}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    aria-label="Plot in 360° view"
+                    value={plot?.path || ""}
+                    onChange={(e) => go(e.target.value || base + "/" + block, true)}
+                  >
+                    <option value="">Whole block</option>
+                    {items.map((p) => (
+                      <option value={p.path} key={p.code}>
+                        {p.code}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           ) : (
             <div className="landModes">
@@ -355,9 +389,10 @@ export default function PlotTour() {
           )}
           {visit === "Panorama" && (
             <div className="landCaption">
-              {plot?.road
-                ? "Illustrative views · Shared across plots"
-                : "Sample views · Access unconfirmed"}
+              {unsupported
+                ? "Sample photos · 3D needs WebGL"
+                : (viewStops[stop]?.name || "") +
+                  " · Rendered from the site plan, same layout as the aerial view"}
             </div>
           )}
           <div className="landBottom">
@@ -376,24 +411,23 @@ export default function PlotTour() {
             <span>{guidance}</span>
             {actions}
           </div>
-          {visit && plot && (
+          {visit && viewStops.length > 0 && (plot || visit === "Panorama") && (
             <div
               className={
-                "landStops" + (visit === "Panorama" ? " landThumbs" : "")
+                "landStops" + (visit === "Panorama" && unsupported ? " landThumbs" : "")
               }
             >
-              {stops.map((s, i) => (
+              {viewStops.map((s, i) => (
                 <button
-                  key={s}
+                  key={s.name}
                   aria-pressed={stop === i}
                   onClick={() => controls.current?.go?.(i)}
                 >
-                  {visit === "Panorama" && <img alt="" src={stopPhotos[i]} />}
-                  {i === 0 && !plot.road
-                    ? "Front"
-                    : i === 3 && !plot.road
-                      ? "Outlook"
-                      : s}
+                  {visit === "Panorama" && unsupported && plot && (
+                    <img alt="" src={stopPhotos[i]} />
+                  )}
+                  {s.name}
+                  {s.road && !plot ? " · " + s.road + " ft" : ""}
                 </button>
               ))}
               {visit === "Walk" && (
@@ -621,6 +655,10 @@ export default function PlotTour() {
               <button
                 className="av-walk-btn"
                 onClick={() => {
+                  if (block) {
+                    open("Panorama");
+                    return;
+                  }
                   show("3D");
                   setPlaying(true);
                   controls.current?.play?.(true);

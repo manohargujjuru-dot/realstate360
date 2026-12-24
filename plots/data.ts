@@ -513,3 +513,79 @@ export function viewpoints(p: Plot) {
     mid(p.edge, p.center, 0.34),
   ];
 }
+
+// ---------------------------------------------------------------------------
+// 360° viewpoints, derived from the same plot geometry the aerial view draws.
+// Everything here is in plate coordinates (x right, y down = south), so the
+// aerial view, the mini-map and the eye-level 360° view all agree.
+export const pxPerFt = 93 / 50; // a 50 ft frontage spans ~93 px on the plate
+const directions = ["North", "North-east", "East", "South-east", "South", "South-west", "West", "North-west"];
+// Plate up is north (see geo.ts rotationDeg = 0).
+export const compass = (dx: number, dy: number) =>
+  directions[Math.round((((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360) / 45) % 8];
+const sides4 = ["North", "East", "South", "West"];
+const side4 = (dx: number, dy: number) =>
+  sides4[Math.round((((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360) / 90) % 4];
+export type Stop = { name: string; at: Point; look: Point; road?: number };
+const away = (from: Point, to: Point, by: number): Point => {
+  const d = Math.max(0.001, distance(from, to));
+  return [to[0] + ((to[0] - from[0]) / d) * by, to[1] + ((to[1] - from[1]) / d) * by];
+};
+export const blockCentre = (block: string): Point => {
+  const group = byBlock(block);
+  return group.reduce<Point>(
+    (s, p) => [s[0] + p.center[0] / group.length, s[1] + p.center[1] / group.length],
+    [0, 0],
+  );
+};
+// Plot: the four existing viewpoints. The first two face into the plot, the
+// last two face back out towards the road it opens onto.
+function plotStops(p: Plot): Stop[] {
+  const names = p.road
+    ? ["Entrance", "Centre", "Rear", "Road view"]
+    : ["Front", "Centre", "Rear", "Outlook"];
+  const inward = away(p.edge, p.center, 400),
+    outward = away(p.center, p.edge, 400);
+  return viewpoints(p).map((at, i) => ({
+    name: names[i],
+    at,
+    look: i < 2 ? inward : outward,
+    road: p.road || undefined,
+  }));
+}
+// Block: stand on the centre line of each road the block's plots front onto
+// (grouped by the side they face), then inside the block itself.
+function blockStops(block: string): Stop[] {
+  const group = byBlock(block),
+    centre = blockCentre(block);
+  const sides = new Map<string, Plot[]>();
+  for (const p of group) {
+    if (!p.road) continue;
+    const side = side4(p.edge[0] - p.center[0], p.edge[1] - p.center[1]);
+    sides.set(side, [...(sides.get(side) || []), p]);
+  }
+  const stops: Stop[] = [...sides]
+    .filter(([, ps]) => ps.length >= 2)
+    .sort((a, b) => b[1].length - a[1].length)
+    .map(([side, ps]) => {
+      const road = ps[0].road;
+      const onRoad = ps.map((p) => away(p.center, p.edge, (road * pxPerFt) / 2));
+      const at = onRoad.reduce<Point>(
+        (s, q) => [s[0] + q[0] / onRoad.length, s[1] + q[1] / onRoad.length],
+        [0, 0],
+      );
+      return { name: side + " road", at, look: centre, road };
+    });
+  stops.push({
+    name: "Inside the block",
+    at: centre,
+    look: stops[0]?.at ?? [centre[0], centre[1] - 100],
+  });
+  return stops;
+}
+export function siteStops(block: string, plot?: Plot): Stop[] {
+  return plot ? plotStops(plot) : block ? blockStops(block) : [];
+}
+// Camera yaw that looks from a stop towards its target (three.js: forward is -z).
+export const stopYaw = (s: Stop) =>
+  Math.atan2(s.at[0] - s.look[0], s.at[1] - s.look[1]);
