@@ -1,0 +1,1189 @@
+// Shared building blocks for every CRM screen: toasts, dialogs, data hooks,
+// searchable dropdowns, config-driven forms, tables, pager and charts.
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Loader2,
+  Search,
+  Upload,
+  X,
+} from "lucide-react";
+import { STATUS_COLORS, get, nice, qs, uploadFile, type Row } from "./api";
+import { Skyline, hashSeed } from "./art";
+
+// ---------- toasts ----------
+type Toast = { id: number; text: string; bad?: boolean };
+const ToastCtx = createContext<(text: string, bad?: boolean) => void>(() => {});
+export const useToast = () => useContext(ToastCtx);
+export function Toasts({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<Toast[]>([]);
+  const n = useRef(0);
+  const push = useCallback((text: string, bad?: boolean) => {
+    const id = ++n.current;
+    setItems((s) => [...s.slice(-3), { id, text, bad }]);
+    setTimeout(
+      () => setItems((s) => s.filter((t) => t.id !== id)),
+      bad ? 6000 : 3800,
+    );
+  }, []);
+  return (
+    <ToastCtx.Provider value={push}>
+      {children}
+      <div className="crmToasts" role="status" aria-live="polite">
+        {items.map((t) => (
+          <div key={t.id} className={t.bad ? "bad" : ""}>
+            {t.text}
+          </div>
+        ))}
+      </div>
+    </ToastCtx.Provider>
+  );
+}
+
+// ---------- confirm / ask dialogs ----------
+type AskOpts = {
+  title: string;
+  body?: string;
+  label?: string;
+  placeholder?: string;
+  confirmLabel?: string;
+  danger?: boolean;
+  input?: boolean;
+  required?: boolean;
+};
+const AskCtx = createContext<(o: AskOpts) => Promise<string | null>>(
+  async () => null,
+);
+export const useAsk = () => useContext(AskCtx);
+export function AskProvider({ children }: { children: React.ReactNode }) {
+  const [o, setO] = useState<
+    (AskOpts & { done: (v: string | null) => void }) | null
+  >(null);
+  const [v, setV] = useState("");
+  const ask = useCallback(
+    (opts: AskOpts) =>
+      new Promise<string | null>((done) => (setV(""), setO({ ...opts, done }))),
+    [],
+  );
+  const close = (r: string | null) => {
+    o?.done(r);
+    setO(null);
+  };
+  return (
+    <AskCtx.Provider value={ask}>
+      {children}
+      {o && (
+        <Modal title={o.title} onClose={() => close(null)} small>
+          <form
+            className="crmForm one"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (o.input && o.required !== false && !v.trim()) return;
+              close(o.input ? v.trim() : "ok");
+            }}
+          >
+            {o.body && <p className="crmP">{o.body}</p>}
+            {o.input && (
+              <Field label={o.label || "Reason"}>
+                <input
+                  autoFocus
+                  value={v}
+                  placeholder={o.placeholder}
+                  onChange={(e) => setV(e.target.value)}
+                />
+              </Field>
+            )}
+            <footer>
+              <button
+                type="button"
+                className="crmBtn ghost"
+                onClick={() => close(null)}
+              >
+                Cancel
+              </button>
+              <button className={"crmBtn" + (o.danger ? " danger" : "")}>
+                {o.confirmLabel || "Confirm"}
+              </button>
+            </footer>
+          </form>
+        </Modal>
+      )}
+    </AskCtx.Provider>
+  );
+}
+
+// ---------- data hooks ----------
+export function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let dead = false;
+    setLoading(true);
+    fn()
+      .then((d) => !dead && (setData(d), setError("")))
+      .catch((e: Error) => !dead && setError(e.message))
+      .finally(() => !dead && setLoading(false));
+    return () => {
+      dead = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, tick]);
+  return {
+    data,
+    error,
+    loading,
+    reload: useCallback(() => setTick((t) => t + 1), []),
+    setData,
+  };
+}
+// Paged list endpoint ({items,total} or a plain array).
+export function useList(
+  path: string,
+  params: Record<string, string | number | boolean | undefined | null> = {},
+  limit = 25,
+) {
+  const [page, setPage] = useState(1);
+  const key = JSON.stringify(params);
+  useEffect(() => setPage(1), [key]);
+  const r = useLoad(async () => {
+    const d = await get(path + qs({ ...params, page, limit }));
+    return Array.isArray(d)
+      ? { items: d as Row[], total: d.length, extra: {} as Row }
+      : {
+          items: (d.items || []) as Row[],
+          total: (d.total ?? d.items?.length ?? 0) as number,
+          extra: d as Row,
+        };
+  }, [path, key, page, limit]);
+  return {
+    items: r.data?.items ?? [],
+    total: r.data?.total ?? 0,
+    extra: r.data?.extra ?? {},
+    page,
+    setPage,
+    limit,
+    loading: r.loading,
+    ready: !!r.data,
+    error: r.error,
+    reload: r.reload,
+  };
+}
+export function useDebounced<T>(v: T, ms = 300) {
+  const [d, setD] = useState(v);
+  useEffect(() => {
+    const t = setTimeout(() => setD(v), ms);
+    return () => clearTimeout(t);
+  }, [v, ms]);
+  return d;
+}
+
+// ---------- small components ----------
+export function Modal({
+  title,
+  onClose,
+  children,
+  wide,
+  small,
+}: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  wide?: boolean;
+  small?: boolean;
+}) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) =>
+      e.key === "Escape" && (e.stopPropagation(), onClose());
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div
+      className="crmModalBack"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        className={"crmModal" + (wide ? " wide" : "") + (small ? " small" : "")}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+      >
+        <header>
+          <h3>{title}</h3>
+          <button className="crmGhost" onClick={onClose} aria-label="Close">
+            <X size={16} />
+          </button>
+        </header>
+        {children}
+      </div>
+    </div>
+  );
+}
+export function Drawer({
+  title,
+  onClose,
+  children,
+  actions,
+}: {
+  title: React.ReactNode;
+  onClose: () => void;
+  children: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) =>
+      e.key === "Escape" &&
+      !document.querySelector(".crmModalBack") &&
+      onClose();
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div
+      className="crmDrawerBack"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div className="crmDrawer" role="dialog" aria-label="Details">
+        <header>
+          <h3>{title}</h3>
+          <div className="crmRow">
+            {actions}
+            <button className="crmGhost" onClick={onClose} aria-label="Close">
+              <X size={16} />
+            </button>
+          </div>
+        </header>
+        <div className="body">{children}</div>
+      </div>
+    </div>
+  );
+}
+export function Tabs({
+  tabs,
+  value,
+  onChange,
+}: {
+  tabs: { id: string; label: string; count?: number }[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <div className="crmTabs" role="tablist">
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          role="tab"
+          aria-selected={value === t.id}
+          onClick={() => onChange(t.id)}
+        >
+          {t.label}
+          {t.count != null && <i>{t.count}</i>}
+        </button>
+      ))}
+    </div>
+  );
+}
+export const Field = ({
+  label,
+  children,
+  hint,
+  span,
+}: {
+  label: string;
+  children: React.ReactNode;
+  hint?: string;
+  span?: 2;
+}) => (
+  <label className={"crmField" + (span ? " full" : "")}>
+    <span>{label}</span>
+    {children}
+    {hint && <small>{hint}</small>}
+  </label>
+);
+export const Badge = ({
+  color,
+  status,
+  children,
+}: {
+  color?: string;
+  status?: string;
+  children?: React.ReactNode;
+}) => {
+  const c = color || (status && STATUS_COLORS[status]) || undefined;
+  return (
+    <span
+      className="crmBadge"
+      style={c ? ({ "--c": c } as React.CSSProperties) : undefined}
+    >
+      {children ?? nice(status || "")}
+    </span>
+  );
+};
+export const Empty = ({
+  children,
+  art,
+}: {
+  children: React.ReactNode;
+  art?: React.ReactNode;
+}) => (
+  <div className="crmEmpty">
+    {art}
+    {children}
+  </div>
+);
+export const ErrorBox = ({
+  message,
+  retry,
+}: {
+  message: string;
+  retry?: () => void;
+}) => (
+  <div className="crmError" role="alert">
+    {message} {retry && <button onClick={retry}>Retry</button>}
+  </div>
+);
+export const Spinner = () => <div className="crmSpin" aria-label="Loading" />;
+export const PageHead = ({
+  title,
+  sub,
+  children,
+  count,
+}: {
+  title: string;
+  sub?: string;
+  children?: React.ReactNode;
+  count?: number | string;
+}) => (
+  <div className="crmHead">
+    <Skyline seed={hashSeed(title)} />
+    <div>
+      <h1>
+        {title}
+        {count != null && <small>{count}</small>}
+      </h1>
+    </div>
+    <div className="crmActions">{children}</div>
+  </div>
+);
+export const Stat = ({
+  label,
+  value,
+  sub,
+  tone,
+}: {
+  label: string;
+  value: React.ReactNode;
+  sub?: string;
+  tone?: "good" | "bad" | "warn";
+}) => (
+  <div className={"crmStat" + (tone ? " " + tone : "")}>
+    <small>{label}</small>
+    <b>{value}</b>
+    {sub && <em>{sub}</em>}
+  </div>
+);
+
+// ---------- searchable dropdown ----------
+export type Opt = { value: string; label: string; hint?: string };
+export function Combo({
+  value,
+  onChange,
+  options,
+  load,
+  placeholder = "Select…",
+  clearable = true,
+  disabled,
+  valueLabel,
+  className,
+}: {
+  value: string | null | undefined;
+  onChange: (v: string, o?: Opt) => void;
+  options?: Opt[];
+  load?: (q: string) => Promise<Opt[]>;
+  placeholder?: string;
+  clearable?: boolean;
+  disabled?: boolean;
+  valueLabel?: string;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [remote, setRemote] = useState<Opt[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [hi, setHi] = useState(0);
+  const [picked, setPicked] = useState<Opt | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const dq = useDebounced(q, 250);
+  useEffect(() => {
+    if (!open || !load) return;
+    let dead = false;
+    setBusy(true);
+    load(dq)
+      .then((o) => !dead && setRemote(o))
+      .catch(() => !dead && setRemote([]))
+      .finally(() => !dead && setBusy(false));
+    return () => {
+      dead = true;
+    };
+  }, [open, dq, load]);
+  useEffect(() => {
+    const c = (e: MouseEvent) =>
+      root.current &&
+      !root.current.contains(e.target as Node) &&
+      setOpen(false);
+    document.addEventListener("mousedown", c);
+    return () => document.removeEventListener("mousedown", c);
+  }, []);
+  const list = useMemo(() => {
+    if (load) return remote;
+    const s = q.toLowerCase();
+    return (options || []).filter(
+      (o) =>
+        !s ||
+        o.label.toLowerCase().includes(s) ||
+        o.hint?.toLowerCase().includes(s),
+    );
+  }, [load, remote, options, q]);
+  useEffect(() => setHi(0), [q, open]);
+  const sel =
+    (options || []).find((o) => o.value === value) ||
+    (picked?.value === value ? picked : null);
+  const label = sel?.label ?? valueLabel ?? (value ? "…" : "");
+  const choose = (o: Opt) => {
+    setPicked(o);
+    onChange(o.value, o);
+    setOpen(false);
+    setQ("");
+  };
+  return (
+    <div className={"crmCombo " + (className || "")} ref={root}>
+      <button
+        type="button"
+        className="crmComboBtn"
+        disabled={disabled}
+        onClick={() => setOpen(!open)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span className={value ? "" : "ph"}>{value ? label : placeholder}</span>
+        {value && clearable && !disabled ? (
+          <i
+            role="button"
+            aria-label="Clear"
+            onClick={(e) => (
+              e.stopPropagation(),
+              onChange(""),
+              setPicked(null)
+            )}
+          >
+            <X size={13} />
+          </i>
+        ) : (
+          <ChevronDown size={14} />
+        )}
+      </button>
+      {open && (
+        <div className="crmComboMenu">
+          {(load || (options && options.length > 7)) && (
+            <div className="crmComboSearch">
+              <Search size={13} />
+              <input
+                autoFocus
+                value={q}
+                placeholder="Search…"
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown")
+                    (e.preventDefault(),
+                      setHi((h) => Math.min(list.length - 1, h + 1)));
+                  else if (e.key === "ArrowUp")
+                    (e.preventDefault(), setHi((h) => Math.max(0, h - 1)));
+                  else if (e.key === "Enter")
+                    (e.preventDefault(), list[hi] && choose(list[hi]));
+                  else if (e.key === "Escape") setOpen(false);
+                }}
+              />
+              {busy && <Loader2 size={13} className="spin" />}
+            </div>
+          )}
+          <ul role="listbox">
+            {list.map((o, i) => (
+              <li
+                key={o.value}
+                role="option"
+                aria-selected={o.value === value}
+                className={i === hi ? "hi" : ""}
+                onMouseEnter={() => setHi(i)}
+                onMouseDown={(e) => (e.preventDefault(), choose(o))}
+              >
+                <span>
+                  {o.label}
+                  {o.hint && <small>{o.hint}</small>}
+                </span>
+                {o.value === value && <Check size={13} />}
+              </li>
+            ))}
+            {!list.length && (
+              <li className="none">{busy ? "Searching…" : "No matches"}</li>
+            )}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+export const SelectBox = ({
+  value,
+  onChange,
+  options,
+  placeholder,
+  label,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: (Opt | string)[];
+  placeholder?: string;
+  label: string;
+}) => (
+  <select
+    aria-label={label}
+    value={value}
+    onChange={(e) => onChange(e.target.value)}
+    className={value ? "set" : ""}
+  >
+    <option value="">{placeholder || label}</option>
+    {options.map((o) =>
+      typeof o === "string" ? (
+        <option key={o} value={o}>
+          {nice(o)}
+        </option>
+      ) : (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ),
+    )}
+  </select>
+);
+
+// ---------- config-driven form ----------
+export type FieldDef = {
+  name: string;
+  label: string;
+  kind?:
+    | "text"
+    | "number"
+    | "email"
+    | "tel"
+    | "textarea"
+    | "select"
+    | "combo"
+    | "date"
+    | "datetime"
+    | "tags"
+    | "file"
+    | "check"
+    | "password";
+  required?: boolean;
+  options?: Opt[] | ((v: Row) => Opt[]);
+  load?: (q: string, v: Row) => Promise<Opt[]>;
+  hint?: string;
+  placeholder?: string;
+  span?: 2;
+  show?: (v: Row) => boolean;
+  resets?: string[];
+  min?: number;
+  max?: number;
+  step?: number;
+  accept?: string;
+  labelOf?: (v: Row) => string | undefined;
+};
+export function FormModal({
+  title,
+  fields,
+  initial = {},
+  onSubmit,
+  onClose,
+  submitLabel = "Save",
+  wide,
+  children,
+}: {
+  title: string;
+  fields: FieldDef[];
+  initial?: Row;
+  onSubmit: (v: Row) => Promise<unknown>;
+  onClose: () => void;
+  submitLabel?: string;
+  wide?: boolean;
+  children?: React.ReactNode;
+}) {
+  const [v, setV] = useState<Row>(initial);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (f: FieldDef, val: unknown) =>
+    setV((s) => {
+      const n = { ...s, [f.name]: val };
+      for (const r of f.resets || []) n[r] = "";
+      return n;
+    });
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr("");
+    try {
+      const out: Row = {};
+      for (const f of fields) {
+        if (f.show && !f.show(v)) continue;
+        let x = v[f.name];
+        if (f.kind === "number" && x !== "" && x != null) x = Number(x);
+        if (f.kind === "datetime" && x) x = new Date(x).toISOString();
+        if (f.kind === "tags" && typeof x === "string")
+          x = x
+            .split(",")
+            .map((s: string) => s.trim())
+            .filter(Boolean);
+        out[f.name] = x;
+      }
+      await onSubmit(out);
+    } catch (x) {
+      setErr((x as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal title={title} onClose={onClose} wide={wide}>
+      <form onSubmit={submit} className="crmForm">
+        {fields.map((f) => {
+          if (f.show && !f.show(v)) return null;
+          const opts =
+            typeof f.options === "function" ? f.options(v) : f.options;
+          const val = v[f.name] ?? "";
+          let input: React.ReactNode;
+          if (f.kind === "select")
+            input = (
+              <select
+                required={f.required}
+                value={val}
+                onChange={(e) => set(f, e.target.value)}
+              >
+                <option value="">{f.placeholder || "Select…"}</option>
+                {(opts || []).map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            );
+          else if (f.kind === "combo")
+            input = (
+              <Combo
+                value={val}
+                placeholder={f.placeholder}
+                options={opts}
+                load={f.load ? (q) => f.load!(q, v) : undefined}
+                onChange={(x) => set(f, x)}
+                valueLabel={f.labelOf?.(v)}
+              />
+            );
+          else if (f.kind === "textarea")
+            input = (
+              <textarea
+                rows={3}
+                required={f.required}
+                value={val}
+                placeholder={f.placeholder}
+                onChange={(e) => set(f, e.target.value)}
+              />
+            );
+          else if (f.kind === "check")
+            input = (
+              <input
+                type="checkbox"
+                checked={!!v[f.name]}
+                onChange={(e) => set(f, e.target.checked)}
+              />
+            );
+          else if (f.kind === "tags")
+            input = (
+              <input
+                value={Array.isArray(val) ? val.join(", ") : val}
+                placeholder={f.placeholder || "Comma separated"}
+                onChange={(e) => set(f, e.target.value)}
+              />
+            );
+          else if (f.kind === "file")
+            input = (
+              <FileInput
+                value={val}
+                accept={f.accept}
+                onChange={(x) => set(f, x)}
+              />
+            );
+          else
+            input = (
+              <input
+                type={
+                  f.kind === "datetime" ? "datetime-local" : f.kind || "text"
+                }
+                required={f.required}
+                value={val}
+                placeholder={f.placeholder}
+                min={f.min}
+                max={f.max}
+                step={f.step}
+                autoComplete={
+                  f.kind === "password" ? "new-password" : undefined
+                }
+                onChange={(e) => set(f, e.target.value)}
+              />
+            );
+          return (
+            <Field
+              key={f.name}
+              label={f.label + (f.required ? " *" : "")}
+              hint={f.hint}
+              span={f.span}
+            >
+              {input}
+            </Field>
+          );
+        })}
+        {children}
+        {err && (
+          <div className="crmError full" role="alert">
+            {err}
+          </div>
+        )}
+        <footer className="full">
+          <button type="button" className="crmBtn ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="crmBtn" disabled={busy}>
+            {busy ? "Saving…" : submitLabel}
+          </button>
+        </footer>
+      </form>
+    </Modal>
+  );
+}
+export function FileInput({
+  value,
+  onChange,
+  accept = "image/png,image/jpeg,image/webp,application/pdf",
+}: {
+  value: string;
+  onChange: (url: string) => void;
+  accept?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  return (
+    <div className="crmFile">
+      <label className="crmBtn ghost small">
+        {busy ? <Loader2 size={14} className="spin" /> : <Upload size={14} />}{" "}
+        {value ? "Replace" : "Choose file"}
+        <input
+          type="file"
+          accept={accept}
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            setBusy(true);
+            setErr("");
+            try {
+              onChange((await uploadFile(f)).url);
+            } catch (x) {
+              setErr((x as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        />
+      </label>
+      {value &&
+        (/\.pdf$/.test(value) ? (
+          <a href={value} target="_blank" rel="noopener">
+            PDF uploaded
+          </a>
+        ) : (
+          <img src={value} alt="" />
+        ))}
+      {err && <small className="late">{err}</small>}
+    </div>
+  );
+}
+
+// ---------- table ----------
+export type Col<T = Row> = {
+  key: string;
+  label: string;
+  render?: (r: T) => React.ReactNode;
+  sort?: string;
+  right?: boolean;
+  w?: number;
+  mobile?: boolean;
+};
+export function DataTable<T = Row>({
+  cols,
+  rows,
+  loading,
+  onRow,
+  sort,
+  onSort,
+  empty,
+  rowKey = "id",
+  selected,
+  onSelect,
+  rowClass,
+}: {
+  cols: Col<T>[];
+  rows: T[];
+  loading?: boolean;
+  onRow?: (r: T) => void;
+  sort?: { key: string; dir: "asc" | "desc" };
+  onSort?: (k: string) => void;
+  empty?: React.ReactNode;
+  rowKey?: string;
+  selected?: Set<string>;
+  onSelect?: (s: Set<string>) => void;
+  rowClass?: (r: T) => string;
+}) {
+  const id = (r: T) => String((r as Row)[rowKey]);
+  const all =
+    rows.length > 0 && selected && rows.every((r) => selected.has(id(r)));
+  return (
+    <div className={"crmTableWrap" + (loading ? " loading" : "")}>
+      <table className="crmTable">
+        <thead>
+          <tr>
+            {onSelect && (
+              <th className="chk">
+                <input
+                  type="checkbox"
+                  aria-label="Select all"
+                  checked={!!all}
+                  onChange={() =>
+                    onSelect(all ? new Set() : new Set(rows.map(id)))
+                  }
+                />
+              </th>
+            )}
+            {cols.map((c) => (
+              <th
+                key={c.key}
+                style={c.w ? { width: c.w } : undefined}
+                className={
+                  (c.sort ? "sortable " : "") +
+                  (c.right ? "right " : "") +
+                  (c.mobile === false ? "hm" : "")
+                }
+                onClick={c.sort && onSort ? () => onSort(c.sort!) : undefined}
+                aria-sort={
+                  sort?.key === c.sort
+                    ? sort?.dir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : undefined
+                }
+              >
+                {c.label}{" "}
+                {sort?.key === c.sort &&
+                  c.sort &&
+                  (sort!.dir === "asc" ? (
+                    <ArrowUp size={11} />
+                  ) : (
+                    <ArrowDown size={11} />
+                  ))}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr
+              key={id(r)}
+              className={(onRow ? "click " : "") + (rowClass?.(r) || "")}
+              tabIndex={onRow ? 0 : undefined}
+              onClick={onRow ? () => onRow(r) : undefined}
+              onKeyDown={
+                onRow ? (e) => e.key === "Enter" && onRow(r) : undefined
+              }
+            >
+              {onSelect && (
+                <td className="chk" onClick={(e) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    aria-label="Select row"
+                    checked={!!selected?.has(id(r))}
+                    onChange={() => {
+                      const s = new Set(selected);
+                      s.has(id(r)) ? s.delete(id(r)) : s.add(id(r));
+                      onSelect(s);
+                    }}
+                  />
+                </td>
+              )}
+              {cols.map((c) => (
+                <td
+                  key={c.key}
+                  className={
+                    (c.right ? "right " : "") + (c.mobile === false ? "hm" : "")
+                  }
+                >
+                  {c.render ? c.render(r) : String((r as Row)[c.key] ?? "—")}
+                </td>
+              ))}
+            </tr>
+          ))}
+          {loading &&
+            !rows.length &&
+            Array.from({ length: 5 }).map((_, i) => (
+              <tr key={"s" + i} className="skel">
+                <td colSpan={cols.length + (onSelect ? 1 : 0)}>
+                  <i />
+                </td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+      {!loading && !rows.length && (empty ?? <Empty>Nothing here yet.</Empty>)}
+    </div>
+  );
+}
+export function Pager({
+  page,
+  limit,
+  total,
+  onPage,
+}: {
+  page: number;
+  limit: number;
+  total: number;
+  onPage: (p: number) => void;
+}) {
+  const pages = Math.max(1, Math.ceil(total / limit));
+  if (total <= limit)
+    return total ? (
+      <div className="crmPager">
+        <span>
+          {total} {total === 1 ? "record" : "records"}
+        </span>
+      </div>
+    ) : null;
+  return (
+    <div className="crmPager">
+      <span>
+        {(page - 1) * limit + 1}–{Math.min(total, page * limit)} of {total}
+      </span>
+      <button
+        className="crmBtn ghost small"
+        disabled={page <= 1}
+        onClick={() => onPage(page - 1)}
+      >
+        Prev
+      </button>
+      <span>
+        {page} / {pages}
+      </span>
+      <button
+        className="crmBtn ghost small"
+        disabled={page >= pages}
+        onClick={() => onPage(page + 1)}
+      >
+        Next
+      </button>
+    </div>
+  );
+}
+export function FilterBar({
+  children,
+  search,
+  onSearch,
+  placeholder,
+}: {
+  children?: React.ReactNode;
+  search?: string;
+  onSearch?: (s: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div className="crmFilters">
+      {onSearch && (
+        <label className="crmSearch">
+          <Search size={14} />
+          <input
+            value={search ?? ""}
+            onChange={(e) => onSearch(e.target.value)}
+            placeholder={placeholder || "Search"}
+            aria-label="Search"
+          />
+        </label>
+      )}
+      {children}
+    </div>
+  );
+}
+
+// ---------- charts (plain SVG) ----------
+export function Funnel({
+  data,
+}: {
+  data: { name: string; color: string; count: number }[];
+}) {
+  const max = Math.max(1, ...data.map((d) => d.count));
+  return (
+    <div className="crmBars">
+      {data.map((d) => (
+        <div key={d.name} className="row">
+          <span>{d.name}</span>
+          <div>
+            <i
+              style={{
+                width: (d.count / max) * 100 + "%",
+                background: d.color,
+              }}
+            />
+          </div>
+          <b>{d.count}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+export function BarChart({
+  data,
+  series,
+  height = 130,
+}: {
+  data: { label: string; [k: string]: number | string }[];
+  series: { key: string; color: string; name: string }[];
+  height?: number;
+}) {
+  const w = 520,
+    p = 20,
+    h = height;
+  const max = Math.max(
+    1,
+    ...data.flatMap((d) => series.map((s) => Number(d[s.key]) || 0)),
+  );
+  const bw = (w - p * 2) / data.length;
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="crmChart" role="img">
+      {[0, 0.5, 1].map((t) => (
+        <line
+          key={t}
+          x1={p}
+          x2={w - p}
+          y1={h - 16 - t * (h - 30)}
+          y2={h - 16 - t * (h - 30)}
+        />
+      ))}
+      {data.map((d, i) =>
+        series.map((s, j) => {
+          const v = Number(d[s.key]) || 0,
+            bh = (v / max) * (h - 30),
+            sw = (bw - 6) / series.length;
+          return (
+            <rect
+              key={i + s.key}
+              x={p + i * bw + 3 + j * sw}
+              y={h - 16 - bh}
+              width={Math.max(2, sw - 1)}
+              height={bh}
+              rx={2}
+              fill={s.color}
+            >
+              <title>{`${d.label} · ${s.name}: ${v}`}</title>
+            </rect>
+          );
+        }),
+      )}
+      {data.map((d, i) =>
+        i % Math.ceil(data.length / 6) === 0 ? (
+          <text key={i} x={p + i * bw + bw / 2} y={h - 3} textAnchor="middle">
+            {String(d.label).slice(2)}
+          </text>
+        ) : null,
+      )}
+    </svg>
+  );
+}
+export function Donut({
+  parts,
+}: {
+  parts: { label: string; value: number; color: string }[];
+}) {
+  const total = parts.reduce((s, p) => s + p.value, 0);
+  let acc = 0;
+  const r = 38,
+    c = 2 * Math.PI * r;
+  return (
+    <div className="crmDonut">
+      <svg viewBox="0 0 100 100" role="img" aria-label="Breakdown">
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke="var(--soft)"
+          strokeWidth="14"
+        />
+        {parts.map((p) => {
+          const len = total ? (p.value / total) * c : 0;
+          const el = (
+            <circle
+              key={p.label}
+              cx="50"
+              cy="50"
+              r={r}
+              fill="none"
+              stroke={p.color}
+              strokeWidth="14"
+              strokeDasharray={`${len} ${c - len}`}
+              strokeDashoffset={-acc}
+              transform="rotate(-90 50 50)"
+            />
+          );
+          acc += len;
+          return el;
+        })}
+        <text x="50" y="54" textAnchor="middle">
+          {total}
+        </text>
+      </svg>
+      <ul>
+        {parts.map((p) => (
+          <li key={p.label}>
+            <i style={{ background: p.color }} />
+            {p.label} <b>{p.value}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+export function Progress({ value, max }: { value: number; max: number }) {
+  return (
+    <div
+      className="crmProg"
+      title={`${Math.round((value / (max || 1)) * 100)}%`}
+    >
+      <i style={{ width: Math.min(100, (value / (max || 1)) * 100) + "%" }} />
+    </div>
+  );
+}

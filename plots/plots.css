@@ -1,0 +1,534 @@
+.landTour .av-visual.landScene {
+  background: #142633;
+  position: relative;
+  isolation: isolate;
+}
+.landScene:before {
+  content: "";
+  position: absolute;
+  inset: -50px;
+  background:
+    linear-gradient(#071b2b45, #071b2b75),
+    var(--land-bg) center/cover;
+  filter: blur(24px);
+  z-index: -1;
+}
+.landScene.isPlan:before {
+  background: #fff;
+  filter: none;
+}
+.landMap,
+.landWorld,
+.landWorld canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.landMap polygon {
+  cursor: pointer;
+  transition: fill 0.2s;
+}
+.landMap polygon:focus-visible {
+  outline: none;
+  stroke: #f7bd6e;
+  stroke-width: 3;
+}
+.landMap:active,
+.landWorld canvas:active {
+  cursor: grabbing;
+}
+.landWorld span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  font: 650 clamp(10px, 1.05vw, 16px) var(--display);
+  text-shadow:
+    0 1px 4px #172505,
+    0 0 2px #242e08;
+  color: #fff;
+  white-space: nowrap;
+}
+.landWorld span.active {
+  font: 600 clamp(24px, 3.5vw, 60px) var(--editorial);
+  font-variant-numeric: lining-nums;
+}
+.landModes,
+.landZoom,
+.landVisitTop,
+.landStops,
+.landPlay,
+.landBottom,
+.landLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.landModes,
+.landZoom,
+.landPlay,
+.landVisitTop,
+.landStops,
+.landBottom span {
+  background: #0a1925f2;
+  color: #f8f5ed;
+  border: 1px solid #f0d39a54;
+  border-radius: 5px;
+  box-shadow: 0 3px 15px #07141e2b;
+  font:
+    600 13px/1.25 "Manrope Variable",
+    sans-serif;
+}
+.landModes,
+.landVisitTop,
+.landStops,
+.landBottom {
+  position: absolute;
+  z-index: 1;
+}
+.landModes {
+  right: 18px;
+  top: 18px;
+  overflow: hidden;
+}
+.landModes button,
+.landStops button,
+.landVisitTop button,
+.landPlay,
+.landZoom button {
+  min-height: 42px;
+  padding: 0 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.landModes button + button,
+.landZoom button + button,
+.landStops button + button {
+  border-left: 1px solid #edd09a45;
+}
+.landTour .landScene button[aria-pressed="true"] {
+  background: #f1d39e;
+  color: #112737;
+}
+.landTour .landScene button:hover {
+  color: #ffd58a;
+}
+.landBottom {
+  pointer-events: none;
+  bottom: 18px;
+  left: 18px;
+  right: 18px;
+  justify-content: space-between;
+  gap: 8px;
+}
+.landBottom > * {
+  pointer-events: auto;
+}
+.landBottom span {
+  padding: 12px 15px;
+  font-weight: 500;
+}
+.landZoom button {
+  width: 42px;
+  padding: 0;
+}
+.landLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0a1925;
+}
+.landIntro {
+  margin: clamp(24px, 4.8vh, 50px) 0 18px;
+}
+.landIntro p {
+  font-size: 14px;
+}
+.landTour .av-facts {
+  color: var(--slate);
+}
+.landTour .landBlocks button,
+.landTour .landLots button {
+  display: flex;
+  gap: 12px;
+  padding: clamp(10px, 1.9vh, 18px) 10px;
+}
+.landTour .landLots button {
+  padding-block: clamp(8px, 1.42vh, 16px);
+}
+.landLots strong,
+.landBlocks strong {
+  min-width: 27%;
+  white-space: nowrap;
+}
+.landTour .av-panel .landBlocks strong {
+  font-size: 23px;
+}
+.landTour .landLots span,
+.landTour .landBlocks span {
+  color: #d0dbe0;
+}
+.landTour .landArea {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  font: 600 26px var(--editorial);
+  font-variant-numeric: lining-nums;
+  margin: 17px 0 6px;
+}
+.landArea span {
+  font: 500 14px var(--display);
+  color: var(--slate);
+}
+.landFacts {
+  gap: 10px 4px;
+  padding-block: 16px 4px;
+  margin-top: 19px;
+}
+.landFacts button {
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.landFacts button[aria-pressed="true"],
+.landLink,
+.landTour .av-actions button[aria-pressed="true"] {
+  color: var(--bronze);
+}
+.landLink {
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+.landTour .av-actions button:hover {
+  color: #0b1721;
+}
+.landTour .av-comparisons > div {
+  background: #233b4d;
+}
+.landTour .av-comparisons b {
+  color: #f3d39c;
+}
+.landTour .av-rooms span:nth-child(even) {
+  color: #d9e5ec;
+}
+.landTour.landImmersive .av-stage {
+  display: block;
+}
+.landTour.landImmersive .av-stage .av-visual {
+  height: 100dvh;
+}
+.landVisitTop {
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding-right: 18px;
+}
+.landVisitTop button {
+  border-right: 1px solid #efd1964d;
+  margin-right: 14px;
+}
+.landStops {
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 80px;
+  white-space: nowrap;
+}
+.landMove {
+  touch-action: none;
+  user-select: none;
+}
+.landMove:active {
+  background: #3b5263;
+}
+@media (max-width: 1100px) {
+  .landBottom span {
+    display: none;
+  }
+  .landZoom {
+    margin-left: auto;
+  }
+}
+@media (max-width: 820px) {
+  .landTour .av-stage .landScene {
+    height: clamp(314px, 45svh, 550px);
+  }
+  .landTour .landScene .av-bearing {
+    width: 52px;
+    left: 9px;
+    top: 9px;
+  }
+  .landTour .av-bearing span {
+    font-size: 8px;
+  }
+  .landModes {
+    top: 10px;
+    right: 10px;
+  }
+  .landModes button,
+  .landStops button,
+  .landPlay,
+  .landZoom button {
+    min-height: 37px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .landBottom {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+  }
+  .landZoom button {
+    width: 36px;
+  }
+  .landTour .av-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landTour .av-panel .av-options button {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 11px 6px;
+    justify-content: flex-start;
+  }
+  .landTour .av-panel .av-options strong {
+    font-size: 20px;
+  }
+  .landTour .av-panel .av-options span {
+    font-size: 12px;
+  }
+  .landTour .av-panel .landBlocks strong {
+    width: 100%;
+  }
+  .landTour .av-panel {
+    padding-top: 18px;
+  }
+  .landIntro {
+    margin: 16px 0 10px;
+  }
+  .landIntro h3 {
+    margin: 0;
+  }
+  .landStops {
+    bottom: 60px;
+    width: max-content;
+    max-width: 96%;
+    flex-wrap: wrap;
+    overflow: hidden;
+  }
+  .landVisitTop {
+    right: 9px;
+    left: auto;
+    transform: none;
+    top: 10px;
+    padding-right: 10px;
+    font-size: 12px;
+  }
+  .landVisitTop button {
+    padding: 0 10px;
+    margin-right: 8px;
+  }
+  .landTour .landWorld span:not(.active) {
+    font-size: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .landStops button {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .landTour .landWorld span:not(.active) {
+    font-size: 7px;
+  }
+  .landTour .av-brand {
+    font-size: 16px;
+  }
+  .landTour .av-steps {
+    font-size: 12px;
+  }
+}
+.landTour .landScene button[aria-pressed="true"]:hover {
+  color: #112737;
+}
+.landTour .av-panel .landLots strong,
+.landTour .av-panel h1 {
+  font-variant-numeric: lining-nums;
+}
+.landMini {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  color: #fff5df;
+  background: #0a1825e8;
+  box-shadow: 0 4px 12px #091a243b;
+  border: 1px solid #ffe9c675;
+  border-radius: 5px;
+  text-align: center;
+}
+.landMini > button {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.landMini svg {
+  width: 165px;
+  height: 172px;
+  border-top: 1px solid #ffe9c64f;
+}
+.landMini g[role="button"] {
+  cursor: pointer;
+}
+.landMini g[role="button"]:hover circle {
+  fill: #a06a27;
+}
+.landHot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 9px 15px;
+  background: #0d1f2ae6;
+  color: #ffdea8;
+  border: 1px solid #ecd2a2;
+  font-size: 13px;
+  border-radius: 24px;
+  box-shadow: 0 3px 12px #04152633;
+}
+@media (max-width: 820px) {
+  .landMini {
+    top: 66px;
+    right: 10px;
+  }
+  .landMini svg {
+    width: 128px;
+    height: 140px;
+  }
+  .landMini > button {
+    font-size: 12px;
+    min-height: 34px;
+  }
+}
+.landHot svg {
+  margin-left: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landScene .landWorld {
+    animation: landFocus 0.55s cubic-bezier(0.24, 0.67, 0.24, 1);
+  }
+  @keyframes landFocus {
+    from {
+      opacity: 0.42;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+.landMap g[role="button"] > path {
+  cursor: pointer;
+  transition: fill 0.22s;
+}
+/* Use the parcel geometry for focus, including on irregular plots. */
+.landMap g[role="button"]:focus {
+  outline: none;
+}
+.landMap g[role="button"]:focus-visible > path {
+  stroke: #ffdb9a;
+  stroke-width: 3;
+}
+.landPin {
+  transform: scale(var(--pin));
+  filter: drop-shadow(0 3px 5px #06111770);
+}
+.lotPin {
+  transform: scale(var(--lot));
+}
+.landSaved {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 0;
+  color: #f6d394;
+  font-size: 14px;
+}
+.landSaved svg:last-child {
+  margin-left: auto;
+}
+.landCaption {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 3px;
+  background: #081824c9;
+  color: #fff9ea;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 820px) {
+  .landCaption {
+    top: 57px;
+    left: 10px;
+    transform: none;
+    font-size: 10px;
+  }
+  .landMini {
+    top: 95px;
+  }
+}
+@media (max-width: 460px) {
+  .landMap .landPin {
+    transform: scale(2.18);
+  }
+  .landMap .lotPin {
+    transform: scale(1.08);
+  }
+}
+.landStrip {
+  background-repeat: repeat-x;
+  background-color: #233424;
+}
+.landThumbs {
+  padding: 5px;
+  gap: 3px;
+}
+.landTour .landThumbs button {
+  padding: 5px 6px 7px;
+  flex-direction: column;
+  gap: 5px;
+  border: 0;
+  border-radius: 3px;
+}
+.landThumbs img {
+  width: 96px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+@media (max-width: 520px) {
+  .landThumbs img {
+    width: 18vw;
+    height: 9vw;
+  }
+  .landTour .landThumbs button {
+    width: 21vw;
+    font-size: 11px;
+    padding: 4px 2px;
+  }
+  .landTour .landThumbs {
+    flex-wrap: nowrap;
+  }
+}

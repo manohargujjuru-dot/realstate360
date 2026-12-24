@@ -1,0 +1,249 @@
+﻿header {
+  animation: none;
+}
+.frame .reveal {
+  animation: none;
+}
+.heroMedia {
+  position: relative;
+  height: 100%;
+  margin-inline: -1%;
+  overflow: visible;
+}
+.heroMedia > img {
+  object-position: 50% 3%;
+  scale: 1.02;
+  animation: mediaIn 0.68s ease-out;
+}
+@keyframes mediaIn {
+  from {
+    opacity: 0.52;
+    filter: brightness(0.85);
+  }
+}
+.vision {
+  background: #ece9e2;
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  align-items: center;
+  padding: 3vw var(--g);
+  gap: 4vw;
+  overflow: hidden;
+}
+.study {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  background: radial-gradient(
+    ellipse closest-side at 50% 84%,
+    #95877658,
+    transparent 90%
+  );
+  isolation: isolate;
+}
+.studyPoster,
+.model {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.studyPoster {
+  object-fit: contain;
+  animation: appear 0.48s;
+}
+.model {
+  opacity: 0;
+  transition: opacity 0.55s;
+  pointer-events: none;
+}
+.model.rendered {
+  opacity: 1;
+}
+.study:has(.rendered) .studyPoster {
+  visibility: hidden;
+}
+.heroMedia .model.rendered {
+  background: linear-gradient(#95b7ce, #ecd8c4);
+}
+.progressLine {
+  height: 2px;
+  background: #112b3c25;
+  margin-top: 32px;
+}
+.progressLine:before {
+  content: "";
+  display: block;
+  width: var(--built, 100%);
+  height: 100%;
+  background: var(--bronze);
+}
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 17px;
+  margin: 14px 0 30px;
+  font-weight: 650;
+}
+.phase span {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+@media (max-width: 960px) {
+  .vision {
+    display: flex;
+    flex-direction: column-reverse;
+    padding-block: 50px;
+    align-items: stretch;
+  }
+  .study {
+    width: min(100%, 520px);
+    margin: auto;
+  }
+  .visionCopy h2 br {
+    display: none;
+  }
+  .visionCopy h2 br:after {
+    content: " ";
+  }
+  .phase {
+    margin-bottom: 18px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn,
+  button,
+  .textlink {
+    transition:
+      background-color 0.26s,
+      color 0.26s,
+      transform 0.22s;
+  }
+  .btn:active,
+  button:active {
+    transform: scale(0.975);
+  }
+  .projectPhoto img {
+    transition: transform 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .projectPhoto:hover img,
+  .projectPhoto:focus-visible img {
+    transform: scale(1.04);
+  }
+  .viewer[open] {
+    animation: expand 0.42s ease-out;
+  }
+  .viewer img {
+    animation: expand 0.48s ease-out;
+  }
+  @keyframes expand {
+    from {
+      scale: 0.965;
+      opacity: 0.4;
+    }
+  }
+  input,
+  select {
+    transition:
+      background-color 0.22s,
+      border-color 0.22s;
+  }
+  input:focus,
+  select:focus {
+    background: var(--paper);
+  }
+  input:user-invalid {
+    border-color: #963f2d;
+    background: #fff4ef;
+  }
+  ::view-transition-old(root) {
+    animation: depart 0.37s both;
+  }
+  ::view-transition-new(root) {
+    animation: arrive 0.43s both;
+  }
+  @keyframes depart {
+    to {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+  }
+  header {
+    view-transition-name: site-header;
+  }
+  @supports not (view-transition-name: page) {
+    main:not(:has(.hero)) {
+      animation: appear 0.38s;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studyPoster,
+  .heroMedia > img {
+    animation: none;
+  }
+}
+
+/* Hold the existing home construction sequence in the viewport. Native
+   sticky scrolling keeps the page accessible, including reverse scrolling. */
+@media (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+  .visionSequence {
+    --vision-top: 72px;
+    --vision-panel: calc(100svh - var(--vision-top));
+    --vision-travel: clamp(700px, 125svh, 1350px);
+    --vision-pad: clamp(18px, 3vh, 44px);
+    min-height: calc(var(--vision-panel) + var(--vision-travel));
+    background: #e9e2d5;
+  }
+  .visionSequence > .vision {
+    position: sticky;
+    top: var(--vision-top);
+    height: var(--vision-panel);
+    padding-block: var(--vision-pad);
+  }
+  .visionSequence .study {
+    width: min(
+      100%,
+      calc(var(--vision-panel) - var(--vision-pad) - var(--vision-pad))
+    );
+    justify-self: center;
+  }
+}
+@media (max-width: 960px) and (min-height: 650px) and (prefers-reduced-motion: no-preference) {
+  .visionSequence > .vision {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-block: clamp(14px, 2.5vh, 24px);
+    gap: clamp(8px, 1.5vh, 18px);
+  }
+  .visionSequence .visionCopy {
+    grid-row: 1;
+  }
+  .visionSequence .visionCopy h2 {
+    margin: 12px 0 16px;
+  }
+  .visionSequence .visionCopy p {
+    margin-bottom: 12px;
+  }
+  .visionSequence .progressLine {
+    margin-top: 12px;
+  }
+  .visionSequence .phase {
+    margin: 8px 0 12px;
+  }
+  .visionSequence .study {
+    grid-row: 2;
+    width: min(100%, 520px);
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+}

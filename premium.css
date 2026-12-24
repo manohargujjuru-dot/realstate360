@@ -1,0 +1,723 @@
+/* Avara identity. Keep the page and full-screen tour palettes in sync. */
+:root {
+  --ocean: #102f2d;
+  --navy: #082421;
+  --blue: #28534c;
+  --ink: #232d29;
+  --slate: #4c5b54;
+  --stone: #ebe4d7;
+  --paper: #f8f5ed;
+  --bronze: #956532;
+  --rule: #23423c35;
+  --gold: #ebcd96;
+  --editorial: "Cormorant Garamond", Georgia, serif;
+}
+:is(h1, h2, h3):not(.av-tour *) {
+  font-family: var(--editorial);
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.03;
+}
+::selection {
+  background: #e6ca98;
+  color: #072a26;
+}
+header,
+header.compact {
+  background: var(--navy);
+  color: var(--paper);
+  border-bottom: 1px solid #d1b87e57;
+}
+header nav a[aria-current],
+header nav a:hover,
+header nav button:hover,
+header .logo svg,
+footer .logo svg {
+  color: var(--gold);
+}
+header nav a:after {
+  background-color: var(--gold);
+  height: 1px;
+}
+header aside {
+  background: #103631;
+  box-shadow: 0 12px 32px #081e1c27;
+  border-color: #b9986844;
+}
+header aside :is(small, p),
+header aside a:hover {
+  color: var(--gold);
+}
+header .btn,
+.hero .btn,
+footer .btn,
+.portfolio .btn {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 750;
+}
+header .btn:hover,
+.hero .btn:hover,
+.portfolio .btn:hover,
+footer .btn:hover {
+  background: #f5dfb2;
+}
+.hero {
+  background: linear-gradient(125deg, #082421, #16433d);
+  color: var(--paper);
+}
+.hero .intro h1 {
+  font-weight: 500;
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+}
+.intro h1 div {
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+.intro h1 div:last-child {
+  font-style: italic;
+  color: var(--gold);
+  padding-right: 0.06em;
+}
+.intro p,
+.portfolio p,
+.portfolio small,
+footer p,
+footer .address {
+  color: #d2dfd9;
+}
+.hero small,
+footer small,
+.portfolio small {
+  color: var(--gold);
+}
+.hero small:before,
+.portfolio small:before {
+  background: var(--gold);
+}
+.hero .heroTour {
+  color: #f8edda;
+  border-bottom: 1px solid #f0cf977a;
+}
+.hero .heroTour:hover {
+  color: var(--gold);
+}
+.hero .caption {
+  background: linear-gradient(transparent, #041d1be8);
+  padding-bottom: 2.4vw;
+}
+.hero .caption a {
+  font-family: var(--editorial);
+  font-size: clamp(25px, 2.25vw, 38px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.hero .caption .arrows button {
+  border-color: #efd4a588;
+}
+@media (min-width: 961px) {
+  .hero {
+    height: clamp(565px, calc(100svh - var(--h)), 850px);
+  }
+  .intro {
+    padding-right: 2%;
+  }
+  .hero .intro h1 {
+    font-size: clamp(56px, 6.12vw, 112px);
+  }
+}
+.story,
+.legacy,
+.gallery {
+  background: #f0ebe1;
+}
+.vision {
+  background: #e9e2d5;
+}
+.portfolio {
+  background: linear-gradient(118deg, #103833, #082421);
+}
+footer {
+  background: var(--navy);
+  color: var(--paper);
+}
+.portfolio .choices button[aria-pressed="true"],
+.portfolio .tabs a[aria-current] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.portfolio .choices button:after {
+  background: var(--gold);
+}
+:is(.portfolio, footer) .textlink {
+  color: var(--gold);
+}
+:is(.portfolio, footer) .textlink:hover {
+  color: white;
+}
+footer h2 {
+  max-width: 22ch;
+}
+small:not(header *, footer *, .hero *, .portfolio *, .av-tour *) {
+  color: var(--bronze);
+}
+small:before {
+  height: 1px;
+}
+.btn,
+.allTour,
+.detailTour {
+  letter-spacing: 0.005em;
+}
+.catalog .filters {
+  background: #ece6d9;
+  border-block: 1px solid #b29f8159;
+}
+.catalogLead .allTour,
+.unit .detailTour {
+  background: var(--ocean);
+  color: #f8e5c0;
+}
+.catalogLead .allTour:hover,
+.unit .detailTour:hover {
+  background: var(--blue);
+}
+.homeCard {
+  background: #fffcf5;
+  border-color: #cbbda987;
+}
+.homeCard .cardTour {
+  background: #0b2c28ee;
+  color: #fff2d9;
+  border: 1px solid #e4c8948c;
+}
+.homeCard .cardTour:hover {
+  background: #1d4943;
+}
+.homeCard .cardCopy h3 {
+  font: 600 clamp(25px, 2.2vw, 37px)/1.06 var(--editorial);
+  letter-spacing: -0.025em;
+}
+.homeCard .cardCopy {
+  flex: 1;
+}
+.homeCard .cardLinks {
+  margin-top: auto;
+}
+.chips button {
+  background: #e1e8df;
+}
+.contact form {
+  background: #fffcf6;
+  border: 1px solid #d8cfbd;
+}
+.contact :is(input, select) {
+  border-color: #aaad9e;
+}
+.story .mask,
+.pair .mask,
+.life .mask,
+.galleryGrid .mask,
+.album button,
+.projectPhoto,
+.tourPhoto,
+.cardImage {
+  isolation: isolate;
+  min-width: 0;
+  min-height: 0;
+}
+:is(.mask, .album, .cardImage, .projectPhoto) img {
+  object-fit: cover;
+  display: block;
+}
+img.picture.sky,
+.projectPhoto img.sky,
+.detail img.sky,
+.galleryGrid img.sky,
+.album img.sky {
+  object-position: 50% 46%;
+}
+:is(.album, .mask, .cardImage) img.room {
+  object-position: 48% 59%;
+}
+:is(.album, .mask, .cardImage) img.terrace {
+  object-position: 50% 58%;
+}
+:is(.album, .mask, .cardImage) img.garden {
+  object-position: 50% 46%;
+}
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 34px);
+}
+.galleryGrid button:nth-child(n) {
+  grid-column: auto !important;
+  align-self: start;
+}
+.galleryGrid button .mask {
+  aspect-ratio: 1.5;
+  height: auto;
+  max-height: none;
+}
+.galleryGrid button:only-child {
+  grid-column: 1/-1 !important;
+  max-width: 840px;
+}
+@media (min-width: 961px) {
+  .life {
+    align-items: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(22px, 3vw, 55px);
+  }
+  .life > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .life > div:first-child .mask,
+  .life > div + div .mask {
+    width: 100%;
+    height: clamp(232px, 23vw, 396px);
+    margin: 0;
+    order: -1;
+  }
+  .life > div:first-child small,
+  .life > div + div p {
+    margin-top: 22px;
+  }
+  .life > div:first-child h2 {
+    margin-bottom: 0;
+  }
+  .life > div:first-child h2 br {
+    display: none;
+  }
+  .life > div:first-child h2 {
+    max-width: 16ch;
+  }
+  .projectPhoto:has(.sky) {
+    height: auto;
+    aspect-ratio: 1.58;
+  }
+  .detail img.sky {
+    height: clamp(355px, 44vw, 690px);
+  }
+  .display {
+    grid-template-columns: 44fr 51fr;
+  }
+}
+@media (max-width: 960px) {
+  .hero .intro {
+    padding-block: clamp(30px, 6vw, 52px);
+  }
+  .hero .intro h1 {
+    margin: 17px 0 20px;
+    font-size: clamp(48px, 10.6vw, 82px);
+  }
+  .hero .frame {
+    height: min(73vw, 520px);
+  }
+  .hero .caption {
+    padding-bottom: 20px;
+  }
+  .hero .intro p {
+    margin-bottom: 20px;
+  }
+  .life .mask {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .hero .intro h1 {
+    font-size: clamp(47px, 13vw, 68px);
+  }
+  .hero .intro .row {
+    gap: 16px;
+  }
+  .hero .intro small {
+    font-size: 10px;
+  }
+  .galleryGrid {
+    grid-template-columns: 1fr;
+  }
+  .galleryGrid button .mask {
+    aspect-ratio: 1.5;
+  }
+  .homeCard .cardCopy h3 {
+    font-size: 26px;
+  }
+  .asList .homeCard .cardCopy h3 {
+    font-size: 22px;
+  }
+  .contact form {
+    padding-inline: 18px;
+  }
+  .hero .caption a {
+    font-size: 23px;
+  }
+  .hero .caption .row {
+    gap: 8px;
+  }
+}
+.galleryGrid button:has(img.sky) .mask,
+.projectPhoto:has(img.sky) {
+  background: #c1cdd8;
+}
+.projectPhoto:has(img.sky) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.5;
+}
+.galleryGrid .mask img.sky,
+.projectPhoto img.sky {
+  object-position: 50% 50%;
+}
+@media (max-width: 600px) {
+  .homeCard .cardTour {
+    font-size: 10px;
+    padding: 6px;
+    left: 4px;
+    gap: 4px;
+  }
+  .homeCard .cardTour svg {
+    width: 13px;
+  }
+  .homeCard .cardCopy h3 {
+    font-size: clamp(21px, 6.2vw, 27px);
+  }
+}
+
+/* Ink, linen and brushed metal */
+:root {
+  --navy: #0a151f;
+  --ocean: #122536;
+  --blue: #304962;
+  --paper: #f8f5ed;
+  --slate: #566069;
+  --bronze: #895c30;
+  --gold: #efd19c;
+  --rule: #9e896755;
+  --ink: #182737;
+  --night: linear-gradient(116deg, #0b1621, #1a3143);
+}
+header,
+header.compact {
+  background: #09141efc;
+  border-color: #cba56654;
+}
+header aside,
+.mobileMenu {
+  background: #112331;
+}
+.hero,
+footer,
+.portfolio,
+.catalogLead,
+.detail > .between {
+  background: var(--night);
+  color: var(--paper);
+}
+.engraving {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: min(48%, 660px);
+  pointer-events: none;
+  opacity: 0.19;
+  color: #dcb77d;
+  mask-image: linear-gradient(90deg, transparent, #000 56%);
+}
+.hero > .engraving {
+  right: 56%;
+  width: 36%;
+  opacity: 0.17;
+  mask-image: linear-gradient(130deg, transparent 23%, #000);
+}
+.hero .intro,
+footer > div,
+.catalogLead > div,
+.catalogLead > a {
+  position: relative;
+}
+.hero .frame::after,
+.projectPhoto::after,
+.story .mask::after,
+.legacy .mask::after {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border: 1px solid #ffe9b855;
+  pointer-events: none;
+}
+.projectPhoto,
+.story .mask,
+.legacy .mask {
+  position: relative;
+}
+.hero .intro p,
+.portfolio p,
+footer p,
+.catalogLead p,
+.detail > .between p {
+  color: #c6d0d7;
+}
+.hero .intro small,
+.portfolio small,
+.detail > .between small {
+  color: var(--gold);
+}
+header > .btn,
+.hero .btn,
+.portfolio .btn,
+footer .btn,
+.catalogLead .allTour {
+  background: linear-gradient(118deg, #f7e3bc, #dfb679);
+  color: #142536;
+  border: 1px solid #f8d99e91;
+  box-shadow: inset 0 0 0 2px #fff1c520;
+}
+.hero .heroTour,
+.textlink {
+  gap: 10px;
+}
+.hero .heroTour svg {
+  color: var(--gold);
+}
+.hero .caption {
+  background: linear-gradient(transparent, #091521e8);
+}
+.hero .intro h1 div:last-child {
+  color: #e7c38d;
+}
+footer,
+.catalogLead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+footer > .engraving {
+  width: 33%;
+  opacity: 0.095;
+}
+.catalog {
+  padding-top: 0;
+}
+.catalogLead {
+  margin: 0 calc(-1 * var(--g)) 0;
+  padding: clamp(26px, 3.4vw, 64px) var(--g);
+}
+.catalogLead h1 em {
+  font-weight: 500;
+  color: var(--gold);
+}
+.catalog .filters {
+  margin-top: 0;
+  background: #ede7da;
+  border-bottom: 1px solid #cbb78d;
+}
+.homeCard {
+  box-shadow: 0 8px 26px #46351509;
+  border-color: #bca98159;
+  background: #fffcf6;
+  transition: box-shadow 0.35s;
+}
+.homeCard:hover {
+  box-shadow: 0 14px 32px #4033241a;
+}
+.homeCard .cardTour {
+  background: #0d1a28ed;
+  border-color: #dfc29270;
+}
+.homeCard .cardTour svg,
+.allPhotos svg {
+  color: var(--gold);
+}
+.cardMeta {
+  color: #866038;
+  letter-spacing: 0.15em;
+}
+.contact,
+.life,
+.collection {
+  background: #f9f6f0;
+}
+.contact form {
+  box-shadow: 0 16px 42px #533c2110;
+  border-top: 3px solid #b7955d;
+}
+.story,
+.legacy,
+.gallery,
+.policy {
+  background: linear-gradient(110deg, #eee6d8, #f9f5ec);
+}
+.galleryGrid {
+  counter-reset: plate;
+}
+.galleryGrid button {
+  counter-increment: plate;
+  font: 600 clamp(21px, 1.8vw, 30px)/1.15 var(--editorial);
+}
+.galleryGrid button:after {
+  content: counter(plate, decimal-leading-zero);
+  float: right;
+  font: 500 12px var(--display);
+  letter-spacing: 0.12em;
+  color: var(--bronze);
+  margin-top: 0.48em;
+}
+.galleryGrid button .mask {
+  border-bottom: 2px solid #bf9662;
+}
+.unit .unitOverview {
+  border-top: 1px solid var(--rule);
+  padding-top: 24px;
+}
+.unit .unitActions .btn {
+  background: var(--night);
+}
+.contact h2,
+.story h2,
+.legacy h2,
+.gallery h1,
+.detail h1,
+.policy h2,
+.portfolio h2,
+.collection h2,
+.unit h1 {
+  text-wrap: balance;
+}
+footer {
+  border-top: 2px solid #b89458;
+}
+@media (min-width: 961px) {
+  .hero .intro h1 {
+    font-size: clamp(54px, 6.3vw, 118px);
+  }
+  .hero .intro {
+    padding-right: 1%;
+  }
+  .hero .frame .caption {
+    padding-inline: 3vw;
+  }
+  .life .mask {
+    border-bottom: 2px solid #b7955d;
+  }
+}
+@media (max-width: 960px) {
+  .hero > .engraving {
+    top: 6%;
+    right: 0;
+    width: 52%;
+    bottom: auto;
+  }
+  .catalogLead .engraving {
+    width: 60%;
+  }
+  .hero .frame::after {
+    inset: 8px;
+  }
+}
+@media (max-width: 640px) {
+  .hero > .engraving {
+    width: 58%;
+    top: 17%;
+  }
+  .catalogLead .engraving {
+    width: 75%;
+  }
+  .galleryGrid button:after {
+    display: none;
+  }
+}
+@media (min-width: 961px) {
+  .hero .frame {
+    left: 36%;
+  }
+  .hero .frame::after {
+    display: none;
+  }
+  .hero .frame {
+    mask-image: linear-gradient(90deg, transparent, #000 25%);
+  }
+  .hero .caption {
+    padding-left: 16vw !important;
+    z-index: 2;
+  }
+  .hero .intro {
+    z-index: 3;
+    pointer-events: none;
+  }
+  .hero .intro a {
+    pointer-events: auto;
+  }
+  .hero .intro h1 {
+    font-size: clamp(56px, 6.44vw, 121px);
+  }
+  .hero > .engraving {
+    right: 62%;
+    opacity: 0.23;
+  }
+  .hero .intro p {
+    max-width: 30vw;
+  }
+}
+
+/* Smaller home hero on desktop so the photo is not overly large. */
+@media (min-width: 961px) {
+  .hero {
+    height: clamp(500px, calc(86svh - var(--h)), 680px);
+  }
+}
+
+/* Gold buttons: keep the gradient on hover and brighten it smoothly.
+   Swapping a gradient for a flat colour cannot be animated and made the
+   button flash. */
+header > .btn,
+.hero .btn,
+.portfolio .btn,
+footer .btn,
+.catalogLead .allTour {
+  transition:
+    filter 0.25s ease,
+    color 0.22s;
+}
+header > .btn:hover,
+header .btn:hover,
+.hero .btn:hover,
+.portfolio .btn:hover,
+footer .btn:hover,
+.catalogLead .allTour:hover {
+  background: linear-gradient(118deg, #f7e3bc, #dfb679);
+  filter: brightness(1.07);
+}
+
+/* A little more breathing room between the main navigation links. */
+nav {
+  gap: clamp(24px, 2.9vw, 52px);
+}
+nav > div {
+  gap: 6px;
+}
+@media (max-width: 1180px) {
+  nav {
+    gap: clamp(18px, 2.2vw, 26px);
+  }
+}
+
+/* Home hero headline, slightly smaller. */
+.hero .intro h1 {
+  font-size: clamp(46px, 5.4vw, 100px);
+}
+@media (max-width: 960px) {
+  .hero .intro h1 {
+    font-size: clamp(42px, 9.3vw, 72px);
+  }
+}
+@media (max-width: 480px) {
+  .hero .intro h1 {
+    font-size: clamp(40px, 11.5vw, 56px);
+  }
+}

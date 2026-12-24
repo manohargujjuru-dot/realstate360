@@ -1,0 +1,1523 @@
+/* ==========================================================================
+   AVARA BUILDERS — OUR LEGACY PAGE
+   Scoped strictly to .avLegacy so no other route is affected.
+   ========================================================================== */
+
+.avLegacy {
+  --inset: clamp(24px, 6.2vw, 136px);
+  --brass: #f1d097;
+  --brass-soft: #f6d9a7;
+  --brass-dim: #ebcd9666;
+  --ink-dark: #082421;
+  --obsidian: #09151b;
+  --deep-forest: #0d2120;
+  --ivory: #f8f5ed;
+  --linen: #efeae0;
+  --bronze: #956532;
+  --stone-ink: #202b28;
+  --muted-ink: #4e5b55;
+  --rule-dark: #23423c2b;
+  --rule-light: #f1d09736;
+  --rail: clamp(82px, 11svh, 112px);
+  background: var(--obsidian);
+  color: var(--ivory);
+  overflow-x: clip;
+}
+
+.avLegacy :focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+.avLegacy input:focus-visible,
+.avLegacy select:focus-visible,
+.avLegacy textarea:focus-visible {
+  outline: none;
+}
+
+.avLegacy button,
+.avLegacy a {
+  box-sizing: border-box;
+}
+
+/* Shared editorial eyebrow */
+.avEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font:
+    650 clamp(10px, 0.78vw, 12px)/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.avEyebrow:before {
+  content: "";
+  width: clamp(26px, 3vw, 48px);
+  height: 1px;
+  background: currentColor;
+}
+
+.avEyebrowLight {
+  color: var(--brass);
+}
+
+/* ==========================================================================
+   CHAPTER I — 5-STAGE SCROLL-DRIVEN STORYTELLING (HERO + TIMELINE)
+   ========================================================================== */
+
+.avHistory {
+  position: relative;
+  background: var(--obsidian);
+  color: #fffcf4;
+}
+
+.avHistoryFrame {
+  position: relative;
+  --story-local: 0;
+  --story-progress: 0;
+}
+
+/* Desktop upper-right counter */
+.avHistoryCounter {
+  display: none;
+}
+
+.avHistoryScene {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  padding: clamp(68px, 10svh, 110px) var(--inset) clamp(64px, 9svh, 96px);
+  min-height: min(82svh, 860px);
+  scroll-margin-top: 72px;
+  overflow: hidden;
+  background: var(--obsidian);
+}
+
+.avHistoryMedia {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.avHistoryMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, opacity;
+}
+
+.avHistoryScene:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(6, 17, 22, 0.94) 0%,
+      rgba(8, 22, 26, 0.78) 28%,
+      rgba(8, 20, 24, 0.42) 54%,
+      rgba(8, 20, 24, 0.08) 82%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(6, 16, 20, 0.96) 0%,
+      rgba(6, 16, 20, 0.54) 16%,
+      transparent 44%,
+      rgba(6, 16, 20, 0.22) 100%
+    );
+}
+
+.avHistoryCopy {
+  position: relative;
+  width: min(50vw, 760px);
+  z-index: 2;
+}
+
+.avHistoryLabel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font:
+    650 clamp(10px, 0.76vw, 12px)/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.avHistoryNum {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.92;
+}
+
+.avHistoryRule {
+  display: inline-block;
+  height: 1px;
+  width: clamp(26px, 3vw, 54px);
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.avHistory .avHistoryCopy :is(h1, h2) {
+  color: inherit;
+  font:
+    500 clamp(42px, min(5.7vw, 9.2svh), 108px)/0.97 var(--editorial);
+  letter-spacing: -0.036em;
+  margin: clamp(18px, 2.8svh, 30px) 0 clamp(16px, 2.4svh, 26px);
+  text-wrap: balance;
+}
+
+.avHistory .avHistoryCopy h1 {
+  font-size: clamp(46px, min(6.4vw, 10svh), 120px);
+}
+
+.avLineMask {
+  display: block;
+  overflow: hidden;
+  padding: 0 0.1em 0.1em 0;
+  margin: 0 -0.1em -0.1em 0;
+}
+
+.avLineInner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.avHistoryCopy i {
+  color: var(--brass-soft);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.avHistoryCopy p {
+  font-size: clamp(15px, 1.12vw, 19px);
+  line-height: 1.66;
+  color: #f4f1ea;
+  max-width: 44ch;
+  margin: 0;
+}
+
+.avHistoryAction,
+.avHistoryBegin {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 44px;
+  margin-top: clamp(20px, 3.2svh, 38px);
+  color: var(--brass);
+  font:
+    650 13px/1.3 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #f1d0976b;
+  padding-bottom: 4px;
+  transition:
+    color 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.avHistoryAction svg,
+.avHistoryBegin svg {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avHistoryAction:hover,
+.avHistoryBegin:hover {
+  color: #fff;
+  border-color: #fff;
+}
+
+.avHistoryAction:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.avHistoryBegin:hover svg {
+  transform: translateY(3px);
+}
+
+.avHistoryBegin {
+  display: none;
+}
+
+.avHistoryCredit {
+  position: absolute;
+  bottom: 24px;
+  right: var(--inset);
+  color: #f2ece0cc;
+  font:
+    600 10px/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  z-index: 2;
+}
+
+.avHistoryBar {
+  display: none;
+}
+
+/* Mobile / narrow screens: graceful stacked editorial flow (no sticky lock) */
+@media (max-width: 760px) {
+  .avHistoryScene {
+    align-items: flex-end;
+    padding: 96px var(--inset) 62px;
+    min-height: 76svh;
+  }
+
+  .avHistoryScene:after {
+    background: linear-gradient(
+      0deg,
+      rgba(6, 15, 20, 0.98) 0%,
+      rgba(6, 15, 20, 0.88) 32%,
+      rgba(6, 15, 20, 0.44) 64%,
+      rgba(6, 15, 20, 0.12) 100%
+    );
+  }
+
+  .avHistoryCopy {
+    width: 100%;
+  }
+
+  .avHistory .avHistoryCopy :is(h1, h2) {
+    font-size: clamp(38px, 9.6vw, 56px);
+    line-height: 0.99;
+    margin: 14px 0 16px;
+  }
+
+  .avHistory .avHistoryCopy h1 {
+    font-size: clamp(42px, 10.6vw, 62px);
+  }
+
+  .avHistoryCopy p {
+    font-size: 15px;
+    line-height: 1.58;
+    max-width: 40ch;
+  }
+
+  .avHistoryLabel {
+    letter-spacing: 0.12em;
+    gap: 10px;
+  }
+
+  .avHistoryRule {
+    width: 24px;
+  }
+
+  .avHistoryAction {
+    margin-top: 20px;
+    font-size: 12px;
+  }
+
+  .avHistoryCredit {
+    font-size: 9px;
+    bottom: 18px;
+    left: var(--inset);
+    right: auto;
+    letter-spacing: 0.11em;
+  }
+}
+
+/* Desktop & tall viewport: silky-smooth sticky scroll-driven storytelling */
+@media (min-width: 761px) and (min-height: 625px) and (prefers-reduced-motion: no-preference) {
+  .avHistory {
+    height: calc(100svh - 72px + clamp(2400px, 380svh, 4300px));
+  }
+
+  .avHistoryFrame {
+    position: sticky;
+    top: 72px;
+    height: calc(100svh - 72px);
+    overflow: hidden;
+  }
+
+  .avHistoryScene {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding-block: 44px calc(var(--rail) + 20px);
+    will-change: opacity;
+  }
+
+  .avHistoryMedia {
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+
+  .avHistoryCopy {
+    will-change: transform, opacity;
+  }
+
+  .avHistoryCredit {
+    will-change: opacity;
+    bottom: calc(var(--rail) + 22px);
+  }
+
+  /* Upper-right minimal chapter counter */
+  .avHistoryCounter {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    top: 38px;
+    right: var(--inset);
+    z-index: 12;
+    font:
+      600 11px/1 "Manrope Variable",
+      sans-serif;
+    letter-spacing: 0.18em;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 252, 244, 0.85);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  }
+
+  .avCounterNow {
+    color: var(--brass);
+  }
+
+  .avCounterSep {
+    width: 24px;
+    height: 1px;
+    background: rgba(241, 208, 151, 0.5);
+  }
+
+  .avCounterTotal {
+    opacity: 0.72;
+  }
+
+  .avHistoryBegin {
+    display: inline-flex;
+  }
+
+  /* Full-width timeline bar — NO arrow buttons */
+  .avHistoryBar {
+    position: absolute;
+    inset: auto var(--inset) 0;
+    height: var(--rail);
+    display: flex;
+    align-items: flex-start;
+    z-index: 12;
+  }
+
+  .avHistoryRail {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    position: relative;
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .avHistoryProgress {
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1.5px;
+    transform-origin: left;
+    transform: scaleX(0);
+    background: var(--brass);
+    will-change: transform;
+  }
+
+  .avHistoryRail button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 0 8px 0 0;
+    text-align: left;
+    color: rgba(235, 232, 224, 0.68);
+    font:
+      500 13px/1.2 "Manrope Variable",
+      sans-serif;
+    letter-spacing: 0.04em;
+    transition: color 0.3s ease;
+    min-width: 0;
+  }
+
+  .avHistoryRail button:before {
+    content: "";
+    position: absolute;
+    inset: -4.5px auto auto 0;
+    background: rgba(255, 255, 255, 0.45);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.32s ease,
+      box-shadow 0.32s ease;
+  }
+
+  .avHistoryRail button:hover,
+  .avHistoryRail button[aria-current="step"] {
+    color: var(--brass);
+  }
+
+  .avHistoryRail button[aria-current="step"]:before {
+    background: var(--brass);
+    transform: scale(1.45);
+    box-shadow: 0 0 0 5px rgba(241, 208, 151, 0.18);
+  }
+
+  .avHistoryRail button span {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+  }
+
+  .avHistoryRail b {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .avHistoryAnnounce {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1020px) {
+  .avHistoryCopy {
+    width: 66vw;
+  }
+  .avHistoryRail button {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  .avHistoryRail button span {
+    display: none;
+  }
+}
+
+@media (max-height: 624px), (prefers-reduced-motion: reduce) {
+  .avHistoryScene {
+    min-height: clamp(440px, 76svh, 840px);
+  }
+  .avHistoryBegin {
+    display: none;
+  }
+}
+
+/* Keyframes used by non-scroll metadata transitions */
+@keyframes avFadeRise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   CHAPTER II — THE AVARA PHILOSOPHY (Warm Ivory Editorial Spread)
+   ========================================================================== */
+
+.avPhil {
+  background: var(--ivory);
+  color: var(--stone-ink);
+  padding: clamp(78px, 10vw, 152px) var(--inset);
+}
+
+.avPhilHead {
+  max-width: 780px;
+  margin-bottom: clamp(44px, 6vw, 84px);
+}
+
+.avPhilHead h2 {
+  font: 500 clamp(38px, 5vw, 74px)/1.02 var(--editorial);
+  letter-spacing: -0.032em;
+  color: var(--ink-dark);
+  margin: 20px 0 22px;
+  text-wrap: balance;
+}
+
+.avPhilHead h2 i {
+  font-style: italic;
+  color: var(--bronze);
+  font-weight: 500;
+}
+
+.avPhilLead {
+  font-size: clamp(16px, 1.18vw, 20px);
+  line-height: 1.66;
+  color: var(--muted-ink);
+  max-width: 56ch;
+  margin: 0;
+}
+
+.avPhilGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: start;
+}
+
+.avPhilHero {
+  margin: 0;
+}
+
+.avPhilHeroFrame {
+  position: relative;
+  aspect-ratio: 4 / 4.8;
+  overflow: hidden;
+  background: var(--linen);
+}
+
+.avPhilHeroFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avPhilHero:hover .avPhilHeroFrame img {
+  transform: scale(1.03);
+}
+
+.avPhilHero figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  font:
+    600 11px/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
+
+.avPhilSide {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(36px, 4.8vw, 64px);
+}
+
+.avPhilPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.avPhilSupport {
+  margin: 0;
+}
+
+.avPhilSupportFrame {
+  aspect-ratio: 1 / 0.86;
+  overflow: hidden;
+  background: #ece6d9;
+}
+
+.avPhilSupport img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #ece6d9;
+}
+
+.avStudyInk {
+  object-fit: contain !important;
+  padding: 14px;
+  background: #eee9dd !important;
+  border: 1px solid var(--rule-dark);
+}
+
+.avPhilSupport figcaption {
+  margin-top: 10px;
+  font:
+    600 10.5px/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
+
+.avPhilPillars {
+  display: flex;
+  flex-direction: column;
+}
+
+.avPillar {
+  position: relative;
+}
+
+.avPillarLine {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--rule-dark);
+}
+
+.avPillarInner {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  padding: clamp(22px, 2.5vw, 30px) 0;
+  align-items: baseline;
+}
+
+.avPillarNum {
+  font:
+    600 12px/1 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: var(--bronze);
+  font-variant-numeric: tabular-nums;
+}
+
+.avPillar h3 {
+  font: 500 clamp(24px, 2.2vw, 32px)/1.12 var(--editorial);
+  letter-spacing: -0.02em;
+  color: var(--ink-dark);
+  margin: 0 0 8px;
+}
+
+.avPillar p {
+  font-size: clamp(14.5px, 1vw, 16.5px);
+  line-height: 1.62;
+  color: var(--muted-ink);
+  margin: 0;
+  max-width: 48ch;
+}
+
+/* ==========================================================================
+   CHAPTER III — ARCHITECTURAL EXPERIENCE (Deep Navy Interactive Plate)
+   ========================================================================== */
+
+.avDetails {
+  background: linear-gradient(155deg, #0b1e21 0%, #07191a 100%);
+  color: var(--ivory);
+  padding: clamp(60px, 7vw, 108px) var(--inset) clamp(68px, 8vw, 120px);
+}
+
+.avDetailsHeader {
+  margin-bottom: clamp(32px, 3.8vw, 52px);
+}
+
+.avDetailsIntro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(20px, 4vw, 60px);
+  align-items: end;
+  margin-top: 20px;
+}
+
+.avDetailsIntro h2 {
+  font: 500 clamp(38px, 4.9vw, 72px)/1.02 var(--editorial);
+  letter-spacing: -0.032em;
+  color: var(--ivory);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.avDetailsIntro h2 i {
+  color: var(--brass-soft);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.avDetailsIntro p {
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.65;
+  color: #cdd8d3;
+  margin: 0;
+  max-width: 44ch;
+}
+
+.avDetailsStage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.avDetailsList {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule-light);
+}
+
+.avDetailRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: clamp(14px, 1.6vw, 20px) 8px clamp(14px, 1.6vw, 20px) 0;
+  border-bottom: 1px solid var(--rule-light);
+  text-align: left;
+  color: rgba(248, 245, 237, 0.68);
+  transition:
+    color 0.28s ease,
+    border-color 0.28s ease,
+    padding-left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avDetailRow:hover,
+.avDetailRow.is-active {
+  color: var(--ivory);
+  border-bottom-color: var(--brass);
+  padding-left: 10px;
+}
+
+.avDetailNum {
+  font:
+    600 11.5px/1 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: var(--brass);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+  transition: opacity 0.28s ease;
+}
+
+.avDetailRow.is-active .avDetailNum {
+  opacity: 1;
+}
+
+.avDetailTitle {
+  font: 500 clamp(22px, 2.15vw, 31px)/1.12 var(--editorial);
+  letter-spacing: -0.02em;
+}
+
+.avDetailArrow {
+  color: var(--brass);
+  opacity: 0;
+  transform: translate(-6px, 6px);
+  transition:
+    opacity 0.28s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avDetailRow.is-active .avDetailArrow,
+.avDetailRow:hover .avDetailArrow {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+.avDetailsViewer {
+  min-width: 0;
+}
+
+.avPlateFrame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0d2224;
+}
+
+/* Architectural registration corner ticks */
+.avRegCorner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  z-index: 4;
+  pointer-events: none;
+  border-color: rgba(241, 208, 151, 0.65);
+  border-style: solid;
+}
+.avRC1 {
+  top: 14px;
+  left: 14px;
+  border-width: 1px 0 0 1px;
+}
+.avRC2 {
+  top: 14px;
+  right: 14px;
+  border-width: 1px 1px 0 0;
+}
+.avRC3 {
+  bottom: 14px;
+  left: 14px;
+  border-width: 0 0 1px 1px;
+}
+.avRC4 {
+  bottom: 14px;
+  right: 14px;
+  border-width: 0 1px 1px 0;
+}
+
+.avPlateSlide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.035);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.avPlateSlide.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 2;
+}
+
+.avPlateSlide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avPlateMeta {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule-light);
+}
+
+.avPlateMetaInner {
+  animation: avFadeRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.avPlateCap {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  font:
+    600 10.5px/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin-bottom: 10px;
+}
+
+.avPlateMeta h3 {
+  font: 500 clamp(26px, 2.4vw, 36px)/1.1 var(--editorial);
+  color: var(--ivory);
+  margin: 0 0 10px;
+}
+
+.avPlateMeta p {
+  font-size: clamp(15px, 1.04vw, 17px);
+  line-height: 1.64;
+  color: #d3ddd8;
+  max-width: 58ch;
+  margin: 0;
+}
+
+/* ==========================================================================
+   CHAPTER IV — NATURE & COMMUNITY (Linen Panoramic Story)
+   ========================================================================== */
+
+.avNature {
+  background: var(--linen);
+  color: var(--stone-ink);
+  padding: clamp(82px, 10vw, 152px) var(--inset);
+}
+
+.avNatureTop {
+  margin-bottom: clamp(40px, 5vw, 68px);
+}
+
+.avNatureLeadRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(20px, 4vw, 64px);
+  align-items: end;
+  margin-top: 18px;
+}
+
+.avNatureLeadRow h2 {
+  font: 500 clamp(38px, 4.9vw, 72px)/1.02 var(--editorial);
+  letter-spacing: -0.032em;
+  color: var(--ink-dark);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.avNatureLeadRow h2 i {
+  color: var(--bronze);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.avNatureLeadRow p {
+  font-size: clamp(15px, 1.08vw, 18px);
+  line-height: 1.66;
+  color: var(--muted-ink);
+  margin: 0;
+  max-width: 48ch;
+}
+
+.avNaturePanorama {
+  margin: 0 0 clamp(54px, 7vw, 104px);
+}
+
+.avNaturePanWrap {
+  position: relative;
+  aspect-ratio: 16 / 9.8;
+  overflow: hidden;
+  background: #d8d2c6;
+}
+
+.avNaturePanWrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+  will-change: transform;
+}
+
+.avNaturePanorama figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  font:
+    600 10.5px/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
+
+.avNatureDiptych {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 5.5vw, 90px);
+  align-items: start;
+}
+
+.avNatureCard {
+  margin: 0;
+}
+
+.avNatureCardOffset {
+  margin-top: clamp(28px, 6vw, 92px);
+}
+
+.avNatureImgBox {
+  overflow: hidden;
+  background: #ded7c9;
+}
+
+.avNatureCardTall .avNatureImgBox {
+  aspect-ratio: 4 / 3.4;
+}
+
+.avNatureCardOffset .avNatureImgBox {
+  aspect-ratio: 4 / 3.8;
+}
+
+.avNatureImgBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avNatureCard:hover .avNatureImgBox img {
+  transform: scale(1.035);
+}
+
+.avNatureCard figcaption {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule-dark);
+}
+
+.avNatureIndex {
+  display: block;
+  font:
+    650 10.5px/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bronze);
+  margin-bottom: 10px;
+}
+
+.avNatureCard h3 {
+  font: 500 clamp(26px, 2.4vw, 36px)/1.12 var(--editorial);
+  color: var(--ink-dark);
+  margin: 0 0 10px;
+}
+
+.avNatureCard p {
+  font-size: clamp(15px, 1.04vw, 16.5px);
+  line-height: 1.64;
+  color: var(--muted-ink);
+  margin: 0;
+  max-width: 48ch;
+}
+
+/* ==========================================================================
+   CHAPTER V — CRAFTSMANSHIP (Warm Ivory Material & Texture Essay)
+   ========================================================================== */
+
+.avCraft {
+  background: var(--ivory);
+  color: var(--stone-ink);
+  padding: clamp(54px, 6.2vw, 96px) var(--inset) clamp(78px, 9vw, 136px);
+}
+
+.avCraftRuleTop {
+  display: block;
+  height: 1px;
+  width: 100%;
+  background: var(--rule-dark);
+  margin-bottom: clamp(34px, 4.2vw, 56px);
+}
+
+.avCraftHeader {
+  margin-bottom: clamp(42px, 5.5vw, 72px);
+}
+
+.avCraftHeadRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(20px, 4vw, 60px);
+  align-items: end;
+  margin-top: 18px;
+}
+
+.avCraftHeadRow h2 {
+  font: 500 clamp(38px, 4.9vw, 72px)/1.02 var(--editorial);
+  letter-spacing: -0.032em;
+  color: var(--ink-dark);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.avCraftHeadRow h2 i {
+  font-style: italic;
+  color: var(--bronze);
+  font-weight: 500;
+}
+
+.avCraftHeadRow p {
+  font-size: clamp(15px, 1.06vw, 17.5px);
+  line-height: 1.66;
+  color: var(--muted-ink);
+  margin: 0;
+  max-width: 46ch;
+}
+
+.avCraftMosaic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(28px, 4.2vw, 64px);
+  align-items: stretch;
+}
+
+.avCraftAnchor,
+.avCraftStudy {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.avCraftImg {
+  position: relative;
+  overflow: hidden;
+  background: var(--linen);
+}
+
+.avCraftAnchor .avCraftImg {
+  flex: 1;
+  min-height: clamp(320px, 38vw, 560px);
+}
+
+.avCraftImg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avCraftAnchor:hover .avCraftImg img {
+  transform: scale(1.03);
+}
+
+.avCraftAnchor figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule-dark);
+  margin-top: 18px;
+}
+
+.avCraftAnchor figcaption span,
+.avCraftStudy figcaption span {
+  display: block;
+  font: 500 clamp(21px, 1.8vw, 27px)/1.16 var(--editorial);
+  color: var(--ink-dark);
+  margin-bottom: 6px;
+}
+
+.avCraftAnchor figcaption p,
+.avCraftStudy figcaption p {
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--muted-ink);
+  margin: 0;
+  max-width: 44ch;
+}
+
+.avCraftAnchor .avCraftTag {
+  font:
+    650 10px/1.4 "Manrope Variable",
+    sans-serif !important;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bronze) !important;
+  white-space: nowrap;
+  padding-top: 6px;
+}
+
+.avCraftStudies {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(24px, 3vw, 38px);
+}
+
+.avCraftStudies > .avCraftStudy .avCraftImg {
+  aspect-ratio: 16 / 9.2;
+}
+
+.avCropFacade {
+  object-position: 52% 28%;
+  transform: scale(1.18);
+}
+
+.avCropTerracotta {
+  object-position: 16% 24%;
+  transform: scale(1.38);
+}
+
+.avCropWalnut {
+  object-position: 18% 42%;
+  transform: scale(1.42);
+}
+
+.avCraftStudy:hover .avCropFacade {
+  transform: scale(1.24);
+}
+
+.avCraftSubPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 26px);
+}
+
+.avCraftSubPair .avCraftImg {
+  aspect-ratio: 4 / 3.8;
+}
+
+.avCraftStudy:hover .avCropTerracotta {
+  transform: scale(1.45);
+}
+
+.avCraftStudy:hover .avCropWalnut {
+  transform: scale(1.49);
+}
+
+.avCraftStudy figcaption {
+  margin-top: 12px;
+}
+
+.avCraftSubPair figcaption span {
+  font-size: clamp(18px, 1.45vw, 22px);
+}
+
+/* Understated material register bar */
+.avPalette {
+  margin-top: clamp(50px, 6vw, 84px);
+  padding-top: 28px;
+  border-top: 1px solid var(--rule-dark);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 36px;
+}
+
+.avPaletteLabel {
+  font:
+    650 10.5px/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bronze);
+}
+
+.avPaletteSwatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px clamp(20px, 3vw, 40px);
+}
+
+.avSwatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    550 13px/1.3 "Manrope Variable",
+    sans-serif;
+  color: var(--stone-ink);
+}
+
+.avSwatchChip {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(16, 47, 45, 0.18);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   CHAPTER VI — LOOKING TOWARDS TOMORROW & CLOSING STATEMENT
+   ========================================================================== */
+
+.avClosing {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(520px, 76svh, 820px);
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(78px, 9vw, 140px) var(--inset);
+  background: var(--obsidian);
+  color: #fffcf4;
+  overflow: hidden;
+}
+
+.avClosingMedia {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.avClosingMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  will-change: transform;
+}
+
+.avClosingScrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      0deg,
+      rgba(8, 24, 24, 0.94) 0%,
+      rgba(8, 24, 24, 0.62) 38%,
+      rgba(8, 24, 24, 0.24) 74%,
+      rgba(8, 24, 24, 0.14) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(8, 24, 24, 0.72) 0%,
+      rgba(8, 24, 24, 0.26) 48%,
+      transparent 92%
+    );
+}
+
+.avClosingContent {
+  position: relative;
+  max-width: 760px;
+}
+
+.avClosingContent h2 {
+  font: 500 clamp(44px, 6vw, 96px)/0.96 var(--editorial);
+  letter-spacing: -0.036em;
+  color: #fffcf4;
+  margin: 22px 0 24px;
+  text-wrap: balance;
+}
+
+.avClosingContent h2 i {
+  font-style: italic;
+  color: var(--brass-soft);
+  font-weight: 500;
+}
+
+.avClosingContent p {
+  font-size: clamp(16px, 1.2vw, 20px);
+  line-height: 1.65;
+  color: #e9e6de;
+  max-width: 50ch;
+  margin: 0 0 36px;
+}
+
+.avClosingActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 34px;
+}
+
+.avClosingBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--brass);
+  color: var(--ink-dark);
+  padding: 17px 28px;
+  font:
+    700 13.5px/1.2 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.28s ease,
+    transform 0.28s ease;
+}
+
+.avClosingBtn:hover {
+  background: #f8e2ba;
+  transform: translateY(-2px);
+}
+
+.avClosingBtn svg,
+.avClosingGhost svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avClosingBtn:hover svg,
+.avClosingGhost:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.avClosingGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ivory);
+  font:
+    600 13px/1.2 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(241, 208, 151, 0.55);
+  transition:
+    color 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.avClosingGhost:hover {
+  color: var(--brass);
+  border-color: var(--brass);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Tablet & Mobile)
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .avPhilGrid,
+  .avDetailsIntro,
+  .avDetailsStage,
+  .avNatureLeadRow,
+  .avNatureDiptych,
+  .avCraftHeadRow,
+  .avCraftMosaic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .avDetailsStage {
+    gap: 36px;
+  }
+
+  .avDetailsViewer {
+    order: -1;
+  }
+
+  .avPhilHeroFrame {
+    aspect-ratio: 4 / 3.4;
+  }
+
+  .avNatureCardOffset {
+    margin-top: 0;
+  }
+
+  .avCraftAnchor .avCraftImg {
+    aspect-ratio: 4 / 3.2;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .avLegacy {
+    --inset: 22px;
+  }
+
+  .avPhilPair,
+  .avCraftSubPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .avPhilPair {
+    gap: 22px;
+  }
+
+  .avCraftAnchor figcaption {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .avDetailRow {
+    grid-template-columns: 34px minmax(0, 1fr) 20px;
+    padding: 16px 4px 16px 0;
+  }
+
+  .avPlateCap {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .avClosingActions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .avClosingBtn {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .avPaletteSwatches {
+    gap: 14px 22px;
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION SUPPORT
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .avLegacy *,
+  .avLegacy *:before,
+  .avLegacy *:after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

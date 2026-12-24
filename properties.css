@@ -1,0 +1,1294 @@
+/* Interior pages and editorial rhythm. Hero and study retain their original rules. */
+main {
+  min-height: 0;
+}
+.pad {
+  padding-block: clamp(44px, 4.3vw, 76px);
+}
+.pad h2,
+.collection h2 {
+  font-size: clamp(34px, 3.55vw, 60px);
+  margin: 12px 0 18px;
+}
+.pad p {
+  margin-bottom: 16px;
+}
+.pair {
+  gap: clamp(28px, 5vw, 88px);
+}
+.pair .mask,
+.story .mask,
+.legacy .mask {
+  height: clamp(360px, 32vw, 470px);
+  min-height: 0;
+}
+.fold button {
+  padding: 15px 0;
+  font-size: clamp(20px, 1.6vw, 25px);
+}
+.fold button[aria-expanded="true"] {
+  color: var(--bronze);
+}
+.portfolio > .between,
+.gallery > .between {
+  margin-bottom: 25px;
+}
+.display {
+  gap: 5vw;
+  grid-template-columns: 42fr 53fr;
+  align-items: center;
+}
+.display .choices {
+  margin-bottom: 20px;
+}
+.display .swap h3 {
+  margin: 9px 0;
+}
+.display .swap p:last-of-type {
+  min-height: 0;
+}
+.display .swap .row {
+  margin-top: 22px;
+}
+.projectPhoto {
+  height: clamp(280px, 24vw, 350px);
+}
+.display .between {
+  margin-top: 10px;
+}
+.display .arrows button {
+  height: 39px;
+  width: 44px;
+}
+.life {
+  gap: 4vw;
+}
+.life > div:first-child .mask,
+.life > div + div .mask {
+  aspect-ratio: auto;
+  height: clamp(260px, 24vw, 416px);
+}
+.life > div + div .mask {
+  height: clamp(230px, 21vw, 360px);
+  margin-bottom: 18px;
+}
+.life + .pair {
+  padding-top: 14px;
+}
+.life:has(+ .strengths) {
+  padding-bottom: 36px;
+}
+.detail > .between {
+  padding-block: clamp(26px, 3vw, 48px);
+}
+.detail h1 {
+  font-size: clamp(42px, 5vw, 80px);
+}
+.detail img {
+  height: clamp(270px, 45vh, 460px);
+}
+#overview {
+  padding-block: 38px;
+}
+dl > div {
+  padding: 13px 0;
+}
+.subnav {
+  padding-block: 8px;
+}
+.galleryGrid {
+  gap: 22px;
+}
+.galleryGrid .mask {
+  height: clamp(205px, 20vw, 310px);
+  margin-bottom: 8px;
+}
+.contact {
+  align-items: center;
+}
+.contact img {
+  height: clamp(165px, 14vw, 245px);
+}
+.contact form {
+  padding: clamp(18px, 2.2vw, 36px);
+}
+.contact label {
+  margin-bottom: 16px;
+}
+.contact input,
+.contact select {
+  padding-block: 8px;
+}
+.contact form p {
+  margin-bottom: 0;
+}
+footer {
+  padding-block: clamp(30px, 3vw, 48px) 24px;
+}
+footer h2 {
+  font-size: clamp(30px, 3vw, 46px);
+}
+.foot {
+  padding-block: 28px;
+  margin: 28px 0;
+  gap: 3vw;
+}
+.foot > div > a:not(.logo),
+.foot .address a {
+  margin-bottom: 5px;
+}
+.foot > div:nth-child(2) {
+  columns: 2;
+  grid-column: auto;
+}
+.foot {
+  grid-template-columns: 1.6fr 1.65fr 0.8fr 1fr;
+}
+.foot p {
+  margin-bottom: 0;
+}
+.foot .logo + p {
+  margin-top: 14px;
+}
+footer a:not(.logo, .btn):hover {
+  text-decoration-color: var(--stone);
+  text-underline-offset: 4px;
+}
+nav {
+  gap: clamp(15px, 1.8vw, 35px);
+}
+/* Property discovery */
+.catalog,
+.collection,
+.unit {
+  padding: clamp(36px, 3.8vw, 64px) var(--g);
+}
+.unit {
+  padding-top: 24px;
+}
+.collection {
+  background: var(--paper);
+}
+.collection + .life {
+  padding-top: 16px;
+}
+#overview + .collection,
+.unit + .collection {
+  border-top: 1px solid var(--rule);
+  padding-top: 36px;
+}
+.collection > .between {
+  margin-bottom: 24px;
+}
+.collection h2 {
+  margin: 0;
+}
+.catalog h1,
+.unit h1 {
+  font-size: clamp(40px, 4.2vw, 70px);
+}
+.catalog > p {
+  max-width: 70ch;
+  margin: 12px 0 30px;
+}
+.filters,
+.tools,
+.lookup > div,
+.chips,
+.location,
+.cardMeta,
+.cardLinks,
+.unitActions,
+.back,
+.pagination,
+.album button.allPhotos,
+.filterToggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.filters {
+  background: #eeeae3;
+  padding: 16px 20px;
+  gap: 0;
+  align-items: stretch;
+}
+.filters label,
+.filterSheet label {
+  font-size: 12px;
+  letter-spacing: 0.025em;
+  color: var(--slate);
+  margin: 0;
+  min-width: 0;
+}
+.filters label {
+  flex: 1;
+  padding-inline: 16px;
+  border-left: 1px solid var(--rule);
+}
+.filters .lookup {
+  flex: 1.45;
+  border: none;
+  padding-left: 0;
+}
+.filters input,
+.filters select,
+.filterSheet select,
+.tools select {
+  padding-block: 6px;
+  border: 0;
+  font-size: 14px;
+  font-weight: 630;
+  color: var(--ocean);
+  cursor: pointer;
+}
+.filters input {
+  cursor: text;
+  min-width: 0;
+}
+.desktopFilters {
+  display: contents;
+}
+.filterToggle,
+.pagination {
+  display: none;
+}
+.tools {
+  padding: 22px 0 18px;
+  gap: 6px;
+  font-size: 15px;
+}
+.tools strong {
+  margin-right: auto;
+}
+.tools select {
+  width: auto;
+  margin-right: 12px;
+}
+.tools button {
+  width: 38px;
+  height: 37px;
+  border: 1px solid var(--rule);
+  display: grid;
+  place-items: center;
+}
+.tools button[aria-pressed="true"],
+.tools button:hover {
+  color: white;
+  background: var(--ocean);
+}
+.chips {
+  flex-wrap: wrap;
+  padding-top: 12px;
+  gap: 8px;
+}
+.chips button {
+  font-size: 13px;
+  background: #e5ebed;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.chips button:last-child {
+  background: none;
+  text-decoration: underline;
+}
+.homeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 330px));
+  justify-content: center;
+  gap: clamp(16px, 1.7vw, 28px);
+}
+.homeCard {
+  background: white;
+  border: 1px solid var(--rule);
+  transition: border-color 0.25s;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.homeCard:hover,
+.homeCard:focus-within {
+  border-color: #79919f;
+}
+.cardImage {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1.3;
+  max-height: 240px;
+  width: 100%;
+  background: var(--stone);
+}
+.cardImage img {
+  transition: transform 0.7s;
+}
+.homeCard:hover img {
+  transform: scale(1.04);
+}
+.cardCopy {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.cardMeta {
+  justify-content: space-between;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--blue);
+}
+.cardMeta span {
+  letter-spacing: 0.03em;
+  font-weight: 600;
+  text-transform: none;
+  color: #875134;
+  font-size: 13px;
+}
+.homeCard h3 {
+  font-size: clamp(21px, 1.6vw, 28px);
+  margin: 6px 0;
+  letter-spacing: -0.035em;
+}
+.cardCopy p,
+.location {
+  font-size: 14px;
+}
+.location {
+  gap: 5px;
+  color: var(--slate);
+}
+.cardCopy p {
+  margin: 4px 0 14px;
+  color: var(--ocean);
+}
+.cardLinks {
+  margin-top: auto;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 720;
+  border-top: 1px solid var(--rule);
+  padding-top: 13px;
+}
+.cardLinks a:hover {
+  color: var(--bronze);
+}
+.cardLinks a:hover svg {
+  transform: translate(3px, -2px);
+}
+.homeGrid.asList {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.asList .homeCard {
+  display: grid;
+  grid-template-columns: clamp(260px, 28vw, 390px) 1fr;
+}
+.asList .cardImage {
+  aspect-ratio: auto;
+  height: 100%;
+  position: relative;
+}
+.asList .cardImage img {
+  position: absolute;
+  inset: 0;
+}
+.asList .cardCopy {
+  padding: 20px 28px;
+}
+.asList .cardLinks {
+  justify-content: start;
+  gap: 32px;
+}
+.back {
+  width: max-content;
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 16px;
+}
+.album {
+  height: clamp(290px, 43vh, 440px);
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  position: relative;
+  margin-bottom: 26px;
+}
+.album button {
+  overflow: hidden;
+}
+.album > button:first-child {
+  grid-row: span 2;
+}
+.album button.allPhotos {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: white;
+  padding: 11px 18px;
+  font-size: 13px;
+  font-weight: 680;
+}
+.album button.allPhotos:hover {
+  background: var(--stone);
+}
+.albumViewer {
+  padding: 12px 4vw;
+  background: var(--navy);
+}
+.albumViewer button,
+.pagination button {
+  min-width: 42px;
+  height: 42px;
+}
+.enlarge {
+  height: calc(100dvh - 125px);
+  overflow: auto;
+  margin-block: 8px;
+}
+.enlarge img {
+  object-fit: contain;
+}
+.enlarge.zoom > svg,
+.enlarge.zoom img {
+  width: 200%;
+  height: 200%;
+}
+.albumViewer .row,
+.pagination {
+  justify-content: center;
+}
+.unitOverview {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 6vw;
+  align-items: start;
+}
+.unitOverview .row {
+  margin: 10px 0 14px;
+  gap: 14px;
+}
+.unitOverview p {
+  max-width: 63ch;
+  margin-bottom: 10px;
+}
+.unitOverview .notice {
+  font-size: 13px;
+}
+.unitActions {
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.unit dl {
+  font-size: 15px;
+}
+.unit dd {
+  font-weight: 650;
+}
+.unit iframe,
+.unit video {
+  width: 100%;
+  height: 330px;
+  border: 0;
+}
+.filterSheet {
+  margin: auto 0 0 auto;
+  width: min(390px, 100vw);
+  height: auto;
+  max-height: 92dvh;
+  background: var(--paper);
+  color: var(--ocean);
+  padding: 22px;
+}
+.filterSheet::backdrop {
+  background: #0b1d2a77;
+}
+.filterSheet label {
+  margin: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.filterSheet h3 {
+  font-size: 26px;
+  margin: 0;
+}
+.filterSheet .between:last-child {
+  margin-top: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .homeCard,
+  .chips button,
+  .album img,
+  .enlarge img {
+    animation: appear 0.42s both;
+  }
+  .homeCard:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .homeCard:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .filterSheet[open] {
+    animation: drawer 0.28s ease-out;
+  }
+  @keyframes drawer {
+    from {
+      translate: 0 40px;
+      opacity: 0.4;
+    }
+  }
+}
+@media (min-width: 961px) and (max-width: 1160px) {
+  nav {
+    font-size: 13px;
+    gap: 13px;
+  }
+  header {
+    gap: 12px;
+  }
+  header .btn {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .filters label {
+    padding-inline: 9px;
+  }
+  .filters .lookup {
+    flex: 1.6;
+  }
+  .cardCopy {
+    padding: 15px;
+  }
+  .display .row {
+    gap: 12px;
+  }
+}
+@media (max-width: 960px) {
+  .pad {
+    padding-block: 40px;
+  }
+  .pair,
+  .life,
+  .display {
+    gap: 22px;
+  }
+  .display {
+    grid-template-columns: 1fr;
+  }
+  .pair .mask,
+  .story .mask,
+  .legacy .mask,
+  .projectPhoto {
+    height: clamp(215px, 49vw, 335px);
+  }
+  .life > div:first-child .mask,
+  .life > div + div .mask {
+    height: clamp(200px, 45vw, 305px);
+  }
+  .life + .pair {
+    padding-top: 0;
+  }
+  .foot {
+    grid-template-columns: 1fr 1fr;
+  }
+  .foot > div:nth-child(2) {
+    columns: auto;
+  }
+  .desktopFilters {
+    display: none;
+  }
+  .filterToggle {
+    display: flex;
+    font-size: 14px;
+    font-weight: 650;
+    padding: 8px 0 8px 14px;
+    border-left: 1px solid var(--rule);
+  }
+  .homeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .unitOverview {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .pad,
+  .catalog,
+  .collection {
+    padding-block: 34px;
+  }
+  .pad h2,
+  .collection h2 {
+    font-size: 32px;
+  }
+  .pad h2 {
+    margin: 10px 0 14px;
+  }
+  .galleryGrid .mask {
+    height: clamp(180px, 53vw, 245px);
+  }
+  .galleryGrid button {
+    margin-bottom: 16px;
+  }
+  .galleryGrid button:last-child {
+    margin-bottom: 0;
+  }
+  .pair {
+    gap: 18px;
+  }
+  .pair p,
+  .life p {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .life > div + div .mask {
+    margin-bottom: 12px;
+  }
+  .life,
+  .display {
+    gap: 16px;
+  }
+  .projectPhoto {
+    height: 56vw;
+    max-height: 280px;
+  }
+  .display .choices {
+    margin-bottom: 15px;
+  }
+  .display .between {
+    margin-top: 5px;
+  }
+  .portfolio > .between,
+  .gallery > .between,
+  .collection > .between {
+    gap: 8px;
+    margin-bottom: 17px;
+  }
+  .detail img {
+    height: 66vw;
+    max-height: 290px;
+  }
+  .detail > .between {
+    gap: 6px;
+    padding-block: 24px;
+  }
+  #overview {
+    padding-block: 28px;
+  }
+  .foot {
+    gap: 14px;
+    margin: 22px 0;
+    padding: 18px 0;
+    font-size: 14px;
+  }
+  .foot > div:nth-child(2) {
+    grid-column: 1/-1;
+    columns: 2;
+  }
+  .foot .logo + p {
+    max-width: none;
+    font-size: 13px;
+  }
+  .foot + div {
+    gap: 12px;
+  }
+  footer .between {
+    gap: 12px;
+  }
+  .catalog h1,
+  .unit h1 {
+    font-size: 36px;
+  }
+  .catalog > p {
+    font-size: 14px;
+    margin: 10px 0 18px;
+  }
+  .homeGrid {
+    grid-template-columns: 1fr;
+  }
+  .filters {
+    padding: 10px 12px;
+  }
+  .filters .lookup {
+    padding-right: 6px;
+  }
+  .lookup > div {
+    gap: 5px;
+  }
+  .tools {
+    padding: 14px 0;
+    font-size: 13px;
+  }
+  .tools select {
+    font-size: 13px;
+    margin-right: 2px;
+  }
+  .tools button {
+    width: 34px;
+    height: 34px;
+  }
+  .cardCopy {
+    padding: 14px 16px;
+  }
+  .cardImage {
+    max-height: 234px;
+  }
+  .asList .homeCard {
+    grid-template-columns: 29% minmax(0, 1fr);
+  }
+  .asList .cardCopy {
+    padding: 10px;
+  }
+  .asList .cardLinks {
+    gap: 8px;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .asList .cardLinks svg {
+    display: none;
+  }
+  .asList h3 {
+    font-size: 20px;
+  }
+  .asList .cardMeta {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .asList .cardMeta span,
+  .asList p,
+  .asList .location {
+    font-size: 12px;
+  }
+  .album {
+    display: block;
+    height: 64vw;
+    max-height: 290px;
+    margin-bottom: 4px;
+  }
+  .album > button:first-child {
+    height: 100%;
+    width: 100%;
+  }
+  .album > button:nth-child(2),
+  .album > button:nth-child(3) {
+    display: none;
+  }
+  .album button.allPhotos {
+    padding: 8px 10px;
+    bottom: 10px;
+    right: 10px;
+  }
+  .pagination {
+    display: flex;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .unit {
+    padding-block: 16px 24px;
+  }
+  .unitOverview .row {
+    margin: 4px 0 10px;
+  }
+  .unitOverview p {
+    font-size: 15px;
+  }
+  .unitActions {
+    position: fixed;
+    z-index: 8;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    justify-content: space-evenly;
+    background: white;
+    border-top: 1px solid var(--rule);
+    padding: 9px 6px calc(9px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .unitActions a {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .unitActions .btn {
+    padding: 13px;
+  }
+  body:has(.unit) footer {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  body:has(.unit) {
+    scroll-padding-bottom: 78px;
+  }
+}
+
+/* Embedded lists use the available width even with a single match. */
+@media (min-width: 961px) {
+  .collection .homeGrid:has(> :nth-child(2):last-child) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .collection .homeGrid:has(> :only-child) {
+    grid-template-columns: 1fr;
+  }
+  .collection .homeGrid:not(:has(> :nth-child(3))) .homeCard {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+  }
+  .collection .homeGrid:not(:has(> :nth-child(3))) .cardImage {
+    position: relative;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  .collection .homeGrid:not(:has(> :nth-child(3))) img {
+    position: absolute;
+    inset: 0;
+  }
+  .collection .homeGrid:not(:has(> :nth-child(3))) .cardCopy {
+    padding: 16px;
+  }
+  .collection .homeGrid:not(:has(> :nth-child(3))) h3 {
+    font-size: clamp(22px, 1.75vw, 30px);
+  }
+  .collection .homeGrid:not(:has(> :nth-child(3))) .cardLinks {
+    font-size: 13px;
+  }
+  .collection .homeGrid:has(> :only-child) .cardCopy {
+    align-self: center;
+    max-width: 620px;
+    padding: 22px 4vw;
+  }
+  .collection .homeGrid:has(> :only-child) .cardImage {
+    min-height: 225px;
+  }
+}
+@media (max-width: 960px) {
+  .collection .homeGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .collection .homeCard {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+  }
+  .collection .cardImage {
+    position: relative;
+    aspect-ratio: auto;
+    height: 100%;
+    max-height: none;
+  }
+  .collection .cardImage img {
+    position: absolute;
+    inset: 0;
+  }
+  .collection .cardCopy {
+    padding: 13px;
+  }
+  .collection .cardLinks {
+    gap: 8px;
+  }
+  .collection h3 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 600px) {
+  .collection .homeCard {
+    grid-template-columns: 32% minmax(0, 1fr);
+  }
+  .collection .cardCopy {
+    padding: 10px 12px;
+  }
+  .collection .cardLinks,
+  .collection .location,
+  .collection .cardCopy p {
+    font-size: 12px;
+  }
+  .collection .cardLinks {
+    padding-top: 9px;
+  }
+  .collection .cardMeta,
+  .collection .cardMeta span {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+  .collection .cardLinks svg {
+    display: none;
+  }
+  .collection .homeCard h3 {
+    font-size: 20px;
+    margin: 5px 0;
+  }
+  .collection .cardCopy p {
+    margin: 2px 0 9px;
+  }
+  .unit dl > div {
+    padding-block: 9px;
+  }
+  .unitOverview {
+    gap: 0;
+  }
+  .unit .notice {
+    margin-bottom: 0;
+  }
+  .unit .row:empty {
+    display: none;
+  }
+  #overview + .collection {
+    padding-top: 25px;
+  }
+}
+
+.projectPhoto img.sky,
+.detail img.sky,
+.galleryGrid img.sky {
+  object-position: 70% 34%;
+}
+.collection .homeCard {
+  animation: none;
+}
+.album > button:focus-visible {
+  outline-offset: -4px;
+}
+.filters .lookup input:focus-visible {
+  outline-offset: 0;
+}
+@media (max-width: 600px) {
+  .foot {
+    grid-template-columns: 1.1fr 1fr;
+    align-items: start;
+  }
+  .foot > div:nth-child(2) {
+    columns: auto;
+    grid-column: 1;
+    grid-row: 2/4;
+  }
+  .foot > div:nth-child(3),
+  .foot .address {
+    grid-column: 2;
+  }
+  .foot .address {
+    align-self: end;
+    overflow-wrap: anywhere;
+  }
+  footer > .between:first-child {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  footer h2 {
+    font-size: 25px;
+  }
+  footer .btn {
+    font-size: 12px;
+    padding: 13px 10px;
+    gap: 6px;
+  }
+  footer > .between:last-child {
+    font-size: 12px;
+  }
+  .unitOverview .unitActions {
+    box-shadow: 0 -3px 12px #112b3c08;
+  }
+}
+@media (max-width: 375px) {
+  .tools {
+    gap: 4px;
+  }
+  .cardLinks {
+    font-size: 13px;
+  }
+  .filters input {
+    font-size: 13px;
+  }
+  .asList .cardLinks {
+    font-size: 11px;
+  }
+}
+@media (min-width: 961px) and (max-width: 1090px) {
+  .filters {
+    padding-inline: 12px;
+  }
+  .filters label {
+    font-size: 11px;
+  }
+  .filters input,
+  .filters select {
+    font-size: 13px;
+  }
+}
+
+/* Keep the visitor one step from a tour without adding a second banner. */
+header nav a[href="#/properties"] {
+  font-weight: 820;
+}
+.tourLaunch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 710;
+  white-space: nowrap;
+  line-height: 1.3;
+  min-height: 42px;
+}
+.tourLaunch svg {
+  transition: transform 0.35s;
+}
+.tourLaunch:hover svg {
+  transform: rotate(-12deg);
+}
+.heroTour:hover,
+.subnav .tourLaunch:hover {
+  color: var(--bronze);
+}
+.tourPhoto {
+  position: relative;
+  min-width: 0;
+}
+.tourPhoto .cardTours {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.tourPhoto .cardTour {
+  pointer-events: auto;
+  color: white;
+  background: #0b2232e8;
+  padding: 0 12px;
+  font-size: 13px;
+  border: 1px solid #ffffff55;
+  min-height: 39px;
+}
+.cardTour:hover,
+.allTour:hover,
+.detailTour:hover {
+  background: var(--blue);
+  color: white;
+}
+.catalogLead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.catalogLead p {
+  font-size: 15px;
+  max-width: none;
+  margin: 8px 0 0;
+}
+.allTour,
+.detailTour {
+  padding: 12px 20px;
+  color: white;
+  background: var(--ocean);
+}
+.tourPhoto .cardTourPhoto {
+  margin-left: auto;
+}
+.detailTours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.detailTour {
+  margin-bottom: 0;
+}
+.homeCard .cardImage {
+  aspect-ratio: 1.85;
+  max-height: 260px;
+}
+.asList .tourPhoto .cardImage {
+  aspect-ratio: auto;
+  max-height: none;
+}
+.catalog {
+  padding-top: clamp(26px, 3vw, 46px);
+}
+@media (max-width: 760px) {
+  .catalogLead {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .catalogLead p {
+    font-size: 13px;
+  }
+  .allTour {
+    font-size: 13px;
+    padding: 10px 14px;
+  }
+  .tourPhoto .cardTours {
+    left: 9px;
+    right: 9px;
+    bottom: 9px;
+    gap: 6px;
+  }
+  .tourPhoto .cardTour {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .asList .tourPhoto .cardTours {
+    left: 4px;
+    right: 4px;
+    bottom: 5px;
+    gap: 4px;
+  }
+  .asList .tourPhoto .cardTour {
+    font-size: 10px;
+    padding: 0 6px;
+    gap: 3px;
+    min-height: 30px;
+  }
+  .asList .cardTour svg {
+    display: none;
+  }
+  .subnav {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .subnav .tourLaunch {
+    font-size: 12px;
+  }
+  .intro .row {
+    gap: 14px;
+  }
+  .heroTour {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .subnav {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .subnav .tourLaunch {
+    min-height: 34px;
+  }
+}
+
+/* Saved homes (shortlist) */
+.saveBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ocean);
+  background: #fffdf8ee;
+  box-shadow: 0 2px 10px #0b223233;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    color 0.2s;
+}
+.saveBtn.mapBtn {
+  top: 60px;
+  text-decoration: none;
+}
+.saveBtn:hover {
+  transform: scale(1.08);
+}
+.saveBtn[aria-pressed="true"] {
+  color: #b5483a;
+}
+.saveBtn:focus-visible,
+.tools button.savedToggle:focus-visible {
+  outline: 2px solid var(--ocean);
+  outline-offset: 2px;
+}
+.saveBtn.withLabel {
+  position: static;
+  width: auto;
+  height: 38px;
+  grid-auto-flow: column;
+  gap: 8px;
+  padding: 0 16px;
+  margin-top: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 630;
+}
+.tools button.savedToggle {
+  width: auto;
+  grid-auto-flow: column;
+  gap: 7px;
+  padding: 0 14px;
+  margin-right: 8px;
+  font-size: 14px;
+  font-weight: 630;
+}
+
+/* Dropdown fields inside the filter bar, filter sheet, sort row and contact form */
+.filters .field,
+.filterSheet .field {
+  font-size: 12px;
+  letter-spacing: 0.025em;
+  color: var(--slate);
+  min-width: 0;
+}
+.filters .field {
+  flex: 1;
+  padding-inline: 16px;
+  border-left: 1px solid var(--rule);
+}
+.filterSheet .field {
+  margin: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.filters .field .ddPanel {
+  left: 8px;
+}
+.tools .sortDd {
+  margin-right: 12px;
+  width: auto;
+}
+.tools .sortDd .ddButton {
+  width: auto;
+  gap: 8px;
+  border: 0;
+  height: auto;
+  display: flex;
+  background: none;
+  color: var(--ocean);
+}
+.tools .sortDd .ddButton:hover {
+  color: var(--ocean);
+  background: none;
+}
+.tools .sortDd .ddPanel {
+  left: auto;
+  right: 0;
+  min-width: 170px;
+}
+.contact .field {
+  margin-bottom: 16px;
+}
+.contact .fieldLabel {
+  font-size: 14px;
+  font-weight: 700;
+}
+.contact .field .ddButton {
+  border-bottom: 1px solid #aaad9e;
+  padding-block: 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+@media (max-width: 960px) {
+  .filters .field {
+    border-left: 0;
+  }
+}

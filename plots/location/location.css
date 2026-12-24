@@ -1,0 +1,600 @@
+/* Location map. Scoped to .lm*. */
+.lm {
+  --teal: #0b3033;
+  --teal2: #0f3d41;
+  --gold: #f1d39e;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  background: var(--teal);
+  color: #f4efe3;
+  font:
+    500 13px/1.4 "Manrope Variable",
+    sans-serif;
+  z-index: 50;
+}
+.lmMapWrap {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+.lmMap {
+  position: absolute;
+  inset: 0;
+  background: #cfd8d4;
+  font-family: inherit;
+}
+.lm button {
+  cursor: pointer;
+}
+.lmTop {
+  position: absolute;
+  z-index: 900;
+  left: 64px;
+  top: 12px;
+  display: flex;
+  gap: 8px;
+}
+.lmBack,
+.lmLogo,
+.lmSeg,
+.lmIcon,
+.lmLegend {
+  background: #0b3033f0;
+  border: 1px solid #f1d39e55;
+  border-radius: 6px;
+  color: #f4efe3;
+  box-shadow: 0 3px 14px #04181a55;
+}
+.lmBack {
+  width: 40px;
+  display: grid;
+  place-items: center;
+}
+.lmLogo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px 0 10px;
+  color: var(--gold);
+  text-decoration: none;
+}
+.lmLogo svg {
+  width: 28px;
+}
+.lmLogo span {
+  display: grid;
+  font:
+    600 15px/1.1 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.22em;
+}
+.lmLogo small {
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: #cfe0dc;
+}
+.lmTop > * {
+  min-height: 40px;
+}
+.lmTools {
+  position: absolute;
+  z-index: 900;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.lmSeg {
+  display: flex;
+  overflow: hidden;
+}
+.lmSeg button,
+.lmIcon {
+  min-height: 40px;
+  padding: 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.lmSeg button + button {
+  border-left: 1px solid #f1d39e44;
+}
+.lmSeg button[aria-pressed="true"],
+.lmIcon[aria-pressed="true"] {
+  background: var(--gold);
+  color: #0b3033;
+}
+.lmOnlyMobile {
+  display: none !important;
+}
+.lmLegend {
+  position: absolute;
+  z-index: 900;
+  left: 12px;
+  bottom: 30px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 8px 12px;
+  max-width: calc(100% - 24px);
+}
+.lmLegend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.lmLegend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+.lmLegend em {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.lm .leaflet-top.leaflet-left {
+  top: 8px;
+}
+.lm .leaflet-control-zoom {
+  border: 1px solid #f1d39e55 !important;
+  box-shadow: 0 3px 14px #04181a55 !important;
+}
+.lm .leaflet-control-zoom a {
+  background: #0b3033f0;
+  color: var(--gold);
+  width: 40px;
+  height: 40px;
+  line-height: 40px;
+  border-color: #f1d39e33;
+}
+.lm .leaflet-control-zoom a:hover {
+  background: #14484c;
+}
+.lm .leaflet-control-attribution {
+  background: #fffc;
+  font-size: 10px;
+}
+.lmPlaceWrap {
+  background: none;
+  border: 0;
+}
+.lmPlace {
+  position: absolute;
+  transform: translate(-14px, -14px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.lmDot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--c, #14b8a6);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px #0007;
+}
+.lmName {
+  display: none;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #fffffff0;
+  color: #12302f;
+  font:
+    700 11.5px/1.3 "Manrope Variable",
+    sans-serif;
+  box-shadow: 0 1px 4px #0005;
+}
+/* Labels appear by zoom: major places first, everything when close. */
+.z3 .lmName,
+.z2 .lmPlace.major .lmName,
+.z1 .lmPlace.major .lmName,
+.lmPlace.sel .lmName {
+  display: block;
+}
+.lmPlace.sel .lmDot {
+  transform: scale(1.3);
+  border-color: #ffd36a;
+  box-shadow: 0 0 0 4px #ffd36a77;
+}
+.lmProject {
+  position: absolute;
+  transform: translate(-24px, -24px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  filter: drop-shadow(0 3px 6px #0008);
+}
+.lmBadge {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50% 50% 50% 8px;
+  transform: rotate(-45deg) scale(0.98);
+  background: linear-gradient(135deg, #1f7a43, #0b3033);
+  border: 3px solid var(--gold);
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+}
+.lmBadge svg {
+  width: 24px;
+  transform: rotate(45deg);
+}
+.lmProjName {
+  display: grid;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: #0b3033;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+.lmProjName b {
+  font:
+    800 13px/1.2 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.06em;
+}
+.lmProjName small {
+  color: #cfe0dc;
+  font-size: 10.5px;
+}
+.lmCode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font:
+    800 11px/1 "Manrope Variable",
+    sans-serif;
+  color: #fff;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 2px #000;
+  pointer-events: none;
+}
+.lm .marker-cluster div {
+  background: #0b3033;
+  color: var(--gold);
+  font-weight: 800;
+}
+.lm .marker-cluster {
+  background: #f1d39ecc;
+}
+.lmPopup .leaflet-popup-content-wrapper {
+  border-radius: 8px;
+  background: #0b3033;
+  color: #f4efe3;
+  border: 1px solid #f1d39e66;
+}
+.lmPopup .leaflet-popup-tip {
+  background: #0b3033;
+}
+.lmPopup .leaflet-popup-content {
+  margin: 12px 14px;
+  font:
+    500 12.5px/1.45 "Manrope Variable",
+    sans-serif;
+}
+.lmPopup a.leaflet-popup-close-button {
+  color: var(--gold);
+}
+.lmPop {
+  display: grid;
+  gap: 3px;
+}
+.lmPop small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  font-size: 10px;
+}
+.lmPop b {
+  font-size: 14px;
+  color: #fff;
+}
+.lmPop .lmKm {
+  color: var(--gold);
+  font-weight: 700;
+}
+.lmPop span {
+  opacity: 0.65;
+}
+.lmPop a {
+  color: var(--gold);
+  margin-top: 4px;
+}
+.lmPop p {
+  margin: 4px 0 6px;
+  opacity: 0.85;
+}
+.lmProjPop button {
+  background: var(--gold);
+  color: #0b3033;
+  font-weight: 800;
+  padding: 9px 14px;
+  border-radius: 5px;
+}
+.lmPanel {
+  background: linear-gradient(180deg, var(--teal2), var(--teal));
+  border-left: 1px solid #f1d39e44;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px 16px 10px;
+  z-index: 2;
+}
+.lmPanel h1 {
+  margin: 0 0 12px;
+  font:
+    600 20px/1.1 "Cormorant Garamond",
+    serif;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+.lmRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.lmRow label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.lmRow select {
+  background: #072326;
+  color: #fff;
+  border: 1px solid #f1d39e66;
+  border-radius: 5px;
+  padding: 7px 10px;
+  font: inherit;
+}
+.lmCount {
+  opacity: 0.75;
+  font-size: 12px;
+}
+.lmChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.lmChips button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 20px;
+  border: 1px solid #f1d39e44;
+  background: #0a2b2e;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.lmChips button small {
+  opacity: 0.65;
+}
+.lmChips button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #0b3033;
+  border-color: var(--gold);
+}
+.lmList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid #f1d39e33;
+}
+.lmList li button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 6px;
+  text-align: left;
+  border-bottom: 1px solid #f1d39e1f;
+}
+.lmList li button:hover,
+.lmList li button.on {
+  background: #f1d39e22;
+}
+.lmList li button.on {
+  box-shadow: inset 3px 0 var(--gold);
+}
+.lmList .lmDot {
+  box-shadow: none;
+}
+.lmLn {
+  display: grid;
+  min-width: 0;
+}
+.lmLn b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.lmLn small {
+  opacity: 0.65;
+}
+.lmDist {
+  font-weight: 800;
+  color: var(--gold);
+}
+.lmNote {
+  padding: 16px 6px;
+  opacity: 0.8;
+}
+.lmCredit {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  opacity: 0.55;
+}
+.lmPlot {
+  border: 1px solid #f1d39e66;
+  background: #072326;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+  display: grid;
+  gap: 8px;
+}
+.lmPlot header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.lmPlot header div {
+  flex: 1;
+}
+.lmPlot small {
+  opacity: 0.7;
+}
+.lmPlot h2 {
+  margin: 0;
+  font:
+    600 22px/1.1 "Cormorant Garamond",
+    serif;
+  color: var(--gold);
+}
+.lmPlot header em {
+  font-style: normal;
+  color: #08141c;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+.lmPlot dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lmPlot dt {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.6;
+}
+.lmPlot dd {
+  margin: 1px 0 0;
+  font-weight: 700;
+}
+.lmPlot a {
+  color: var(--gold);
+  font-weight: 700;
+}
+.lmGrab {
+  display: none;
+}
+@media (max-width: 860px) {
+  .lm {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+  .lmPanel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 46svh;
+    transform: translateY(calc(100% - 52px));
+    transition: transform 0.3s;
+    border-left: 0;
+    border-top: 1px solid #f1d39e66;
+    border-radius: 14px 14px 0 0;
+    z-index: 1000;
+  }
+  .sheetOpen .lmPanel {
+    transform: none;
+  }
+  .lmOnlyMobile {
+    display: flex !important;
+  }
+  .lmGrab {
+    display: block;
+    height: 22px;
+    margin: -10px auto 6px;
+    width: 70px;
+    background: none;
+  }
+  .lmGrab:before {
+    content: "";
+    display: block;
+    height: 4px;
+    border-radius: 3px;
+    background: #f1d39e88;
+    margin-top: 9px;
+  }
+  .lmPanel h1 {
+    font-size: 17px;
+  }
+  .lmLogo small,
+  .lmIcon span {
+    display: none;
+  }
+  .lmTop {
+    left: 60px;
+    right: 12px;
+  }
+  .lmTools {
+    top: 62px;
+  }
+  .lmLegend {
+    bottom: 66px;
+  }
+  .lmLegend em {
+    display: none;
+  }
+  .lmProjName small {
+    display: none;
+  }
+}
+/* Neutralise global decorative <small> styling from the site stylesheet. */
+.lm small:before,
+.lm small:after {
+  content: none !important;
+  display: none !important;
+}
+.lm small {
+  display: inline;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.lmLn small,
+.lmLogo small,
+.lmProjName small,
+.lmPop small,
+.lmPlot small {
+  display: block;
+}
+.lmPop small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.lmLogo small {
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
