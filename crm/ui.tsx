@@ -651,6 +651,12 @@ export function FormModal({
       for (const f of fields) {
         if (f.show && !f.show(v)) continue;
         let x = v[f.name];
+        if (f.kind === "tel" && x) {
+          // Mobile numbers: exactly 10 digits (an optional +91 is dropped).
+          const m = String(x).replace(/[\s\-()]/g, "").match(/^(?:\+91)?(\d{10})$/);
+          if (!m) throw new Error(f.label + " must be exactly 10 digits");
+          x = m[1];
+        }
         if (f.kind === "number" && x !== "" && x != null) x = Number(x);
         if (f.kind === "datetime" && x) x = new Date(x).toISOString();
         if (f.kind === "tags" && typeof x === "string")
@@ -751,7 +757,22 @@ export function FormModal({
                 autoComplete={
                   f.kind === "password" ? "new-password" : undefined
                 }
-                onChange={(e) => set(f, e.target.value)}
+                {...(f.kind === "tel"
+                  ? {
+                      inputMode: "tel" as const,
+                      maxLength: 14,
+                      pattern: "(\\+91[ -]?)?[0-9]{10}",
+                      title: "Enter a 10-digit mobile number",
+                    }
+                  : {})}
+                onChange={(e) =>
+                  set(
+                    f,
+                    f.kind === "tel"
+                      ? e.target.value.replace(/[^\d+\s-]/g, "")
+                      : e.target.value,
+                  )
+                }
               />
             );
           return (

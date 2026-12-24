@@ -3,7 +3,6 @@
 // plot polygons from ./data.ts are georeferenced through ./geo.ts, so one map
 // zooms continuously from a single plot out to roughly a 100 km radius.
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { plots, blocks, byBlock, project, type Plot } from "./data";
@@ -336,9 +335,6 @@ export default function SatelliteMap(props: Props) {
           </button>
         ))}
       </div>
-      <Link className="lfLoc" to="/location">
-        Location &amp; nearby places
-      </Link>
       {canAlign && (
         <div className="lfAlign">
           <button aria-pressed={align} onClick={() => setAlign(!align)}>

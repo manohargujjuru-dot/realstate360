@@ -112,6 +112,8 @@ function projectKids(
 
 export function buildTree(s: Session): Item[] {
   const has = (p: string) => hasPerm(s.perms, p);
+  // Admin (team, settings) is for the main Super Admin / Owner only.
+  const owner = s.user.role === "SUPER_ADMIN";
   if (s.user.role === "CHANNEL_PARTNER")
     return [
       {
@@ -247,19 +249,19 @@ export function buildTree(s: Session): Item[] {
       label: "Admin",
       icon: <UserCog size={I} />,
       key: "admin",
-      show: true,
+      show: owner,
       kids: [
         {
           label: "Team",
           to: "/crm/team",
           icon: <UserCog size={I} />,
-          show: has("team:read"),
+          show: owner,
         },
         {
           label: "Settings",
           to: "/crm/settings",
           icon: <Cog size={I} />,
-          show: true,
+          show: owner,
         },
       ],
     },
@@ -269,12 +271,6 @@ export function buildTree(s: Session): Item[] {
       key: "site",
       show: true,
       kids: [
-        {
-          label: "Location map",
-          to: "/location",
-          icon: <MapIcon size={I} />,
-          show: true,
-        },
         {
           label: "Plot viewer",
           to: "/tour/plots",

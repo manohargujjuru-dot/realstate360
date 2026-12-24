@@ -479,6 +479,9 @@ export default function CrmApp() {
     );
   const guard = (perm: string, el: React.ReactNode) =>
     has(perm) ? el : <Navigate to="/crm" replace />;
+  // Team and Settings: main Super Admin / Owner only.
+  const ownerOnly = (el: React.ReactNode) =>
+    u.role === "SUPER_ADMIN" ? el : <Navigate to="/crm" replace />;
   return (
     <SessionCtx.Provider value={session}>
       <Toasts>
@@ -625,8 +628,8 @@ export default function CrmApp() {
                       path="reports"
                       element={guard("report:read", <Reports />)}
                     />
-                    <Route path="team" element={guard("team:read", <Team />)} />
-                    <Route path="settings" element={<Settings />} />
+                    <Route path="team" element={ownerOnly(<Team />)} />
+                    <Route path="settings" element={ownerOnly(<Settings />)} />
                     <Route path="*" element={<Navigate to="/crm" replace />} />
                   </Routes>
                 </div>

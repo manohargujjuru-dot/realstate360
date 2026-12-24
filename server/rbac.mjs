@@ -56,9 +56,9 @@ export const DEFAULTS = {
     "project:read", "plot:read", "unit:read", "tour:read", "catalog:read", "match:read",
     ...all("booking", "read", "create", "update", "cancel"),
     ...all("payment", "read", "create"), ...all("invoice", "read", "create", "update"),
-    "team:read", "partner:read", "referral:read",
+    "partner:read", "referral:read",
     "commission:read", "commission:approve",
-    "report:read", "report:export", "notification:read", "settings:read",
+    "report:read", "report:export", "notification:read",
   ],
   SALES_AGENT: [
     "dashboard:read",

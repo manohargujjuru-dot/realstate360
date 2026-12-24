@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { dt, patch, post, toLocalInput, type Row } from "../api";
+import { dt, get, patch, post, qs, toLocalInput, type Row } from "../api";
 import {
   Badge,
   Empty,
@@ -38,7 +38,48 @@ export default function FollowUps() {
     { bucket, mine: mine ? 1 : undefined },
     50,
   );
-  const counts = (list.extra.counts || {}) as Row;
+  const serverCounts = (list.extra.counts || {}) as Row;
+  // Current API returns every tab's count. If an older backend answers (counts for
+  // the open tab only), rebuild them from two small queries so no tab shows 0.
+  const complete = serverCounts.completed !== undefined;
+  const [rebuilt, setRebuilt] = useState<Row | null>(null);
+  useEffect(() => {
+    if (!list.ready || complete) return;
+    let live = true;
+    (async () => {
+      const q = { mine: mine ? 1 : undefined, limit: 1 };
+      const [pend, done] = await Promise.all([
+        get("/followups" + qs({ ...q, bucket: "pending" })),
+        get("/followups" + qs({ ...q, bucket: "completed" })),
+      ]);
+      const c = (pend.counts || {}) as Row;
+      const today = c.today || 0,
+        overdue = c.overdue || 0,
+        upcoming = c.upcoming || 0;
+      if (live)
+        setRebuilt({
+          today,
+          overdue,
+          upcoming,
+          completed: done.total || 0,
+          pending: today + overdue + upcoming + (c.pending || 0),
+        });
+    })().catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [list.items, list.ready, complete, mine]);
+  const counts = (complete ? serverCounts : rebuilt || serverCounts) as Row;
+  // On first open, land on the first tab that actually has follow-ups.
+  const [landed, setLanded] = useState(false);
+  useEffect(() => {
+    if (landed || !list.ready || (!complete && !rebuilt)) return;
+    setLanded(true);
+    if (!counts.today) {
+      const next = counts.overdue ? "overdue" : counts.upcoming ? "upcoming" : "";
+      if (next) setBucket(next);
+    }
+  }, [list.ready, complete, rebuilt, counts.today, counts.overdue, counts.upcoming, landed]);
   const act = async (fn: () => Promise<unknown>, ok?: string) => {
     try {
       await fn();
@@ -76,13 +117,7 @@ export default function FollowUps() {
         tabs={TABS.map(([id, label]) => ({
           id,
           label,
-          count:
-            id === "pending"
-              ? (counts.today || 0) +
-                (counts.overdue || 0) +
-                (counts.upcoming || 0) +
-                (counts.pending || 0)
-              : (counts[id] ?? 0),
+          count: counts[id] ?? 0,
         }))}
       />
       {!list.ready ? (

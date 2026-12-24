@@ -956,7 +956,11 @@ function Contact() {
             type="tel"
             name="Phone"
             autoComplete="tel"
-            pattern="[+]?[0-9](?: ?[0-9]){6,14}"
+            inputMode="tel"
+            maxLength={14}
+            pattern="(\+91[ \-]?)?[0-9]{10}"
+            title="Enter a 10-digit mobile number"
+            placeholder="10-digit mobile number"
             required
           />
         </label>
@@ -1245,7 +1249,6 @@ const SunsetTour = React.lazy(() => import("./sunset/CommunityPage"));
 const PlotTour = React.lazy(() => import("./plots/PlotTour"));
 const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
-const LocationMap = React.lazy(() => import("./plots/location/LocationMap"));
 const router = createHashRouter([
   {
     path: "/tour/horizon/*",
@@ -1268,14 +1271,6 @@ const router = createHashRouter([
     element: (
       <React.Suspense fallback={<div role="status">Opening CRM…</div>}>
         <CrmApp />
-      </React.Suspense>
-    ),
-  },
-  {
-    path: "/location",
-    element: (
-      <React.Suspense fallback={<div role="status">Opening location map…</div>}>
-        <LocationMap />
       </React.Suspense>
     ),
   },

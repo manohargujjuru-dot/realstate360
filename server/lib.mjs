@@ -25,6 +25,14 @@ export const parse = (schema, data) => {
 // ---- zod building blocks ----
 const empty = (v) => (v === "" || v === undefined ? undefined : v);
 const nul = (v) => (v === "" ? null : v);
+const tenDigitPhone = z.string().trim().transform((v, ctx) => {
+  const m = v.replace(/[\s\-()]/g, "").match(/^(?:\+91)?(\d{10})$/);
+  if (!m) {
+    ctx.addIssue({ code: "custom", message: "Phone number must be exactly 10 digits" });
+    return z.NEVER;
+  }
+  return m[1];
+});
 export const z_ = {
   uuid: z.string().uuid(),
   str: (n = 200) => z.preprocess(empty, z.string().trim().max(n).optional()),
@@ -38,8 +46,9 @@ export const z_ = {
   idO: z.preprocess(empty, z.string().uuid().optional()),
   date: z.preprocess(empty, z.coerce.date().optional()),
   dateN: z.preprocess(nul, z.coerce.date().nullable().optional()),
-  phone: z.preprocess(empty, z.string().trim().regex(/^[+\d][\d\s\-()]{6,18}$/, "invalid phone number").optional()),
-  phoneN: z.preprocess(nul, z.string().trim().regex(/^[+\d][\d\s\-()]{6,18}$/, "invalid phone number").nullable().optional()),
+  // Mobile numbers: exactly 10 digits (an optional +91 is accepted and dropped).
+  phone: z.preprocess(empty, tenDigitPhone.optional()),
+  phoneN: z.preprocess(nul, tenDigitPhone.nullable().optional()),
   email: z.preprocess(empty, z.string().trim().toLowerCase().email().max(200).optional()),
   emailN: z.preprocess(nul, z.string().trim().toLowerCase().email().max(200).nullable().optional()),
   prio: z.enum(["low", "medium", "high"]),

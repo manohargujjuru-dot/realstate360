@@ -50,7 +50,7 @@ export function useLeadFields(): FieldDef[] {
   const can = useCan();
   return [
     { name: "name", label: "Customer name", required: true },
-    { name: "phone", label: "Phone", kind: "tel", placeholder: "+91 …" },
+    { name: "phone", label: "Phone", kind: "tel", placeholder: "10-digit mobile number" },
     { name: "email", label: "Email", kind: "email" },
     {
       name: "source",
