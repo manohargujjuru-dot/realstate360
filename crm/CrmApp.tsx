@@ -33,6 +33,7 @@ import {
 } from "./api";
 import { Skyline } from "./art";
 import { AskProvider, ErrorBox, Spinner, Toasts, useAsk, useDebounced } from "./ui";
+import { EASE, RouteBar, m } from "./motion";
 import { SessionCtx, hasPerm, type Session } from "./session";
 import Sidebar from "./Sidebar";
 import "./crm.css";
@@ -494,6 +495,7 @@ export default function CrmApp() {
               (dark ? " dark" : "")
             }
           >
+            <RouteBar routeKey={loc.pathname} />
             <div className="crmScrim" onClick={() => setNav(false)} />
             <div className="crmNav">
               <Link to="/crm" className="crmBrand">
@@ -552,7 +554,12 @@ export default function CrmApp() {
             </div>
             <main className="crmMain">
               <Suspense fallback={<Spinner />}>
-                <div key={loc.pathname + loc.search}>
+                <m.div
+                  key={loc.pathname + loc.search}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.26, ease: EASE }}
+                >
                   <Routes>
                     <Route index element={home} />
                     <Route
@@ -632,7 +639,7 @@ export default function CrmApp() {
                     <Route path="settings" element={ownerOnly(<Settings />)} />
                     <Route path="*" element={<Navigate to="/crm" replace />} />
                   </Routes>
-                </div>
+                </m.div>
               </Suspense>
             </main>
             {pal && <Palette onClose={() => setPal(false)} />}

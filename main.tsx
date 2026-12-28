@@ -55,6 +55,7 @@ import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "./premium.css";
+import "./ux.css";
 import GalleryPage from "./GalleryPage";
 import AboutPage from "./AboutPage";
 import LegacyPage from "./LegacyPage";
@@ -1270,15 +1271,16 @@ const PlotTour = React.lazy(() => import("./plots/PlotTour"));
 const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
 const Assistant = React.lazy(() => import("./assistant/Assistant"));
+import { MotionRoot } from "./crm/motion";
 // One shell around every route, so the assistant is on every page, tour and CRM screen.
 function Shell() {
   return (
-    <>
+    <MotionRoot>
       <Outlet />
       <React.Suspense fallback={null}>
         <Assistant />
       </React.Suspense>
-    </>
+    </MotionRoot>
   );
 }
 const router = createHashRouter([{ element: <Shell />, children: [

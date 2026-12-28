@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUp, Check, ChevronRight, Mic, Sparkles, Trash2, X } from "lucide-react";
 import { get, token } from "../crm/api";
+import { AnimatePresence, EASE, SPRING, m } from "../crm/motion";
 import { extract } from "./nlp";
 import { actions, execute, rank, suggest, type Ctx, type Reply, type Session, type Flow, type Confirm } from "./registry";
 import { askLlm, getLlm, setLlm } from "./llm";
@@ -244,10 +245,18 @@ export default function Assistant() {
 
   return (
     <div className="avaAsst" data-open={open ? "1" : "0"} data-tour={onTour ? "1" : "0"}>
+      <AnimatePresence>
       {!open && (
-        <button
+        <m.button
+          key="fab"
           ref={launcherRef}
           className="avaFab"
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.6 }}
+          whileHover={{ y: -3 }}
+          whileTap={{ scale: 0.94 }}
+          transition={SPRING}
           onClick={() => setOpen(true)}
           aria-label="Open the Avara assistant"
           aria-expanded="false"
@@ -257,10 +266,21 @@ export default function Assistant() {
           <span className="avaFabRing" aria-hidden="true" />
           <Sparkles size={24} aria-hidden="true" />
           <span className="avaFabText">Ask AI</span>
-        </button>
+        </m.button>
       )}
       {open && (
-        <section className="avaPanel" role="dialog" aria-modal="false" aria-label="Avara assistant chat">
+        <m.section
+          key="panel"
+          className="avaPanel"
+          role="dialog"
+          aria-modal="false"
+          aria-label="Avara assistant chat"
+          style={{ transformOrigin: "bottom right" }}
+          initial={{ opacity: 0, y: 28, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.96 }}
+          transition={{ duration: 0.28, ease: EASE }}
+        >
           <header className="avaHead">
             <span className="avaAvatar" aria-hidden="true">
               <Sparkles size={18} />
@@ -317,27 +337,28 @@ export default function Assistant() {
               <ArrowUp size={20} />
             </button>
           </form>
-        </section>
+        </m.section>
       )}
+      </AnimatePresence>
     </div>
   );
 }
 
-function Bubble({ m, onChip, onLink, navigate }: { m: Msg; onChip: (t: string) => void; onLink: () => void; navigate: ReturnType<typeof useNavigate> }) {
-  const r = m.reply;
-  if (m.from === "me")
+function Bubble({ m: msg, onChip, onLink, navigate }: { m: Msg; onChip: (t: string) => void; onLink: () => void; navigate: ReturnType<typeof useNavigate> }) {
+  const r = msg.reply;
+  if (msg.from === "me")
     return (
-      <div className="avaRow me">
+      <m.div className="avaRow me" initial={{ opacity: 0, y: 10, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.22, ease: EASE }}>
         <div className="avaBubble me">
-          <p>{m.text}</p>
-          <span className="avaTime">{m.time} <Check size={12} aria-hidden="true" /></span>
+          <p>{msg.text}</p>
+          <span className="avaTime">{msg.time} <Check size={12} aria-hidden="true" /></span>
         </div>
-      </div>
+      </m.div>
     );
   return (
-    <div className="avaRow bot">
+    <m.div className="avaRow bot" initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.26, ease: EASE }}>
       <div className={"avaBubble bot" + (r?.tone ? " " + r.tone : "")}>
-        <p>{m.text}</p>
+        <p>{msg.text}</p>
         {r?.items && r.items.length > 0 && (
           <ul className="avaCards">
             {r.items.map((it, i) => (
@@ -376,7 +397,7 @@ function Bubble({ m, onChip, onLink, navigate }: { m: Msg; onChip: (t: string) =
         {r?.confirm && (
           <div className="avaConfirm" role="group" aria-label="Confirm action">
             <p>{r.confirm.summary}?</p>
-            {m.settled ? (
+            {msg.settled ? (
               <small>Answered</small>
             ) : (
               <div>
@@ -386,7 +407,7 @@ function Bubble({ m, onChip, onLink, navigate }: { m: Msg; onChip: (t: string) =
             )}
           </div>
         )}
-        <span className="avaTime">{m.time}</span>
+        <span className="avaTime">{msg.time}</span>
       </div>
       {r?.chips && r.chips.length > 0 && (
         <div className="avaChips" role="group" aria-label="Suggestions">
@@ -395,6 +416,6 @@ function Bubble({ m, onChip, onLink, navigate }: { m: Msg; onChip: (t: string) =
           ))}
         </div>
       )}
-    </div>
+    </m.div>
   );
 }

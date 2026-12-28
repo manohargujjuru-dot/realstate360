@@ -30,6 +30,7 @@ import {
   Building,
 } from "lucide-react";
 import { hasPerm, type Session } from "./session";
+import { AnimatePresence, EASE, SPRING, m } from "./motion";
 
 type Item = {
   label: string;
@@ -377,6 +378,14 @@ export default function Sidebar({
               onClick={onNavigate}
               title={n.label}
             >
+              {active(n.to) && (
+                <m.i
+                  layoutId="crmNavPill"
+                  className="navPill"
+                  aria-hidden="true"
+                  transition={SPRING}
+                />
+              )}
               {icon}
               <span>{n.label}</span>
             </Link>
@@ -401,9 +410,20 @@ export default function Sidebar({
                 className={"chev" + (isOpen ? " open" : "")}
               />
             </button>
-            {isOpen && (
-              <div className="crmNavKids">{render(n.kids, depth + 1, k)}</div>
-            )}
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <m.div
+                  className="crmNavKids"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.24, ease: EASE }}
+                  style={{ overflow: "hidden" }}
+                >
+                  {render(n.kids, depth + 1, k)}
+                </m.div>
+              )}
+            </AnimatePresence>
           </div>
         );
       });

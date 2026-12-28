@@ -2349,3 +2349,82 @@
 .crm .crmField.invalid .crmComboField { border-color: var(--bad) !important; background: #c4463c10; }
 .crm .crmField .crmFieldErr { color: var(--bad); font-size: 12px; margin-top: 3px; font-weight: 600; }
 .crmToasts div.warn { border-color: #e0b24d; background: #3b3114; }
+
+/* ===================== UX upgrade: motion & micro-interactions =====================
+   Only transform / opacity are animated, and only existing palette variables are used. */
+.crm { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.crm .crmRouteBar { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 130; transform-origin: left; background: var(--gold); pointer-events: none; }
+
+/* sidebar */
+.crm .crmNavItem { position: relative; transition: background-color 0.2s, color 0.2s, transform 0.25s var(--ease); }
+.crm .crmNavItem:hover { transform: translateX(2px); }
+.crm.navCollapsed .crmNavItem:hover { transform: none; }
+.crm .crmNavItem .ico svg { transition: transform 0.25s var(--ease); }
+.crm .crmNavItem:hover .ico svg { transform: scale(1.1); }
+.crm .crmNavItem.active { box-shadow: none; }
+.crm .crmNavItem .navPill { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 0 3px 3px 0; background: #efd19c; }
+.crm .crmNavItem .chev { transition: transform 0.28s var(--ease); }
+
+/* cards, buttons */
+.crm .crmStat { transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.2s; }
+.crm .crmStat:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line2); }
+.crm .crmStats .crmStat { animation: crmUp 0.5s var(--ease) both; }
+.crm .crmStats .crmStat:nth-child(2) { animation-delay: 40ms; }
+.crm .crmStats .crmStat:nth-child(3) { animation-delay: 80ms; }
+.crm .crmStats .crmStat:nth-child(4) { animation-delay: 120ms; }
+.crm .crmStats .crmStat:nth-child(5) { animation-delay: 160ms; }
+.crm .crmStats .crmStat:nth-child(6) { animation-delay: 200ms; }
+.crm .crmStats .crmStat:nth-child(7) { animation-delay: 240ms; }
+.crm .crmStats .crmStat:nth-child(8) { animation-delay: 280ms; }
+.crm .crmStats .crmStat:nth-child(n + 9) { animation-delay: 320ms; }
+@keyframes crmUp { from { opacity: 0; transform: translateY(12px); } }
+.crm .crmBtn { transition: transform 0.18s var(--ease), box-shadow 0.25s var(--ease), background-color 0.2s, filter 0.2s, border-color 0.2s; }
+.crm .crmBtn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 16px color-mix(in srgb, var(--gold) 30%, transparent); }
+.crm .crmBtn.ghost:not(:disabled):hover { box-shadow: none; }
+.crm .crmBtn:not(:disabled):active { transform: translateY(0) scale(0.98); box-shadow: none; }
+.crm .crmGhost { transition: background-color 0.18s, transform 0.18s var(--ease); }
+.crm .crmGhost:hover { transform: scale(1.06); }
+
+/* tables */
+.crm .crmTable td, .crm .crmStat b, .crm .crmTable th { font-variant-numeric: tabular-nums; }
+.crm .crmTable tbody tr { animation: crmRowIn 0.4s var(--ease) both; }
+.crm .crmTable tbody tr:nth-child(2) { animation-delay: 25ms; }
+.crm .crmTable tbody tr:nth-child(3) { animation-delay: 50ms; }
+.crm .crmTable tbody tr:nth-child(4) { animation-delay: 75ms; }
+.crm .crmTable tbody tr:nth-child(5) { animation-delay: 100ms; }
+.crm .crmTable tbody tr:nth-child(6) { animation-delay: 125ms; }
+.crm .crmTable tbody tr:nth-child(7) { animation-delay: 150ms; }
+.crm .crmTable tbody tr:nth-child(8) { animation-delay: 175ms; }
+.crm .crmTable tbody tr:nth-child(n + 9) { animation-delay: 200ms; }
+@keyframes crmRowIn { from { opacity: 0; transform: translateY(8px); } }
+.crm .crmTable tbody tr td { transition: background-color 0.15s, box-shadow 0.2s; }
+.crm .crmTable tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+.crm .crmList li { transition: background-color 0.15s; }
+.crm .crmList.click li:hover { background: var(--hover); }
+
+/* loading skeleton */
+.crm .crmSkel { display: grid; gap: 10px; padding: 6px 2px 20px; }
+.crm .crmSkel i { display: block; border-radius: 10px; background: linear-gradient(90deg, var(--sunk) 0%, var(--soft) 50%, var(--sunk) 100%); background-size: 220% 100%; animation: crmShimmer 1.4s linear infinite; }
+.crm .crmSkel .h { height: 56px; width: 55%; }
+.crm .crmSkel .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.crm .crmSkel .card { height: 66px; }
+.crm .crmSkel .row { height: 40px; }
+@keyframes crmShimmer { to { background-position: -220% 0; } }
+
+/* charts */
+.crm .crmChart rect { transform-box: fill-box; transform-origin: bottom; animation: crmGrow 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 28ms); transition: filter 0.15s, opacity 0.15s; }
+.crm .crmChart rect:hover { filter: brightness(1.12); }
+@keyframes crmGrow { from { transform: scaleY(0); opacity: 0; } }
+.crm .crmDonutArc { animation: crmArc 1s var(--ease) both; animation-delay: calc(var(--i, 0) * 110ms); transition: stroke-width 0.18s; }
+@keyframes crmArc { from { stroke-dasharray: 0 100; } }
+.crm .crmDonut circle.crmDonutArc:hover { stroke-width: 16; }
+.crm .crmProg i { transition: width 0.7s var(--ease); animation: crmProgIn 0.8s var(--ease) both; }
+@keyframes crmProgIn { from { transform: scaleX(0); transform-origin: left; } }
+
+/* tabs, dropdown rows */
+.crm .crmTabs button { transition: color 0.2s, background-color 0.2s; }
+.crm .crmComboMenu li { transition: background-color 0.12s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .crm *, .crm *::before, .crm *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; }
+}

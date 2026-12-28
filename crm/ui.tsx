@@ -1,5 +1,6 @@
 // Shared building blocks for every CRM screen: toasts, dialogs, data hooks,
 // searchable dropdowns, config-driven forms, tables, pager and charts.
+import { AnimatePresence, CountUp, EASE, m } from "./motion";
 import {
   createContext,
   useCallback,
@@ -44,11 +45,21 @@ export function Toasts({ children }: { children: React.ReactNode }) {
     <ToastCtx.Provider value={push}>
       {children}
       <div className="crmToasts" role="status" aria-live="polite">
-        {items.map((t) => (
-          <div key={t.id} className={t.bad === "warn" ? "warn" : t.bad ? "bad" : ""}>
-            {t.text}
-          </div>
-        ))}
+        <AnimatePresence initial={false}>
+          {items.map((t) => (
+            <m.div
+              key={t.id}
+              layout
+              className={t.bad === "warn" ? "warn" : t.bad ? "bad" : ""}
+              initial={{ opacity: 0, x: 48, scale: 0.96 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 48, scale: 0.96 }}
+              transition={{ duration: 0.28, ease: EASE }}
+            >
+              {t.text}
+            </m.div>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastCtx.Provider>
   );
@@ -210,32 +221,46 @@ export function Modal({
   wide?: boolean;
   small?: boolean;
 }) {
+  // Closing plays a short exit animation before the parent removes the dialog.
+  const [leaving, setLeaving] = useState(false);
+  const close = useCallback(() => {
+    setLeaving((was) => {
+      if (!was) setTimeout(onClose, 140);
+      return true;
+    });
+  }, [onClose]);
   useEffect(() => {
     const k = (e: KeyboardEvent) =>
-      e.key === "Escape" && (e.stopPropagation(), onClose());
+      e.key === "Escape" && (e.stopPropagation(), close());
     document.addEventListener("keydown", k);
     return () => document.removeEventListener("keydown", k);
-  }, [onClose]);
+  }, [close]);
   return (
-    <div
+    <m.div
       className="crmModalBack"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      onMouseDown={(e) => e.target === e.currentTarget && close()}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: leaving ? 0 : 1 }}
+      transition={{ duration: 0.16 }}
     >
-      <div
+      <m.div
         className={"crmModal" + (wide ? " wide" : "") + (small ? " small" : "")}
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        initial={{ opacity: 0, y: 18, scale: 0.97 }}
+        animate={leaving ? { opacity: 0, y: 10, scale: 0.98 } : { opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: leaving ? 0.14 : 0.26, ease: EASE }}
       >
         <header>
           <h3>{title}</h3>
-          <button className="crmGhost" onClick={onClose} aria-label="Close">
+          <button className="crmGhost" onClick={close} aria-label="Close">
             <X size={16} />
           </button>
         </header>
         {children}
-      </div>
-    </div>
+      </m.div>
+    </m.div>
   );
 }
 export function Drawer({
@@ -369,7 +394,20 @@ export const ErrorBox = ({
     {message} {retry && <button onClick={retry}>Retry</button>}
   </div>
 );
-export const Spinner = () => <div className="crmSpin" aria-label="Loading" />;
+// Page-level loader: a shimmering skeleton shaped like a CRM page (header, stat cards, rows).
+export const Spinner = () => (
+  <div className="crmSkel" role="status" aria-label="Loading">
+    <i className="bar h" />
+    <div className="grid">
+      {[0, 1, 2, 3].map((i) => (
+        <i key={i} className="card" style={{ animationDelay: i * 80 + "ms" }} />
+      ))}
+    </div>
+    {[0, 1, 2, 3, 4].map((i) => (
+      <i key={i} className="bar row" style={{ animationDelay: i * 80 + "ms", width: 100 - i * 6 + "%" }} />
+    ))}
+  </div>
+);
 export const PageHead = ({
   title,
   sub,
@@ -405,7 +443,9 @@ export const Stat = ({
 }) => (
   <div className={"crmStat" + (tone ? " " + tone : "")}>
     <small>{label}</small>
-    <b>{value}</b>
+    <b>
+      <CountUp value={value} />
+    </b>
     {sub && <em>{sub}</em>}
   </div>
 );
@@ -572,9 +612,12 @@ export function Combo({
         </button>
       )}
       {open && pos && (
-        <div
+        <m.div
           className="crmComboMenu"
           style={{ left: pos.left, top: pos.top, width: pos.width }}
+          initial={{ opacity: 0, y: -6, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.16, ease: EASE }}
         >
           <ul role="listbox" style={{ maxHeight: pos.maxH }}>
             {list.map((o, i) => (
@@ -597,7 +640,7 @@ export function Combo({
               <li className="none">{busy ? "Searching…" : "No matches"}</li>
             )}
           </ul>
-        </div>
+        </m.div>
       )}
     </div>
   );
@@ -1258,6 +1301,7 @@ export function BarChart({
               height={bh}
               rx={2}
               fill={s.color}
+              style={{ ["--i" as string]: i }}
             >
               <title>{`${d.label} · ${s.name}: ${v}`}</title>
             </rect>
@@ -1281,8 +1325,7 @@ export function Donut({
 }) {
   const total = parts.reduce((s, p) => s + p.value, 0);
   let acc = 0;
-  const r = 38,
-    c = 2 * Math.PI * r;
+  const r = 38;
   return (
     <div className="crmDonut">
       <svg viewBox="0 0 100 100" role="img" aria-label="Breakdown">
@@ -1294,20 +1337,24 @@ export function Donut({
           stroke="var(--soft)"
           strokeWidth="14"
         />
-        {parts.map((p) => {
-          const len = total ? (p.value / total) * c : 0;
+        {parts.map((p, i) => {
+          // pathLength=100 turns the ring into percentages, which lets CSS animate it.
+          const len = total ? (p.value / total) * 100 : 0;
           const el = (
             <circle
               key={p.label}
+              className="crmDonutArc"
               cx="50"
               cy="50"
               r={r}
               fill="none"
               stroke={p.color}
               strokeWidth="14"
-              strokeDasharray={`${len} ${c - len}`}
+              pathLength={100}
+              strokeDasharray={`${len} ${100 - len}`}
               strokeDashoffset={-acc}
               transform="rotate(-90 50 50)"
+              style={{ ["--i" as string]: i }}
             />
           );
           acc += len;
