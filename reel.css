@@ -221,3 +221,17 @@ footer .between { padding-top: clamp(14px, 1.6vw, 22px); padding-left: 64px; bor
 footer a.crmDoor { border-radius: 0; width: 34px; height: 34px; opacity: 0.8; }
 footer a.crmDoor:hover, footer a.crmDoor:focus-visible { transform: none; background: var(--gold); color: var(--navy); opacity: 1; }
 @media (max-width: 700px) { footer .between { padding-left: 0; padding-bottom: 56px; } }
+
+/* ===== Colour refresh: teal accent + richer deep-sea blue (gold/navy brand kept) ===== */
+:root { --blue: #1b5160; --accent: #2fa39a; --paper: #faf8f3; --stone: #e9e4d8; }
+.rlStats a { background: var(--accent); color: #fff; }
+.rlStats a:hover { background: var(--bronze); }
+.emiIn input[type=range] { background: linear-gradient(90deg, var(--accent) var(--fill), color-mix(in srgb, var(--navy) 16%, white) var(--fill)); }
+.emiBar i { background: linear-gradient(90deg, var(--gold), var(--accent)); }
+.emiOut dd { color: color-mix(in srgb, var(--accent) 35%, white); }
+.rlWhyGrid article { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 38%, var(--navy)), var(--navy)); }
+footer a:hover { color: var(--gold); }
+footer .fxClock i, .fxLive i { background: var(--accent); }
+header .navInk { background: linear-gradient(90deg, var(--gold), var(--accent)); }
+.textlink:hover, .textlink:hover svg { color: var(--accent); }
+::selection { background: color-mix(in srgb, var(--accent) 35%, white); color: var(--navy); }
