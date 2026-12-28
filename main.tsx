@@ -269,12 +269,11 @@ function Header() {
         </nav>
         <button
           className="navSearch"
-          aria-label="Search the site (Ctrl K)"
-          title="Search the site (Ctrl K)"
+          aria-label="Search the site"
+          title="Search the site"
           onClick={() => window.dispatchEvent(new Event("avara:palette"))}
         >
           <Search size={17} aria-hidden="true" />
-          <kbd aria-hidden="true">Ctrl K</kbd>
         </button>
         <Btn to="/contact">Enquire Now</Btn>
         <button

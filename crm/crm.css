@@ -2428,3 +2428,30 @@
 @media (prefers-reduced-motion: reduce) {
   .crm *, .crm *::before, .crm *::after { animation-duration: 0.001ms !important; animation-delay: 0ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ===== Enterprise polish & smooth handling ===== */
+.crm { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; scroll-behavior: smooth; }
+.crm * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--gold) 45%, transparent) transparent; }
+.crm ::-webkit-scrollbar { width: 9px; height: 9px; }
+.crm ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--gold) 40%, transparent); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.crm ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--gold) 70%, transparent); background-clip: padding-box; }
+.crm .crmMain > * { animation: crmIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes crmIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.crm .card { border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); transition: box-shadow 0.25s, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s; }
+.crm .card:hover { box-shadow: 0 10px 30px color-mix(in srgb, var(--ink0) 9%, transparent); border-color: var(--line2); }
+.crm .crmBtn, .crm button { transition: background-color 0.18s, color 0.18s, border-color 0.18s, box-shadow 0.18s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s; }
+.crm .crmBtn:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 6px 16px color-mix(in srgb, var(--gold) 28%, transparent); }
+.crm .crmBtn:not(:disabled):active, .crm button:not(:disabled):active { transform: translateY(0) scale(0.98); }
+.crm :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.crm input, .crm select, .crm textarea { transition: border-color 0.18s, box-shadow 0.18s, background-color 0.18s; }
+.crm input:focus, .crm select:focus, .crm textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 20%, transparent); }
+.crm .crmTable tbody tr { transition: background-color 0.15s; }
+.crm .crmTable tbody tr:hover { background: var(--hover); }
+.crm .crmTable thead th { position: sticky; top: 0; z-index: 1; backdrop-filter: blur(6px); }
+.crm .crmTop { backdrop-filter: saturate(1.4) blur(14px); }
+.crm .crmModal, .crm .crmDrawer { animation: crmPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes crmPop { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: none; } }
+.crm .crmModalBack, .crm .crmDrawerBack { animation: crmFade 0.25s ease both; }
+@keyframes crmFade { from { opacity: 0; } }
+.crm .crmBadge { letter-spacing: 0.02em; }
+@media (prefers-reduced-motion: reduce) { .crm *, .crm *::before { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

@@ -166,3 +166,12 @@ footer { border-radius: 0; margin: 0; }
 /* Square property cards, chips and buttons */
 .homeCard, .homeCard .tourPhoto, .homeCard .cardImage, .homeCard .cardMeta span, .homeCard .cardLinks a, .homeCard .cardTour { border-radius: 0 !important; }
 @media (max-width: 960px) { .homeCard, .homeCard .tourPhoto, .homeCard .cardImage { border-radius: 0 !important; } }
+
+/* ===== Medium footer ===== */
+footer { padding: clamp(28px, 3.2vw, 48px) clamp(18px, 3vw, 48px) clamp(14px, 1.6vw, 22px); font-size: 14px; }
+footer h4 { margin-bottom: 12px; font-size: 11px; }
+footer .foot { gap: clamp(18px, 2.4vw, 36px); padding-block: clamp(18px, 2vw, 28px); }
+footer .foot p, footer .foot a { font-size: 13.5px; line-height: 1.5; }
+.address .addrRow { margin-bottom: 9px; gap: 10px; }
+.address .addrRow i { width: 30px; height: 30px; }
+.fxWord { height: clamp(40px, 8vw, 120px); font-size: clamp(64px, 14vw, 210px); }

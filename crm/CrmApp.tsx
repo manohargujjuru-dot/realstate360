@@ -431,14 +431,6 @@ export default function CrmApp() {
     setUnauthorizedHandler(() => (setSession(null), setState("out")));
     boot();
   }, [boot]);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")
-        (e.preventDefault(), setPal(true));
-    };
-    document.addEventListener("keydown", k);
-    return () => document.removeEventListener("keydown", k);
-  }, []);
 
   if (state === "boot")
     return (
@@ -540,7 +532,6 @@ export default function CrmApp() {
               <button className="crmGlobal" onClick={() => setPal(true)}>
                 <Search size={14} />
                 <span>Search everything</span>
-                <kbd>Ctrl K</kbd>
               </button>
               <div className="crmTopSpace" />
               <button

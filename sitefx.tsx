@@ -217,7 +217,7 @@ export function NavInk({ nav, pathname }: { nav: React.RefObject<HTMLElement | n
 type Cmd = { group: string; label: string; hint?: string; to: string; state?: unknown; keys: string; icon: React.ElementType };
 const PAGES: [string, string][] = [["Home", "/"], ["Properties", "/properties"], ["About us", "/about"], ["Developments", "/projects"], ["Our legacy", "/legacy"], ["Gallery", "/gallery"], ["Contact us", "/contact"], ["Privacy policy", "/privacy"]];
 
-/** Ctrl/⌘ + K quick search across pages, developments, properties and tours. */
+/** Quick search across pages, developments, properties and tours. */
 function Palette() {
   const nav = useNavigate();
   const { pathname } = useLocation();
@@ -254,13 +254,8 @@ function Palette() {
       back.current = document.activeElement as HTMLElement;
       setOpen(true);
     };
-    const key = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") (e.preventDefault(), open ? shut() : show());
-    };
-    addEventListener("keydown", key);
     addEventListener("avara:palette", show);
     return () => {
-      removeEventListener("keydown", key);
       removeEventListener("avara:palette", show);
     };
   });
