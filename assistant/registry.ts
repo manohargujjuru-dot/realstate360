@@ -214,7 +214,8 @@ for (const p of SITE_PAGES) {
       if (!(isNavigational(e.text) || shortPhrase(e.text) || has(e.text, "show|see|view|browse|visit"))) return 0;
       const inCrm = ctx.pathname.startsWith("/crm");
       const explicit = has(e.text, "website|public|site|page|web");
-      if (["projects", "properties"].includes(p.key) && inCrm && !explicit) return 0;
+      // "projects" also exists in the CRM; "properties" does not, so it always means the website.
+      if (p.key === "projects" && inCrm && !explicit) return 0;
       if (p.key === "home" && has(e.text, "dashboard")) return 0;
       if (e.status && has(e.text, "available|pending|overdue|sold|booked") && ["projects", "properties"].includes(p.key)) return 0;
       return 3 + (explicit ? 0.5 : 0) + (inCrm ? 0 : 0.4);
