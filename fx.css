@@ -43,3 +43,14 @@ main .btn, .hero .btn { translate: var(--tx, 0) var(--ty, 0); transition: transl
 .fxRibbon li { display: inline-flex; align-items: center; gap: clamp(22px, 3vw, 46px); padding: clamp(14px, 1.8vw, 26px) 0 clamp(14px, 1.8vw, 26px) clamp(22px, 3vw, 46px); font: 500 clamp(22px, 2.8vw, 44px)/1 var(--editorial, Georgia, serif); font-style: italic; white-space: nowrap; letter-spacing: 0.01em; }
 .fxRibbon li i { font-style: normal; font-size: 0.5em; color: var(--bronze); }
 @media print { .fxProgress, .fxGlow, .fxTop, .fxDust, .fxRibbon { display: none !important; } }
+
+/* Ribbon: smaller, in the site's UI sans-serif instead of the large italic serif */
+.fxRibbon li {
+  font: 600 12.5px/1 "Manrope Variable", system-ui, sans-serif;
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  gap: clamp(18px, 2.2vw, 34px);
+  padding: 15px 0 15px clamp(18px, 2.2vw, 34px);
+}
+.fxRibbon li i { font-size: 9px; }
