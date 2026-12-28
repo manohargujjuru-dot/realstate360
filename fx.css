@@ -63,10 +63,10 @@ header.compact { background: color-mix(in srgb, var(--navy) 84%, transparent); -
 /* the gliding underline replaces the per-link underline */
 header nav { position: relative; }
 header nav > div > a:after { display: none; }
-header .navInk { position: absolute; left: 0; bottom: 6px; height: 2px; border-radius: 2px; background: var(--gold); pointer-events: none; transition: transform 0.4s var(--ux-ease, ease), width 0.4s var(--ux-ease, ease), opacity 0.2s; box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 60%, transparent); }
+header .navInk { position: absolute; left: 0; bottom: 6px; height: 2px; border-radius: 2px; background: var(--gold); pointer-events: none; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), width 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s; box-shadow: none; border-radius: 0; }
 /* search button with its keyboard hint */
 header .navSearch { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px 0 11px; border-radius: 22px; cursor: pointer; color: color-mix(in srgb, var(--paper) 80%, transparent); background: color-mix(in srgb, var(--paper) 8%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
-header .navSearch:hover { color: var(--gold); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+header .navSearch:hover { color: var(--gold); border-color: var(--gold); }
 header .navSearch:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 header .navSearch kbd { font: 600 10.5px/1 "Manrope Variable", sans-serif; letter-spacing: 0.05em; padding: 3px 6px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); opacity: 0.8; }
 @media (max-width: 1100px) { header .navSearch kbd { display: none; } header .navSearch { width: 40px; padding: 0; justify-content: center; } }

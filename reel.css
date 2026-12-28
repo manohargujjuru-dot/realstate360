@@ -197,3 +197,20 @@ footer .foot p, footer .foot a { font-size: 13.5px; line-height: 1.5; }
 .emiOut dt { opacity: 0.75; } .emiOut dd { margin: 0; font-weight: 700; }
 @media (max-width: 860px) { .emiBox { grid-template-columns: 1fr; } }
 .emiIn input[type=range] { padding: 0; border: 0; min-height: 0; height: 6px; box-shadow: none; }
+
+/* ===== EMI: sharp & compact ===== */
+.emi.pad { padding-block: clamp(26px, 3.4vw, 48px); }
+.emi .emiHead { margin-bottom: 14px; }
+.emi h2 { font-size: clamp(22px, 2.4vw, 32px); }
+.emiBox { border-radius: 0; box-shadow: none; border: 1px solid color-mix(in srgb, var(--navy) 22%, transparent); }
+.emiIn { gap: 14px; padding: clamp(16px, 2vw, 26px); }
+.emiIn label span { margin-bottom: 6px; font-size: 13px; }
+.emiIn input[type=range] { height: 3px; border-radius: 0; background: linear-gradient(90deg, var(--navy) var(--fill), color-mix(in srgb, var(--navy) 18%, white) var(--fill)); }
+.emiIn input[type=range]::-webkit-slider-thumb { width: 14px; height: 14px; border-radius: 0; border: 2px solid var(--gold); box-shadow: none; }
+.emiIn input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 0; border: 2px solid var(--gold); }
+.emiOut { gap: 10px; padding: clamp(16px, 2vw, 26px); }
+.emiOut strong { font-size: clamp(28px, 3.2vw, 40px); }
+.emiBar { height: 3px; }
+.emiOut dl { gap: 6px; } .emiOut dl div { font-size: 13px; padding-bottom: 6px; }
+.emiOut .rlPill { border-radius: 0; padding: 6px 6px 6px 18px; font-size: 13px; }
+.emiOut .rlPill i { width: 34px; height: 34px; border-radius: 0; }

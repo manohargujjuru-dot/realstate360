@@ -193,7 +193,7 @@ export function NavInk({ nav, pathname }: { nav: React.RefObject<HTMLElement | n
       setBox({ x: r.left - n.left, w: r.width });
     };
     const current = () => el.querySelector<HTMLElement>('nav > div > a[aria-current="page"]');
-    const over = (e: Event) => measure(link(e.target) || current());
+    const over = (e: Event) => { const a = link(e.target); if (a) measure(a); };
     const out = () => measure(current());
     const resize = () => measure(current());
     el.addEventListener("pointerover", over);
