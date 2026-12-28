@@ -57,6 +57,7 @@ import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "./premium.css";
 import "./ux.css";
 import "./fx.css";
+import "./reel.css";
 import GalleryPage from "./GalleryPage";
 import AboutPage from "./AboutPage";
 import LegacyPage from "./LegacyPage";
@@ -1214,10 +1215,13 @@ function App() {
             element={
               <>
                 <Hero />
+                <HomeSearch />
                 <Story />
                 <Ribbon items={[...projects.map((p) => p.name), city, "Concept homes", "360° virtual tours", "Plot-by-plot site views", "Walk every room before you visit"]} />
+                <AboutBento />
                 <SavedStrip />
                 <Portfolio home />
+                <WhyTour />
                 <Vision>
                   <Btn to="/projects">Explore Our Developments</Btn>
                 </Vision>
@@ -1225,6 +1229,7 @@ function App() {
                 <Life />
                 <Approach />
                 <Legacy />
+                <BigCta />
                 <Contact />
               </>
             }
@@ -1276,6 +1281,7 @@ const CrmApp = React.lazy(() => import("./crm/CrmApp"));
 const Assistant = React.lazy(() => import("./assistant/Assistant"));
 import { MotionRoot } from "./crm/motion";
 import SiteFx, { GoldDust, Ribbon } from "./sitefx";
+import { AboutBento, BigCta, HomeSearch, WhyTour } from "./reel";
 // One shell around every route, so the assistant is on every page, tour and CRM screen.
 function Shell() {
   return (
