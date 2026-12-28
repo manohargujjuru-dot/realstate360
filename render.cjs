@@ -20,12 +20,12 @@
       .resize(860)
       .jpeg()
       .toFile("motionHero.jpg");
-    const box = await p.locator(".study").boundingBox();
+    const seq = await p.evaluate(() => { const e = document.querySelector(".visionSequence"); const r = e.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; });
     const frames = [];
     for (let [i, t] of [0, 0.38, 0.66, 1].entries()) {
       await p.evaluate(
         (y) => scrollTo(0, y),
-        box.y - 1080 * 0.82 + t * (box.height + 1080 * 0.1),
+        seq.top + t * (seq.h - 1080) * 0.85 + (t === 1 ? 40 : 2),
       );
       await p.locator(".rendered canvas").waitFor({ timeout: 18000 });
       await p.waitForTimeout(1350);

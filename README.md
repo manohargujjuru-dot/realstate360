@@ -113,15 +113,3 @@ An admin CRM lives at `#/crm` with an Express API in `server/` and PostgreSQL st
 
 Roles: admin (everything), manager (all leads, inventory prices, exports, imports, cancellations), sales (only their own leads, tasks and visits). Website enquiries can be sent to `POST /api/public/enquiries` (`name`, `phone` or `email`, optional `message`, `block`, `plot`; rate-limited, with a honeypot field `company` that must stay empty) and become auto-assigned leads. For production run `NODE_ENV=production` with `DATABASE_URL` and `JWT_SECRET` set; put the API behind HTTPS on the same domain as the site, or set `CORS_ORIGIN`.
 
-## Assistant (floating chat, every page)
-
-A WhatsApp / Meta-AI-style assistant sits on every page of the site, the tours and the CRM (`assistant/`).
-It needs **no API keys, no paid service and no external AI**: understanding is a built-in rule engine that runs in the browser.
-
-- `assistant/nlp.ts` – normalises text and extracts entities (block, tower, floor, plot code, dates, names, phone).
-- `assistant/registry.ts` – the **action registry**. Every capability is one entry: how to recognise it, what it needs (sign-in / permission / owner) and what it does. Navigation actions go through the router; look-ups call the existing API; writes (create lead, add follow-up, complete follow-up) run only after an explicit **Yes** and call the same API the forms use, so server validation and permissions apply. Deleting, booking and changing payments are never done from chat – the assistant offers (after confirmation) to open the proper module.
-- `assistant/Assistant.tsx` + `assistant.css` – the chat surface (full screen on phones, keyboard accessible: `Alt+/` toggles, `Esc` closes).
-- `assistant/speech.ts` – voice input through the browser's built-in Speech Recognition (hidden where unsupported).
-- `assistant/llm.ts` – **optional** local LLM via Ollama. Off by default. In the chat type `use ollama http://localhost:11434 llama3.2` to enable (stored in `localStorage`) and `disable local ai` to turn it off. It is asked only when the rules don't understand a sentence, and it can only choose a registered action, which still passes the permission and confirmation checks.
-
-To add a capability, add one `add({...})` entry to `registry.ts`.

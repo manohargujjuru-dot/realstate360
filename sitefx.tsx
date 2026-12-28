@@ -232,7 +232,7 @@ function Palette() {
     { group: "Tours & 360°", label: "The Horizon · apartment 360° tour", to: "/tour/horizon/B/13/2", keys: "horizon apartment flat 360 tour virtual walk interior", icon: Compass },
     { group: "Tours & 360°", label: "The Horizon · choose a building and floor", to: "/tour/horizon", keys: "horizon tower building floor tour", icon: Building2 },
     { group: "Tours & 360°", label: "The Meadows · plot map", to: "/tour/plots", keys: "meadows plot map layout master plan blocks", icon: MapIcon },
-    { group: "Tours & 360°", label: "Plot A105 · 360° site view", to: "/tour/plots/A/105", state: { assistantOpen: "360" }, keys: "plot a105 360 site view panorama", icon: MapIcon },
+    { group: "Tours & 360°", label: "Plot A105 · 360° site view", to: "/tour/plots/A/105", state: { open360: "360" }, keys: "plot a105 360 site view panorama", icon: MapIcon },
     { group: "Tours & 360°", label: "The Sunset Home · villa community tour", to: "/tour/sunset-community", keys: "sunset villa indohouse community tour", icon: Trees },
     { group: "Shortcuts", label: "Saved properties", to: "/properties?saved=1", keys: "saved favourites shortlist", icon: Home },
     { group: "Shortcuts", label: "Staff sign-in (CRM)", to: "/crm", keys: "crm staff sign in login admin", icon: FileText },

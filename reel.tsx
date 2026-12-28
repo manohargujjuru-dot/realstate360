@@ -66,7 +66,7 @@ export function AboutBento() {
         </div>
         <div className="rlNote right">
           <h3>Guidance at every step</h3>
-          <p>From first search to site visit, our team and the built-in assistant keep it simple.</p>
+          <p>From first search to site visit, our team keeps it simple.</p>
         </div>
       </div>
       <ul className="rlStats">

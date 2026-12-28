@@ -1329,19 +1329,15 @@ const SunsetTour = React.lazy(() => import("./sunset/CommunityPage"));
 const PlotTour = React.lazy(() => import("./plots/PlotTour"));
 const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
-const Assistant = React.lazy(() => import("./assistant/Assistant"));
 import { MotionRoot } from "./crm/motion";
 import SiteFx, { FooterExtras, GoldDust, NavInk, Ribbon } from "./sitefx";
 import { AboutBento, BigCta, WhyTour } from "./reel";
-// One shell around every route, so the assistant is on every page, tour and CRM screen.
+// One shell around every route.
 function Shell() {
   return (
     <MotionRoot>
       <Outlet />
       <SiteFx />
-      <React.Suspense fallback={null}>
-        <Assistant />
-      </React.Suspense>
     </MotionRoot>
   );
 }
