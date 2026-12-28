@@ -29,7 +29,7 @@
 .rlBento { position: relative; display: grid; grid-template-columns: minmax(150px, 1fr) minmax(280px, 420px) minmax(150px, 1fr); align-items: center; gap: clamp(18px, 3vw, 54px); max-width: 1180px; margin: 0 auto; text-align: left; }
 .rlBadge { justify-self: end; display: grid; gap: 2px; padding: 18px 22px; border-radius: 20px; background: white; border: 1px solid var(--rule); box-shadow: 0 12px 30px color-mix(in srgb, var(--navy) 10%, transparent); }
 .rlBadge b { font: 700 clamp(40px, 4vw, 60px)/1 var(--display); color: var(--bronze); }
-.rlBadge span { font-size: 13px; color: var(--slate); max-width: 14ch; }
+.rlBadge > span { font-size: 13px; color: var(--slate); max-width: 14ch; }
 .rlPhoto { position: relative; margin: 0; }
 .rlPhoto img { display: block; width: 100%; aspect-ratio: 4 / 4.6; object-fit: cover; border-radius: 30px; box-shadow: 0 24px 54px color-mix(in srgb, var(--navy) 22%, transparent); }
 .rlAccent { position: absolute; right: -14%; bottom: 8%; width: 52%; padding: 16px 16px 18px; border-radius: 20px; color: var(--navy); text-decoration: none; background: linear-gradient(135deg, var(--gold), color-mix(in srgb, var(--gold) 62%, var(--bronze))); box-shadow: 0 18px 38px color-mix(in srgb, var(--navy) 30%, transparent); transition: transform 0.35s var(--ux-ease, ease); }
@@ -99,7 +99,7 @@
 .rlNote.left { grid-area: left; justify-self: end; text-align: right; align-self: start; }
 .rlNote.left p { margin-left: auto; }
 .rlBadge b { display: block; font-size: clamp(44px, 4.4vw, 66px); line-height: 1; }
-.rlBadge span { display: block; font-size: 13px; line-height: 1.35; }
+.rlBadge > span { display: block; font-size: 13px; line-height: 1.35; }
 .rlAccent { width: 58%; right: -16%; }
 .rlAccent p { font-size: 16px; padding-right: 36px; }
 .rlFoot { max-width: none; text-align: center; }
@@ -157,3 +157,37 @@ footer h4 { margin: 0 0 18px; font: 700 12px/1 "Manrope Variable", sans-serif; l
 @media (max-width: 960px) { footer .foot { grid-template-columns: 1fr 1fr; } footer .foot > div:first-child { grid-column: 1 / -1; } }
 @media (max-width: 560px) { footer .foot { grid-template-columns: 1fr; } }
 footer .foot > div:nth-child(2) { columns: 1; }
+
+/* ---- compact "about" block (was very tall) ---- */
+.rlAbout { padding-block: clamp(34px, 4.2vw, 62px); }
+.rlAbout h2 { font-size: clamp(26px, 3vw, 44px); margin-bottom: clamp(16px, 2.2vw, 30px); }
+.rlBento { grid-template-columns: minmax(130px, 1fr) minmax(230px, 300px) minmax(130px, 1fr); gap: clamp(12px, 2vw, 30px); row-gap: 14px; }
+.rlPhoto img { aspect-ratio: 1 / 0.92; border-radius: 22px; }
+.rlBadge { padding: 12px 16px; border-radius: 16px; }
+.rlBadge b { font-size: clamp(34px, 3.4vw, 48px); }
+.rlBadge > span { font-size: 12px; }
+.rlNote h3 { font-size: 16px; margin-bottom: 5px; }
+.rlNote p { font-size: 13px; line-height: 1.5; }
+.rlAccent { padding: 11px 12px 12px; border-radius: 16px; }
+.rlAccent small { margin-bottom: 8px; }
+.rlAccent p { font-size: 15px; }
+.rlStats { margin-top: clamp(16px, 2.2vw, 30px); gap: clamp(8px, 1.6vw, 24px); }
+.rlStats b { font-size: clamp(30px, 3.4vw, 52px); }
+.rlStats a { margin-top: -6px; margin-left: 10px; padding: 5px 10px; font-size: 11.5px; }
+.rlFoot { margin-top: 12px; font-size: 11.5px; }
+@media (max-width: 900px) {
+  .rlBento { row-gap: 12px; }
+  .rlPhoto { width: min(280px, 74%); }
+  .rlStats { row-gap: 14px; margin-top: 18px; }
+  .rlNote.left, .rlNote.right { display: none; } /* keep the phone view short: the photo, badge and counters carry the story */
+}
+
+/* phone: single column (must come after the compact desktop grid above) */
+@media (max-width: 900px) {
+  .rlBento { grid-template-columns: 1fr; justify-items: center; }
+  .rlPhoto { width: min(300px, 78%); }
+  .rlAccent { right: -8%; width: 62%; }
+  .rlBadge { justify-self: center; text-align: center; }
+}
+/* the badge figure must be large on every screen */
+.rlAbout .rlBadge > b { font-size: clamp(34px, 3.4vw, 48px) !important; line-height: 1 !important; }
