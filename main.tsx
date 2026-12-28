@@ -6,6 +6,7 @@ import React, { useState, useRef, useLayoutEffect, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   createHashRouter,
+  Outlet,
   RouterProvider,
   ScrollRestoration,
   Link as RouterLink,
@@ -1268,7 +1269,19 @@ const SunsetTour = React.lazy(() => import("./sunset/CommunityPage"));
 const PlotTour = React.lazy(() => import("./plots/PlotTour"));
 const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
-const router = createHashRouter([
+const Assistant = React.lazy(() => import("./assistant/Assistant"));
+// One shell around every route, so the assistant is on every page, tour and CRM screen.
+function Shell() {
+  return (
+    <>
+      <Outlet />
+      <React.Suspense fallback={null}>
+        <Assistant />
+      </React.Suspense>
+    </>
+  );
+}
+const router = createHashRouter([{ element: <Shell />, children: [
   {
     path: "/tour/horizon/*",
     element: (
@@ -1312,7 +1325,7 @@ const router = createHashRouter([
     ),
   },
   { path: "*", element: <App /> },
-]);
+] }]);
 createRoot(document.getElementById("root")!).render(
   <RouterProvider router={router} />,
 );

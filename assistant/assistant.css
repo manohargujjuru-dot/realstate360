@@ -1,0 +1,271 @@
+/* Avara assistant – WhatsApp / Meta-AI style chat. Everything is scoped to .avaAsst. */
+.avaAsst {
+  --ava-ink: #0b1f2e;
+  --ava-ink2: #123247;
+  --ava-gold: #efd19c;
+  --ava-wall: #efeae2;
+  --ava-me: #d9fdd3;
+  --ava-bot: #ffffff;
+  --ava-text: #14212b;
+  --ava-mute: #5d6b76;
+  --ava-ok: #1f7a4d;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: 2000;
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ava-text);
+}
+.avaAsst *,
+.avaAsst *::before,
+.avaAsst *::after { box-sizing: border-box; }
+.avaAsst button { font: inherit; cursor: pointer; }
+
+/* ---------- launcher ---------- */
+.avaFab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 54px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 28px;
+  color: #fff;
+  background: linear-gradient(135deg, #0b1f2e 0%, #17465f 100%);
+  box-shadow: 0 8px 26px #0b1f2e66, 0 0 0 1px #efd19c66;
+  isolation: isolate;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.avaFab:hover { transform: translateY(-2px); box-shadow: 0 12px 30px #0b1f2e77, 0 0 0 1px #efd19c; }
+.avaFab:focus-visible { outline: 3px solid var(--ava-gold); outline-offset: 3px; }
+.avaFabText { font-weight: 700; letter-spacing: 0.02em; }
+.avaFab svg { color: var(--ava-gold); }
+.avaFabRing {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  z-index: -1;
+  background: conic-gradient(from var(--a, 0deg), #5b8def, #b06ef3, #ff6fa5, #ffb347, #34d1bf, #5b8def);
+  animation: avaSpin 5s linear infinite;
+  filter: blur(0.3px);
+}
+.avaFabRing::after { content: ""; position: absolute; inset: 2px; border-radius: inherit; background: linear-gradient(135deg, #0b1f2e, #17465f); }
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes avaSpin { to { --a: 360deg; } }
+/* On narrow screens the tour viewers have a control bar along the bottom: stay above it,
+   as a compact round button. On wide screens the corner is free. */
+@media (max-width: 820px) {
+  .avaAsst[data-tour="1"] .avaFab { bottom: calc(92px + env(safe-area-inset-bottom)); width: 46px; height: 46px; padding: 0; justify-content: center; border-radius: 50%; }
+  .avaAsst[data-tour="1"] .avaFabText { display: none; }
+}
+@media (max-width: 700px) {
+  .avaFab { height: 50px; padding: 0 14px; }
+  .avaFabText { display: none; }
+  .avaFab { width: 50px; justify-content: center; padding: 0; border-radius: 50%; }
+}
+
+/* ---------- panel ---------- */
+.avaPanel {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(392px, calc(100vw - 24px));
+  height: min(620px, calc(100dvh - 32px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--ava-wall);
+  box-shadow: 0 24px 70px #04121c77, 0 0 0 1px #0b1f2e22;
+  animation: avaIn 0.22s ease-out;
+}
+@keyframes avaIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+@media (max-width: 700px) {
+  .avaPanel { inset: 0; width: 100%; height: 100dvh; border-radius: 0; }
+}
+
+.avaHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--ava-ink), var(--ava-ink2));
+}
+.avaAvatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--ava-gold);
+  background: var(--ava-ink);
+  isolation: isolate;
+}
+.avaAvatar::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(#5b8def, #b06ef3, #ff6fa5, #ffb347, #34d1bf, #5b8def);
+}
+.avaAvatar::after { content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: 50%; background: var(--ava-ink); }
+.avaTitle { flex: 1; min-width: 0; display: grid; }
+.avaTitle strong { font-size: 16px; letter-spacing: 0.01em; }
+.avaTitle small { font-size: 12px; color: #b8cad6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.avaIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  color: #dbe8f0;
+  background: transparent;
+}
+.avaIcon:hover { background: #ffffff1c; }
+.avaIcon:focus-visible { outline: 2px solid var(--ava-gold); }
+
+/* ---------- conversation ---------- */
+.avaLog {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: var(--ava-wall);
+  background-image: radial-gradient(#d9d2c6 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+.avaRow { display: grid; gap: 6px; max-width: 100%; }
+.avaRow.me { justify-items: end; }
+.avaRow.bot { justify-items: start; }
+.avaBubble {
+  position: relative;
+  max-width: 92%;
+  padding: 8px 10px 6px;
+  border-radius: 12px;
+  box-shadow: 0 1px 1px #0b1f2e1f;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+.avaBubble p { margin: 0 0 2px; white-space: pre-wrap; }
+.avaBubble.me { background: var(--ava-me); border-top-right-radius: 3px; }
+.avaBubble.bot { background: var(--ava-bot); border-top-left-radius: 3px; }
+.avaBubble.warn { border-left: 4px solid #e0a63d; }
+.avaBubble.error { border-left: 4px solid #d2554a; }
+.avaBubble.ok { border-left: 4px solid var(--ava-ok); }
+.avaTime { display: flex; justify-content: flex-end; align-items: center; gap: 3px; font-size: 10.5px; color: var(--ava-mute); margin-top: 2px; }
+.avaBubble.me .avaTime svg { color: #34a56b; }
+
+.avaTyping { display: flex; gap: 4px; padding: 12px 14px; }
+.avaTyping i { width: 7px; height: 7px; border-radius: 50%; background: #9aa7b1; animation: avaDot 1.1s infinite ease-in-out; }
+.avaTyping i:nth-child(2) { animation-delay: 0.16s; }
+.avaTyping i:nth-child(3) { animation-delay: 0.32s; }
+@keyframes avaDot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.5; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+/* result cards inside a bubble */
+.avaCards { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; gap: 5px; }
+.avaCards li > a,
+.avaCards li > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: #f4f1ea;
+  color: inherit;
+  text-decoration: none;
+}
+.avaCards li > a:hover { background: #ebe5d8; }
+.avaCards li > a:focus-visible { outline: 2px solid var(--ava-ink2); }
+.avaCards span { flex: 1; min-width: 0; display: grid; }
+.avaCards b { font-size: 13.5px; font-weight: 700; }
+.avaCards small { font-size: 12px; color: var(--ava-mute); }
+.avaCards em { font-style: normal; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #7a5a22; background: #f5e6c6; border-radius: 10px; padding: 2px 7px; white-space: nowrap; }
+.avaCards svg { color: #8a97a1; flex: none; }
+
+.avaLinks { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+.avaLinks button {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 36px; padding: 0 12px;
+  border: 1px solid #0b1f2e33; border-radius: 18px;
+  color: var(--ava-ink); background: #fff; font-weight: 700; font-size: 13px;
+}
+.avaLinks button:hover { background: #f3efe6; }
+
+.avaConfirm { margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px; background: #fff7e3; border: 1px solid #ecd9a6; }
+.avaConfirm p { margin: 0 0 6px; font-weight: 700; }
+.avaConfirm div { display: flex; flex-wrap: wrap; gap: 6px; }
+.avaConfirm button { min-height: 40px; padding: 0 14px; border-radius: 20px; font-weight: 700; border: 1px solid transparent; }
+.avaConfirm .yes { color: #fff; background: var(--ava-ok); }
+.avaConfirm .yes:hover { background: #17633e; }
+.avaConfirm .no { color: #7a2f28; background: #fff; border-color: #d9b2ad; }
+.avaConfirm small { color: var(--ava-mute); }
+
+.avaChips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.avaChips button {
+  min-height: 36px; padding: 0 13px;
+  border-radius: 18px; border: 1px solid #0b1f2e2e;
+  background: #fffdf8; color: var(--ava-ink); font-weight: 600; font-size: 13px;
+  box-shadow: 0 1px 2px #0b1f2e14;
+}
+.avaChips button:hover { background: #f3efe6; border-color: #0b1f2e66; }
+.avaChips button:focus-visible, .avaLinks button:focus-visible, .avaConfirm button:focus-visible { outline: 2px solid var(--ava-ink2); outline-offset: 2px; }
+
+/* ---------- input ---------- */
+.avaVoiceNote { padding: 6px 14px; font-size: 12.5px; color: #7a2f28; background: #fdeceb; }
+.avaInputBar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: #f0ebe2;
+}
+.avaInputBar input {
+  flex: 1; min-width: 0; height: 44px;
+  padding: 0 16px; border-radius: 22px;
+  border: 1px solid #0b1f2e22; background: #fff; color: var(--ava-text);
+  font: inherit; font-size: 16px; /* 16px stops iOS zooming into the field */
+}
+.avaInputBar input:focus { outline: 2px solid var(--ava-ink2); outline-offset: 0; border-color: transparent; }
+.avaMic, .avaSend {
+  flex: none; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%; border: 0;
+}
+.avaMic { color: var(--ava-ink); background: #fff; border: 1px solid #0b1f2e22; }
+.avaMic.on { color: #fff; background: #d2554a; animation: avaPulse 1.2s infinite; border-color: transparent; }
+@keyframes avaPulse { 0% { box-shadow: 0 0 0 0 #d2554a88; } 70% { box-shadow: 0 0 0 12px #d2554a00; } 100% { box-shadow: 0 0 0 0 #d2554a00; } }
+.avaSend { color: #fff; background: var(--ava-ok); }
+.avaSend:disabled { background: #b9c4cc; cursor: not-allowed; }
+.avaMic:focus-visible, .avaSend:focus-visible { outline: 2px solid var(--ava-ink2); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .avaAsst *, .avaAsst *::before, .avaAsst *::after { animation: none !important; transition: none !important; }
+}
+/* printing / CRM invoice views should never include the chat */
+@media print { .avaAsst { display: none !important; } }
+
+/* The site's global <small>/<em>/<b> styles (spaced capitals, dash prefix) must not leak in. */
+.avaAsst small,
+.avaAsst em,
+.avaAsst b,
+.avaAsst strong { text-transform: none; letter-spacing: normal; font-family: inherit; }
+.avaAsst small { display: block; margin: 0; padding: 0; font-weight: 500; line-height: 1.35; }
+.avaAsst small::before,
+.avaAsst small::after,
+.avaAsst b::before,
+.avaAsst strong::before { content: none !important; display: none !important; }
+.avaAsst em { text-transform: uppercase; letter-spacing: 0.04em; }
+.avaAsst p { max-width: none; font-size: 14px; color: inherit; }
+.avaAsst .avaTitle small { color: #b8cad6; font-size: 12px; }
+.avaAsst .avaCards small { color: var(--ava-mute); font-size: 12px; }
+.avaAsst .avaConfirm small { display: inline; }

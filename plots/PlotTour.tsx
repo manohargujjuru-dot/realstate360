@@ -169,6 +169,12 @@ export default function PlotTour() {
       v !== "3D" && !matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
   }
+  // The assistant can open the 360° view directly (navigate with state).
+  useEffect(() => {
+    if ((loc.state as { assistantOpen?: string } | null)?.assistantOpen !== "360" || !block) return;
+    const t = setTimeout(() => open("Panorama"), 450);
+    return () => clearTimeout(t);
+  }, [loc.key]);
   function play(on: boolean) {
     setPlaying(on);
     controls.current?.play?.(on);
