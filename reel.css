@@ -214,3 +214,10 @@ footer .foot p, footer .foot a { font-size: 13.5px; line-height: 1.5; }
 .emiOut dl { gap: 6px; } .emiOut dl div { font-size: 13px; padding-bottom: 6px; }
 .emiOut .rlPill { border-radius: 0; padding: 6px 6px 6px 18px; font-size: 13px; }
 .emiOut .rlPill i { width: 34px; height: 34px; border-radius: 0; }
+
+/* Footer: breathing room under the wordmark, sharp CRM button, clear of the floating back-to-top */
+.fxWord { margin-bottom: clamp(14px, 2vw, 26px); }
+footer .between { padding-top: clamp(14px, 1.6vw, 22px); padding-left: 64px; border-top: 1px solid color-mix(in srgb, var(--gold) 16%, transparent); }
+footer a.crmDoor { border-radius: 0; width: 34px; height: 34px; opacity: 0.8; }
+footer a.crmDoor:hover, footer a.crmDoor:focus-visible { transform: none; background: var(--gold); color: var(--navy); opacity: 1; }
+@media (max-width: 700px) { footer .between { padding-left: 0; padding-bottom: 56px; } }
