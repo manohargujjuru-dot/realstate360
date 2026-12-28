@@ -1,0 +1,258 @@
+{
+  "status": "CONCEPTUAL_PROPOSAL",
+  "disclaimer": "No verified architectural drawings or property survey dimensions were present in the project. These dimensions are conceptual architectural proposals within the provisional software-model envelope and must not be represented as surveyed measurements.",
+  "apartmentType": "2BHK",
+  "footprint": {
+    "width_m": 12,
+    "depth_m": 9,
+    "gross_area_sqm": 108,
+    "approx_sqft": 1163
+  },
+  "wallThickness_m": {
+    "external": 0.23,
+    "internal": 0.115
+  },
+  "rooms": [
+    {
+      "id": "master-bedroom",
+      "name": "Master Bedroom",
+      "zone": "Private",
+      "clearBounds_m": {
+        "x1": 0.23,
+        "z1": 0.23,
+        "x2": 3.942,
+        "z2": 5.542
+      },
+      "clearAreas_m": [
+        {
+          "x1": 0.23,
+          "z1": 0.23,
+          "x2": 3.942,
+          "z2": 3.942
+        },
+        {
+          "x1": 2.508,
+          "z1": 4.058,
+          "x2": 3.942,
+          "z2": 5.542
+        }
+      ],
+      "width_m": 3.712,
+      "depth_m": 5.312,
+      "area_sqm": 15.91,
+      "ventilation": "Natural windows on North & West exterior walls",
+      "connections": [
+        "master-bathroom",
+        "living-room"
+      ]
+    },
+    {
+      "id": "master-bathroom",
+      "name": "Master Bathroom",
+      "zone": "Wet / Private",
+      "clearBounds_m": {
+        "x1": 0.23,
+        "z1": 4.058,
+        "x2": 2.393,
+        "z2": 5.542
+      },
+      "width_m": 2.163,
+      "depth_m": 1.484,
+      "area_sqm": 3.21,
+      "ventilation": "High-level ventilator on West exterior wall",
+      "connections": [
+        "master-bedroom"
+      ]
+    },
+    {
+      "id": "second-bedroom",
+      "name": "Second Bedroom",
+      "zone": "Private",
+      "clearBounds_m": {
+        "x1": 0.23,
+        "z1": 5.657,
+        "x2": 3.942,
+        "z2": 8.77
+      },
+      "width_m": 3.712,
+      "depth_m": 3.113,
+      "area_sqm": 11.56,
+      "ventilation": "Natural window on West exterior wall",
+      "connections": [
+        "dining-area"
+      ]
+    },
+    {
+      "id": "balcony",
+      "name": "Balcony",
+      "zone": "Outdoor",
+      "clearBounds_m": {
+        "x1": 4.058,
+        "z1": 0.23,
+        "x2": 8.543,
+        "z2": 1.592
+      },
+      "width_m": 4.485,
+      "depth_m": 1.362,
+      "area_sqm": 6.11,
+      "ventilation": "Open-air North-facing facade with glass balustrade",
+      "connections": [
+        "living-room"
+      ]
+    },
+    {
+      "id": "living-room",
+      "name": "Living Room",
+      "zone": "Social",
+      "clearBounds_m": {
+        "x1": 4.058,
+        "z1": 1.708,
+        "x2": 8.543,
+        "z2": 5.6
+      },
+      "width_m": 4.485,
+      "depth_m": 3.892,
+      "area_sqm": 17.46,
+      "ventilation": "Full-height sliding glass door to North Balcony",
+      "connections": [
+        "balcony",
+        "dining-area",
+        "master-bedroom",
+        "kitchen"
+      ]
+    },
+    {
+      "id": "dining-area",
+      "name": "Dining Area",
+      "zone": "Social",
+      "clearBounds_m": {
+        "x1": 4.058,
+        "z1": 5.6,
+        "x2": 8.543,
+        "z2": 8.77
+      },
+      "width_m": 4.485,
+      "depth_m": 3.17,
+      "area_sqm": 14.22,
+      "ventilation": "Cross-ventilation from Balcony & Foyer/Kitchen",
+      "connections": [
+        "living-room",
+        "entrance-foyer",
+        "second-bedroom",
+        "common-bathroom"
+      ]
+    },
+    {
+      "id": "entrance-foyer",
+      "name": "Entrance Foyer",
+      "zone": "Entry",
+      "clearBounds_m": {
+        "x1": 8.657,
+        "z1": 6.907,
+        "x2": 11.77,
+        "z2": 8.77
+      },
+      "width_m": 3.113,
+      "depth_m": 1.863,
+      "area_sqm": 5.8,
+      "ventilation": "Main entrance from South corridor",
+      "connections": [
+        "dining-area"
+      ]
+    },
+    {
+      "id": "common-bathroom",
+      "name": "Common Bathroom",
+      "zone": "Wet / Shared",
+      "clearBounds_m": {
+        "x1": 8.657,
+        "z1": 5.107,
+        "x2": 10.793,
+        "z2": 6.792
+      },
+      "width_m": 2.136,
+      "depth_m": 1.685,
+      "area_sqm": 3.6,
+      "ventilation": "Ventilator opening into dedicated OTS Shaft (East)",
+      "connections": [
+        "dining-area"
+      ]
+    },
+    {
+      "id": "ots-shaft",
+      "name": "OTS",
+      "zone": "Service Shaft",
+      "clearBounds_m": {
+        "x1": 10.907,
+        "z1": 5.107,
+        "x2": 11.77,
+        "z2": 6.792
+      },
+      "width_m": 0.863,
+      "depth_m": 1.685,
+      "area_sqm": 1.45,
+      "ventilation": "Open-to-sky vertical ventilation & plumbing shaft",
+      "connections": []
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "zone": "Service",
+      "clearBounds_m": {
+        "x1": 8.657,
+        "z1": 0.23,
+        "x2": 11.77,
+        "z2": 4.992
+      },
+      "width_m": 3.113,
+      "depth_m": 4.762,
+      "area_sqm": 14.82,
+      "ventilation": "Kitchen ventilation and washing facilities at the north facade",
+      "connections": [
+        "living-room"
+      ]
+    }
+  ],
+  "doors": [
+    {
+      "id": "D",
+      "label": "1.0m",
+      "opening_m": 1,
+      "x_m": 9.65,
+      "z_m": 8.77,
+      "orientation": "up-right"
+    },
+    {
+      "id": "D2",
+      "label": "0.9m",
+      "opening_m": 0.9,
+      "x_m": 4,
+      "z_m": 2.75,
+      "orientation": "left-down"
+    },
+    {
+      "id": "D3",
+      "label": "0.9m",
+      "opening_m": 0.9,
+      "x_m": 4,
+      "z_m": 6.1,
+      "orientation": "left-down"
+    },
+    {
+      "id": "D4",
+      "label": "0.75m",
+      "opening_m": 0.75,
+      "x_m": 2.45,
+      "z_m": 4.45,
+      "orientation": "left-down"
+    },
+    {
+      "id": "D6",
+      "label": "0.75m",
+      "opening_m": 0.75,
+      "x_m": 8.6,
+      "z_m": 5.55,
+      "orientation": "right-down"
+    }
+  ]
+}

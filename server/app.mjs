@@ -14,6 +14,7 @@ import { leadsRoutes } from "./routes/leads.mjs";
 import { inventoryRoutes } from "./routes/inventory.mjs";
 import { salesRoutes } from "./routes/sales.mjs";
 import { reportRoutes } from "./routes/reports.mjs";
+import { publicChatbotRoutes, chatbotSyncAdminRoutes } from "../chatbot/backend/routes/chatbot.mjs";
 
 const prod = process.env.NODE_ENV === "production";
 if (prod && !process.env.JWT_SECRET) throw new Error("JWT_SECRET is required in production");
@@ -70,6 +71,17 @@ export function createApp() {
     res.status(201).json({ ok: true, reference: String(id).slice(0, 8) });
   }));
 
+  // ----- public: AI property guide (anonymous visitor chat) -----
+  publicChatbotRoutes(api);
+  const chatbotAdmin = express.Router();
+  chatbotSyncAdminRoutes(chatbotAdmin);
+  // The standalone key is scoped to the chatbot router. CRM sessions use the same routes below.
+  api.use((req, res, next) => {
+    if (req.path.startsWith("/chatbot/") && req.headers["x-admin-key"] && !req.headers.authorization)
+      return chatbotAdmin(req, res, next);
+    next();
+  });
+
   // ----- auth -----
   const loginLimit = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: true, legacyHeaders: false });
   api.post("/auth/login", loginLimit, wrap(async (req, res) => {
@@ -105,6 +117,7 @@ export function createApp() {
   inventoryRoutes(api);
   salesRoutes(api);
   reportRoutes(api);
+  api.use(chatbotAdmin);
 
   api.use((_req, _res, next) => next(new HttpError(404, "Not found")));
   // eslint-disable-next-line no-unused-vars

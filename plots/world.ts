@@ -1,5 +1,13 @@
 import * as T from "three";
-import { plots, mid, distance, type Plot, type Point } from "./data";
+import {
+  rearAccess,
+  siteHeight,
+  plots,
+  mid,
+  distance,
+  type Plot,
+  type Point,
+} from "./viewData";
 import grass from "./grass.webp";
 import sky from "./sky.webp";
 
@@ -20,28 +28,15 @@ function texture(
   map.anisotropy = 4;
   return map;
 }
-function terrain(rand: () => number, k = 2) {
-  return texture(1344 * k, 756 * k, (c) => {
-    c.scale(k, k);
+function terrain(rand: () => number) {
+  return texture(4032, siteHeight * 3, (c) => {
+    c.scale(3, 3);
     c.fillStyle = "#889353";
-    c.fillRect(0, 0, 1344, 756);
+    c.fillRect(0, 0, 1344, siteHeight);
     const roads: [number, number[][]][] = [
-      [
-        52,
-        [
-          [108, -12],
-          [108, 580],
-        ],
-      ],
-      [
-        62,
-        [
-          [500, -15],
-          [500, 380],
-          [530, 439],
-          [700, 774],
-        ],
-      ],
+      [rearAccess.width, rearAccess.points],
+
+      [62, rearAccess.main],
       [
         50,
         [
@@ -117,10 +112,10 @@ function terrain(rand: () => number, k = 2) {
     for (let i = 0; i < 18000; i++) {
       c.fillStyle = i % 2 ? "#fffcb507" : "#21271308";
       c.beginPath();
-      c.arc(rand() * 1344, rand() * 756, rand() * 10, 0, Math.PI * 2);
+      c.arc(rand() * 1344, rand() * siteHeight, rand() * 10, 0, Math.PI * 2);
       c.fill();
     }
-    const img = c.getImageData(0, 0, 1344 * k, 756 * k),
+    const img = c.getImageData(0, 0, c.canvas.width, c.canvas.height),
       data = img.data;
     for (let n = 0; n < data.length; n += 4) {
       const noise = (rand() - 0.5) * (data[n + 1] > data[n] ? 42 : 18);
@@ -169,16 +164,7 @@ export function buildWorld(
   selected: Plot | undefined,
   closeup: boolean,
   invalidate: () => void,
-  eye?: Point,
 ) {
-  // Eye-level views use physically based materials, image-based sky light,
-  // soft sun shadows and finer ground detail so they read like photographs.
-  const real = closeup;
-  const small = typeof matchMedia !== "undefined" && matchMedia("(max-width: 760px)").matches;
-  const Mat = (o: T.MeshStandardMaterialParameters) =>
-    real
-      ? new T.MeshStandardMaterial({ roughness: 0.92, metalness: 0, ...o })
-      : new T.MeshLambertMaterial(o as T.MeshLambertMaterialParameters);
   const scene = new T.Scene();
   let seed = 4523;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -203,23 +189,19 @@ export function buildWorld(
     globe.visible = false;
     scene.background = new T.Color(0x192f3d);
     const plinth = new T.Mesh(
-      new T.BoxGeometry(1344, 24, 756),
+      new T.BoxGeometry(1344, 24, siteHeight),
       new T.MeshLambertMaterial({ color: 0xc6af8d }),
     );
-    plinth.position.set(672, -12.1, 378);
+    plinth.position.set(672, -12.1, siteHeight / 2);
     scene.add(plinth);
-  } else scene.fog = new T.FogExp2(real ? 0xd6dde0 : 0xe1e5cf, closeup ? 0.0011 : 0.00025);
-  const hemi = new T.HemisphereLight(0xeaf3ff, 0xb59e7c, real ? 0.32 : 1.75);
-  const sun = new T.DirectionalLight(0xffe9c7, real ? 3.6 : 2.1);
-  const focus = eye || selected?.center || ([672, 378] as Point);
-  // A low morning sun from the east: shadows fall sideways across roads and
-  // plots, so they read in every viewing direction.
-  sun.position
-    .copy(at(focus))
-    .add(real ? new T.Vector3(560, 330, 170) : new T.Vector3(-540, 620, 260));
+  } else scene.fog = new T.FogExp2(0xe1e5cf, closeup ? 0.00145 : 0.00025);
+  const hemi = new T.HemisphereLight(0xfffdf5, 0xd9c3a1, 1.75);
+  const sun = new T.DirectionalLight(0xffebc4, 2.1);
+  const focus = selected?.center || ([672, 378] as Point);
+  sun.position.copy(at(focus)).add(new T.Vector3(-540, 620, 260));
   sun.target.position.copy(at(focus));
   sun.castShadow = true;
-  const r = real ? (selected ? 240 : 330) : selected ? 220 : 830;
+  const r = selected ? 220 : 830;
   Object.assign(sun.shadow.camera, {
     left: -r,
     right: r,
@@ -228,32 +210,21 @@ export function buildWorld(
     near: 1,
     far: 2100,
   });
-  sun.shadow.mapSize.set(real && !small ? 4096 : 2048, real && !small ? 4096 : 2048);
-  if (real) sun.shadow.radius = 3;
-  // Image-based light from the same sky photo the viewer sees.
-  if (real) {
-    new T.TextureLoader().load(sky, (t) => {
-      t.mapping = T.EquirectangularReflectionMapping;
-      t.colorSpace = T.SRGBColorSpace;
-      scene.environment = t;
-      scene.environmentIntensity = 0.38;
-      invalidate();
-    });
-  }
+  sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.24;
   scene.add(hemi, sun, sun.target);
   const carpet = new T.Mesh(
     new T.PlaneGeometry(4000, 4000),
-    Mat({ color: 0x7f8f4a }),
+    new T.MeshLambertMaterial({ color: 0x8b9954 }),
   );
-  carpet.position.set(672, -0.6, 378);
+  carpet.position.set(672, -0.6, siteHeight / 2);
   carpet.rotation.x = -Math.PI / 2;
   carpet.visible = !displayModel;
   scene.add(carpet);
   const ground = new T.Mesh(
-    new T.PlaneGeometry(1344, 756),
-    Mat({ map: terrain(rand, real && !small ? 3 : 2) }),
+    new T.PlaneGeometry(1344, siteHeight),
+    new T.MeshLambertMaterial({ map: terrain(rand) }),
   );
   // Layer a much finer grass texture over the colour plan for eye-level views.
   if (closeup) {
@@ -270,38 +241,19 @@ export function buildWorld(
           "#include <map_fragment>",
           `#include <map_fragment>
       vec3 detailColor=texture2D(grain,vMapUv*vec2(48.,27.)).rgb;
-      float isGrass=smoothstep(0.0,.07,diffuseColor.g-diffuseColor.r);
-      diffuseColor.rgb *= mix(vec3(1.),vec3(0.22)+detailColor*vec3(3.2,1.75,6.0),isGrass);
-      // Large, soft patches of drier and lusher grass break up the flat colour.
-      vec2 cell=vMapUv*vec2(160.,90.);
-      float patchN=sin(cell.x*1.7+sin(cell.y*1.3))*sin(cell.y*1.9+cos(cell.x*.8));
-      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.05,.82),isGrass*smoothstep(.2,.9,patchN)*.55);
-      diffuseColor.rgb*=mix(1.,.86,isGrass*smoothstep(.3,1.,-patchN));
-      // Asphalt: fine aggregate grain and gentle wear on low-saturation dark surfaces.
-      float lum=dot(diffuseColor.rgb,vec3(.299,.587,.114));
-      float sat=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));
-      float isRoad=(1.-smoothstep(.04,.09,sat))*(1.-smoothstep(.38,.5,lum));
-      vec2 g=floor(vMapUv*vec2(1344.,756.)*7.);
-      float h=fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);
-      float wear=sin(vMapUv.x*900.+sin(vMapUv.y*700.)*2.)*.5+.5;
-      vec2 g2=floor(vMapUv*vec2(1344.,756.)*26.);
-      float h2=fract(sin(dot(g2,vec2(39.346,11.135)))*24634.6345);
-      diffuseColor.rgb*=mix(1.,(.84+h*.26-wear*.05)*(.9+h2*.2),isRoad);`,
+      diffuseColor.rgb *= mix(vec3(1.),vec3(0.22)+detailColor*vec3(3.2,1.75,6.0),smoothstep(0.0,.07,diffuseColor.g-diffuseColor.r));`,
         );
     };
     ground.material.addEventListener("dispose", () => detail.dispose());
   }
-  ground.position.set(672, 0, 378);
+  ground.position.set(672, 0, siteHeight / 2);
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
   const cube = new T.BoxGeometry(),
     leaf = new T.IcosahedronGeometry(0.5, 1),
     trunk = new T.CylinderGeometry(0.32, 0.56, 1, 9),
-    palm = frond(),
-    // Eye-level only: barked trunks/branches and ringed palm trunks.
-    bark = new T.CylinderGeometry(0.34, 0.6, 1, 10, 3),
-    palmTrunk = new T.CylinderGeometry(0.4, 0.56, 1, 10, 10);
+    palm = frond();
   const batches = new Map<
     T.BufferGeometry,
     { matrix: T.Matrix4; color: T.Color }[]
@@ -328,70 +280,11 @@ export function buildWorld(
       .get(geo)!
       .push({ matrix: object.matrix.clone(), color: new T.Color(color) });
   }
-  // Photographic trees for eye-level views: a tapered, slightly leaning trunk,
-  // branches into the crown, and a layered canopy that is darker underneath.
-  function realTree(x: number, z: number, size: number, isPalm: boolean) {
-    const barkTone = [0x6b5540, 0x5d4a38, 0x75604a][Math.floor(rand() * 3)];
-    if (isPalm) {
-      const h = size * (1.05 + rand() * 0.25),
-        lean = (rand() - 0.5) * 0.16,
-        dir = rand() * Math.PI * 2;
-      const topX = x - Math.sin(lean) * h * Math.cos(dir),
-        topZ = z + Math.sin(lean) * h * Math.sin(dir);
-      part(palmTrunk, 0x8a7458, (x + topX) / 2, h / 2, (z + topZ) / 2, size * 0.05, h, size * 0.05, dir, lean);
-      const fronds = 20 + Math.floor(rand() * 6);
-      for (let j = 0; j < fronds; j++) {
-        const l = size * (0.4 + rand() * 0.24),
-          old = j % 7 === 0;
-        part(
-          palm,
-          old ? 0x8c7a3f : [0x4f6e22, 0x5b7b2a, 0x6c8536, 0x3c5c22][j % 4],
-          topX, h, topZ, l, l, l,
-          j * 2.399 + rand() * 0.3,
-          old ? -0.55 - rand() * 0.3 : (j / fronds - 0.46) * 1.35,
-        );
-      }
-      for (let k = 0; k < 5; k++) {
-        const a = k * 1.3 + rand();
-        part(leaf, 0x6b5a2a, topX + Math.cos(a) * size * 0.035, h - size * 0.03, topZ + Math.sin(a) * size * 0.035, size * 0.05, size * 0.06, size * 0.05);
-      }
-      return;
-    }
-    const h = size * (0.42 + rand() * 0.12);
-    const lean = (rand() - 0.5) * 0.08,
-      dir = rand() * Math.PI * 2;
-    part(bark, barkTone, x, h / 2, z, size * 0.05, h, size * 0.05, dir, lean);
-    const crown = h + size * 0.22;
-    const branches = 4 + Math.floor(rand() * 2);
-    for (let k = 0; k < branches; k++) {
-      const yaw = (k / branches) * Math.PI * 2 + rand() * 0.6,
-        tilt = 0.45 + rand() * 0.4,
-        len = size * (0.26 + rand() * 0.12),
-        by = h * (0.72 + rand() * 0.2);
-      const dx = -Math.sin(tilt) * Math.cos(yaw),
-        dz = Math.sin(tilt) * Math.sin(yaw);
-      part(bark, barkTone, x + (dx * len) / 2, by + (Math.cos(tilt) * len) / 2, z + (dz * len) / 2, size * 0.022, len, size * 0.022, yaw, tilt);
-    }
-    const R = size * (0.4 + rand() * 0.08),
-      Ry = size * (0.3 + rand() * 0.06),
-      clumps = 30;
-    for (let j = 0; j < clumps; j++) {
-      const a = j * 2.399 + rand() * 0.4,
-        v = rand() * 2 - 1,
-        ring = Math.sqrt(1 - v * v),
-        r = 0.55 + rand() * 0.45;
-      const cy = crown + v * Ry * r;
-      // Lower and inner clumps are in the canopy's own shade.
-      const shade = (v + 1) / 2;
-      const color = new T.Color(0x34501f).lerp(new T.Color(0x86a64c), shade * 0.85 + rand() * 0.15);
-      const l = size * (0.16 + rand() * 0.15);
-      part(leaf, color.getHex(), x + Math.cos(a) * ring * R * r, cy, z + Math.sin(a) * ring * R * r, l, l * 0.9, l, a);
-    }
-  }
   function tree(x: number, z: number, size: number, isPalm: boolean) {
     if (displayModel) {
+      if (z > 730 && x > 318 && x < 780) return;
       x = T.MathUtils.clamp(x, 14, 1330);
-      z = T.MathUtils.clamp(z, 14, 742);
+      z = T.MathUtils.clamp(z, 14, siteHeight - 14);
       if (
         (z < 22 &&
           (Math.abs(x - 108) < 40 ||
@@ -402,10 +295,6 @@ export function buildWorld(
         (x > 1320 && z > 525 && z < 747)
       )
         return;
-    }
-    if (real) {
-      realTree(x, z, size, isPalm);
-      return;
     }
     const h = size * (isPalm ? 1.15 : 0.68);
     part(trunk, 0x836548, x, h / 2, z, size * 0.065, h, size * 0.065);
@@ -444,7 +333,12 @@ export function buildWorld(
   }
   for (let i = 0; i < 39; i++) {
     tree(i * 39 - 50, -45 + rand() * 60, 31 + rand() * 40, i % 4 === 0);
-    tree(i * 39 - 50, 807 + rand() * 32, 42 + rand() * 35, i % 3 === 0);
+    tree(
+      i * 39 - 50,
+      siteHeight + 60 + rand() * 32,
+      42 + rand() * 35,
+      i % 3 === 0,
+    );
   }
   for (let i = 0; i < 20; i++)
     for (const x of [24, 1380])
@@ -466,7 +360,7 @@ export function buildWorld(
       i % 3 === 0,
     );
   for (let i = 0; i < 6; i++)
-    tree(135 + i * 35, 587 + rand() * 20, 38 + rand() * 16, i % 3 === 0);
+    tree(125 + i * 28, 615 + rand() * 20, 38 + rand() * 16, i % 3 === 0);
   const highlights = new Map<
     Plot,
     T.Mesh<T.ShapeGeometry, T.MeshBasicMaterial>
@@ -478,16 +372,6 @@ export function buildWorld(
       yaw = -Math.atan2(b[1] - a[1], b[0] - a[0]);
     part(cube, 0xc7b59a, x, 1.37, z, l, 2.74, 1.38, yaw);
     part(cube, 0xfff4d8, x, 2.84, z, l + 0.1, 0.32, 1.67, yaw);
-    if (real) {
-      // Plinth course at the foot of the wall, and pillars at regular spacing.
-      part(cube, 0x9c8a6c, x, 0.24, z, l + 0.04, 0.48, 1.62, yaw);
-      const n = Math.max(1, Math.round(l / 11));
-      for (let k = 0; k <= n; k++) {
-        const [px, pz] = mid(a, b, k / n);
-        part(cube, 0xcdb99b, px, 1.6, pz, 1.75, 3.2, 1.95, yaw);
-        part(cube, 0xf1e3c5, px, 3.3, pz, 2.05, 0.24, 2.25, yaw);
-      }
-    }
   }
   for (const p of plots) {
     if (!closeup) {
@@ -592,25 +476,7 @@ export function buildWorld(
   for (const [geo, parts] of batches) {
     const foliage =
       geo === leaf
-        ? real
-          ? texture(256, 256, (c) => {
-              // Transparent background: only leaves are opaque (see alphaTest).
-              for (let k = 0; k < 2600; k++) {
-                c.fillStyle = ["#5f723e", "#c8dd76", "#e1e49a", "#9ca356", "#e5f9ab", "#7d9148"][k % 6];
-                c.beginPath();
-                c.ellipse(
-                  rand() * 256,
-                  rand() * 256,
-                  2 + rand() * 4.5,
-                  1.4 + rand() * 1.6,
-                  rand() * 3.2,
-                  0,
-                  Math.PI * 2,
-                );
-                c.fill();
-              }
-            })
-          : texture(128, 128, (c) => {
+        ? texture(128, 128, (c) => {
             c.fillStyle = "#d5daa9";
             c.fillRect(0, 0, 128, 128);
             for (let k = 0; k < 3600; k++) {
@@ -639,71 +505,29 @@ export function buildWorld(
     // same grain size as the entry posts and capstones.
     const mesh = new T.InstancedMesh(
       geo,
-      Mat({
+      new T.MeshLambertMaterial({
         map: foliage,
-        side: geo === palm || (real && geo === leaf) ? T.DoubleSide : T.FrontSide,
-        // Eye level: leaf-shaped cut-outs so canopies have broken, leafy edges.
-        alphaTest: real && geo === leaf ? 0.5 : 0,
-        roughness: geo === cube ? 0.95 : 0.8,
+        side: geo === palm ? T.DoubleSide : T.FrontSide,
       }),
       parts.length,
     );
-    if (real && (geo === bark || geo === palmTrunk)) {
-      const palmy = geo === palmTrunk;
-      mesh.material.onBeforeCompile = (shader) => {
-        shader.vertexShader =
-          "varying vec3 barkLocal;\n" +
-          shader.vertexShader.replace(
-            "#include <begin_vertex>",
-            "#include <begin_vertex>\nbarkLocal=position;",
-          );
-        shader.fragmentShader =
-          "varying vec3 barkLocal;\n" +
-          shader.fragmentShader.replace(
-            "#include <color_fragment>",
-            palmy
-              ? `#include <color_fragment>
-           float ringV=abs(fract(barkLocal.y*34.)-.5);
-           diffuseColor.rgb*=mix(.62,1.05,smoothstep(.12,.42,ringV));
-           diffuseColor.rgb*=mix(.8,1.,smoothstep(-.5,.2,barkLocal.y));`
-              : `#include <color_fragment>
-           float ang=atan(barkLocal.z,barkLocal.x);
-           float fis=fract(sin(floor(ang*5.)*91.7+floor(barkLocal.y*9.)*13.1)*4375.5);
-           float groove=smoothstep(.0,.25,abs(fract(ang*2.55+barkLocal.y*.6)-.5));
-           diffuseColor.rgb*=(.72+fis*.22)*mix(.6,1.,groove);`,
-          );
-      };
-    }
     if (closeup && geo === cube) {
       mesh.material.onBeforeCompile = (shader) => {
         shader.vertexShader =
-          "varying vec3 stonePosition;\nvarying vec2 stoneLocal;\n" +
+          "varying vec3 stonePosition;\n" +
           shader.vertexShader.replace(
             "#include <project_vertex>",
-            "#include <project_vertex>\nstonePosition=(instanceMatrix*vec4(transformed,1.)).xyz;\nstoneLocal=vec2(transformed.x*length(instanceMatrix[0].xyz),transformed.z*length(instanceMatrix[2].xyz));",
+            "#include <project_vertex>\nstonePosition=(instanceMatrix*vec4(transformed,1.)).xyz;",
           );
         shader.fragmentShader =
-          "varying vec3 stonePosition;\nvarying vec2 stoneLocal;\n" +
+          "varying vec3 stonePosition;\n" +
           shader.fragmentShader.replace(
             "#include <color_fragment>",
             `#include <color_fragment>
            vec3 st=stonePosition;
            float grain=fract(sin(dot(floor(st*21.),vec3(12.138,13.225,7.411)))*1347.523);
            float patina=sin(st.y*15.+sin(st.x*1.23+st.z*2.15))*0.026;
-           diffuseColor.rgb *= (0.925+grain*0.14+patina)*mix(.71,1.,smoothstep(.0,1.5,st.y));
-           ${real ? `
-           // Block courses with mortar joints, staggered every other course.
-           float along=stoneLocal.x+stoneLocal.y;
-           float course=st.y/.44;
-           float row=floor(course);
-           float bx=fract(along/1.05+mod(row,2.)*.5);
-           float joint=max(1.-smoothstep(.0,.07,fract(course)),1.-smoothstep(.0,.035,min(bx,1.-bx)));
-           float block=fract(sin(row*17.3+floor(along/1.05+mod(row,2.)*.5)*7.1)*9341.7);
-           diffuseColor.rgb*=mix(.94+block*.1,.78,joint);
-           // Rain streaks below the coping and damp/moss at the foot.
-           float streak=fract(sin(floor(along*3.)*12.9898)*43758.5)*smoothstep(1.4,2.6,st.y)*(1.-smoothstep(2.6,2.7,st.y));
-           diffuseColor.rgb*=1.-streak*.12;
-           diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.78,.86,.66),(1.-smoothstep(.05,.7,st.y))*.5);` : ""}`,
+           diffuseColor.rgb *= (0.925+grain*0.14+patina)*mix(.71,1.,smoothstep(.0,1.5,st.y));`,
           );
       };
     }

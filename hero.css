@@ -1,17 +1,17 @@
 /* Cinematic hero */
-.hero.hc { display: block; overflow: hidden; height: max(620px, calc(100svh - var(--h))); isolation: isolate; background: linear-gradient(180deg, #1d4766 0%, #25577a 55%, #3a6670 100%); color: var(--paper); }
+.hero.hc { --hcFs: clamp(90px, 24vw, 400px); display: block; overflow: hidden; height: max(620px, calc(100svh - var(--h))); isolation: isolate; background: linear-gradient(180deg, var(--deep1) 0%, var(--deep2) 55%, var(--deep3) 100%); color: var(--paper); }
 .hcSky { position: absolute; inset: 0; overflow: hidden; }
 .hcImg { position: absolute; left: 50%; top: 0; width: calc((max(620px, 100svh - var(--h))) * 1.5); aspect-ratio: 3 / 2; translate: -50% 0; transform-origin: 50% 70%; }
 .hcImg > div, .hcImg > div > div, .hcImg > div > div > div { width: 100%; height: 100%; transform-origin: 50% 78%; }
 .hcBack { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent); }
-.hcImg img { filter: saturate(0.85) brightness(0.82) contrast(1.06); display: block; width: 100%; height: 100%; user-select: none; }
+.hcImg img { filter: saturate(0.85) brightness(0.62) contrast(1.06); display: block; width: 100%; height: 100%; user-select: none; }
 .hcFront { clip-path: inset(0 34.8% 0 34.8%); }
 .hcFrontBox { z-index: 3; pointer-events: none; }
 .hcPar { will-change: transform; }
 /* soft light wash so the headline reads against the sky */
 .hcWordBox { position: absolute; z-index: 2; left: 0; right: 0; top: clamp(24px, 6vh, 70px); text-align: center; perspective: 900px; pointer-events: none; }
 .hcPre { margin: 0 0 0 clamp(24px, 12vw, 260px); text-align: left; font: 600 clamp(18px, 2.4vw, 36px) "Outfit Variable", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
-.hcWord { display: flex; justify-content: center; margin: -0.04em 0 0; font: 800 clamp(96px, 23vw, 400px)/0.9 var(--display); letter-spacing: -0.045em; will-change: transform; }
+.hcWord { display: flex; justify-content: center; margin: -0.04em 0 0; font: 800 var(--hcFs)/0.9 var(--display); letter-spacing: -0.045em; will-change: transform; }
 .hcLetter { display: inline-block; transform-origin: 50% 100%; color: transparent; background: linear-gradient(180deg, var(--gold) 8%, color-mix(in srgb, var(--gold) 60%, var(--bronze)) 95%); -webkit-background-clip: text; background-clip: text; padding-inline: 0.01em; }
 .hcSide { position: absolute; z-index: 4; right: var(--g); top: clamp(14px, 4vh, 40px); width: min(290px, 24vw); margin: 0; font-size: 14px; line-height: 1.6; color: color-mix(in srgb, var(--paper) 88%, transparent); text-align: left; }
 .hcSide b { color: var(--gold); display: block; margin-bottom: 8px; font: 700 15px "Manrope Variable"; }
@@ -44,3 +44,20 @@
 .hc .hcCtas > * { height: 40px; padding: 0 14px; font-size: 12.5px; gap: 7px; }
 .hc .hcCtas svg { width: 14px; height: 14px; }
 @media (max-width: 860px) { .hc .hcCtas > * { height: 40px; padding: 0 12px; } }
+
+/* dark sky behind, but the tower itself stays bright */
+.hcFront img { filter: brightness(1.08) contrast(1.05) saturate(1.05); }
+.hcFront { clip-path: polygon(36.4% 1.9%, 63.7% 1.9%, 63.7% 6.6%, 65.2% 6.6%, 65.2% 100%, 34.8% 100%, 34.8% 6.6%, 36.4% 6.6%); }
+/* roof band: darken the sky seen through the pergola so it matches the sky behind */
+.hcFront::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6.6%; background: rgb(158, 158, 158); mix-blend-mode: multiply; pointer-events: none; }
+
+/* a little smaller tower, anchored to the ground */
+.hcBack { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent), linear-gradient(180deg, transparent, #000 16%); mask-image: linear-gradient(90deg, transparent, #000 32%, #000 68%, transparent), linear-gradient(180deg, transparent, #000 16%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.hcImg { top: auto; bottom: 0; width: calc((max(620px, 100svh - var(--h))) * 1.32); }
+
+/* rotating "Future ___" line under the headline */
+.hcSub { position: relative; z-index: 4; margin: calc(var(--hcFs) * -0.17) 0 0 clamp(24px, 12vw, 260px); text-align: left; display: flex; align-items: baseline; gap: 0.35em; font: 500 clamp(26px, 2.8vw, 46px)/1.1 "Cormorant Garamond", "Outfit Variable", serif; color: var(--paper); pointer-events: none; }
+.hcSub span { opacity: 0.85; }
+.hcSub em { font-style: italic; color: var(--gold); animation: hcSwap 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes hcSwap { from { opacity: 0; transform: translateY(0.6em); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@media (max-width: 860px) { .hcSub { margin-left: 6vw; font-size: 24px; } }

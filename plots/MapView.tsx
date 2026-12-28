@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import {
+  siteHeight,
   plots,
   blocks,
   areaText,
@@ -8,8 +9,8 @@ import {
   type Plot,
   type Point,
   distance,
-} from "./data";
-import { Plate } from "./Plate";
+} from "./viewData";
+import { Plate } from "./TourPlate";
 import type { Controls } from "./PlotTour";
 
 type View = { x: number; y: number; scale: number };
@@ -38,6 +39,16 @@ export default function MapView({
   const dragging = useRef(false);
   const items = block ? byBlock(block) : plots;
   const bounds = frame(plot ? [plot] : items);
+  // Leave room for the western curve beyond the C block's parcel bounds.
+  if (block === "C" && !plot) {
+    bounds.x = 390;
+    bounds.w = 630;
+    bounds.y = 598;
+    bounds.h = 365;
+  }
+  if (plot?.code === "C107" || plot?.code === "C108") {
+    bounds.y += 18;
+  }
   useLayoutEffect(() => {
     const svg = map.current!;
     let w = 0,
@@ -91,20 +102,26 @@ export default function MapView({
             ? plan
               ? 1344
               : 1190
-            : plot && !plan
+            : plot &&
+                (!plan ||
+                  (plot.block === "C" && plot.front === 3) ||
+                  plot.code === "C108")
               ? 312
               : bounds.w * 1.16),
         h /
           (overview
             ? plan
-              ? 756
-              : 695
-            : plot && !plan
+              ? siteHeight
+              : 769
+            : plot &&
+                (!plan ||
+                  (plot.block === "C" && plot.front === 3) ||
+                  plot.code === "C108")
               ? 224
               : bounds.h * 1.38),
       );
       const x = overview ? 672 : bounds.x,
-        y = overview ? (plan ? 378 : 400) : bounds.y;
+        y = overview ? (plan ? siteHeight / 2 : 415) : bounds.y;
       move(x, y, fit, animate);
     }
     function zoom(factor: number, animate = true) {
@@ -142,7 +159,7 @@ export default function MapView({
         const { x, y, scale } = camera.current!;
         move(
           limit(x + (last[0] - next[0]) / scale, 0, 1344),
-          limit(y + (last[1] - next[1]) / scale, 0, 756),
+          limit(y + (last[1] - next[1]) / scale, 0, siteHeight),
           scale,
           false,
         );
@@ -193,7 +210,7 @@ export default function MapView({
           pointerEvents="none"
           fillRule="evenodd"
           d={
-            "M0 0H1344V756H0Z " +
+            `M0 0H1344V${siteHeight}H0Z ` +
             highlight.map((p) => "M" + p.shape.join(" ") + "Z").join(" ")
           }
           fill={plan ? "#22374536" : "#06192387"}

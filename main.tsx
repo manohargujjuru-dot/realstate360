@@ -1,5 +1,6 @@
 import { PlotImage } from "./plots/Plate";
 import CinemaHero from "./hero";
+import Opening from "./intro/Opening";
 import Skyline from "./Skyline";
 import { Launch } from "./tour/Launch";
 import { HeroMedia, Vision, editorialMotion } from "./Motion";
@@ -14,18 +15,19 @@ import {
   Routes,
   Route,
   useLocation,
+  useNavigate,
   useParams,
   useSearchParams,
 } from "react-router-dom";
 import {
   ArrowUpRight,
+  Check,
   ArrowRight,
   ArrowLeft,
   X,
   Menu,
   Plus,
   Minus,
-  ChevronDown,
   ArrowUp,
   LayoutDashboard,
   Mail,
@@ -228,8 +230,13 @@ function Header() {
         <Logo />
         <nav ref={nav}>
           <NavInk nav={nav} pathname={pathname} />
-          {links.map(([to, title]) => (
-            <div key={to}>
+          {links.filter(([to]) => to !== "/contact").map(([to, title]) => (
+            <div
+              key={to}
+              onPointerEnter={() => to === "/projects" && set(true)}
+              onPointerLeave={() => to === "/projects" && set(false)}
+              onFocus={() => to === "/projects" && set(true)}
+            >
               <Link
                 aria-current={
                   pathname === to ||
@@ -244,14 +251,6 @@ function Header() {
               </Link>
               {to === "/projects" && (
                 <>
-                  <button
-                    aria-label="Browse developments"
-                    aria-expanded={open}
-                    ref={trigger}
-                    onClick={() => set(!open)}
-                  >
-                    <ChevronDown size={16} />
-                  </button>
                   {open && (
                     <aside>
                       <Photo id="sky" />
@@ -841,6 +840,9 @@ function Address() {
 function Contact() {
   const [q] = useSearchParams(),
     [draft, set] = useState("");
+  const [sent, setSent] = useState<null | { ref: string; name: string; phone: string; interest: string; about: string }>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
   const [project, setProject] = useState(q.get("name") || ""),
     [interest, setInterest] = useState(q.get("action") || "Enquire Now");
   const home = homes.find((h) => h.slug === q.get("property"));
@@ -863,27 +865,81 @@ function Contact() {
           <Photo id={home?.photos[0] || "terrace"} />
         )}
       </div>
+      {sent ? (
+        <div className="enqDone" role="status" aria-live="polite">
+          <i aria-hidden="true">
+            <Check size={30} strokeWidth={2.4} />
+          </i>
+          <h3>Thank you, {sent.name.split(" ")[0]}!</h3>
+          <p>
+            Your enquiry has been sent to the Avara Builders team. We will call you on <b>+91 {sent.phone}</b> shortly.
+          </p>
+          <dl>
+            <div>
+              <dt>Reference</dt>
+              <dd>#{sent.ref.toUpperCase()}</dd>
+            </div>
+            <div>
+              <dt>You asked about</dt>
+              <dd>{sent.about}</dd>
+            </div>
+            <div>
+              <dt>Interest</dt>
+              <dd>{sent.interest}</dd>
+            </div>
+          </dl>
+          <ol>
+            <li>We have received your details.</li>
+            <li>A sales advisor will contact you, usually within one working day.</li>
+            <li>Together we plan your site visit or 360° tour.</li>
+          </ol>
+          <div className="enqActions">
+            <Btn to="/properties">Browse properties</Btn>
+            <button className="enqAgain" type="button" onClick={() => setSent(null)}>
+              Send another enquiry
+            </button>
+          </div>
+        </div>
+      ) : (
       <form
-        onChange={() => set("")}
-        onSubmit={(e) => {
+        onChange={() => (set(""), setProblem(""))}
+        onSubmit={async (e) => {
           e.preventDefault();
-          const message = Array.from(
-            new FormData(e.currentTarget),
-            ([key, v]) => key + ": " + v,
-          ).join("\n");
-          set(message);
-          const body = encodeURIComponent(message);
-          if (contact.whatsapp)
-            location.href =
-              "https://wa.me/" + contact.whatsapp + "?text=" + body;
-          else if (contact.email)
-            location.href =
-              "mailto:" +
-              contact.email +
-              "?subject=Project%20enquiry&body=" +
-              body;
+          if (busy) return;
+          const form = e.currentTarget;
+          const data = new FormData(form);
+          const field = (k: string) => String(data.get(k) ?? "").trim();
+          const about = field("Property") || field("Project") || "General enquiry";
+          const message = Array.from(data, ([key, v]) => key + ": " + v)
+            .filter((l) => !l.startsWith("company:"))
+            .join("\n");
+          setBusy(true);
+          setProblem("");
+          try {
+            const res = await fetch("/api/public/enquiries", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name: field("Name"), phone: field("Phone"), message, company: field("company") }),
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(out?.error || out?.message || "We could not send your enquiry. Please try again.");
+            setSent({
+              ref: String(out.reference || Date.now().toString(36)),
+              name: field("Name"),
+              phone: field("Phone"),
+              interest: field("Interest") || "Enquire Now",
+              about,
+            });
+            window.scrollTo({ top: 0, behavior: reduced() ? "instant" : "smooth" });
+          } catch (err) {
+            set(message);
+            setProblem(err instanceof Error ? err.message : "We could not send your enquiry. Please try again.");
+          } finally {
+            setBusy(false);
+          }
         }}
       >
+        <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
         <label>
           Full name
           <input
@@ -976,34 +1032,29 @@ function Contact() {
             ].map((a) => ({ value: a, label: a }))}
           />
         </div>
-        <button className="btn">
-          {contact.whatsapp
-            ? "Open WhatsApp"
-            : contact.email
-              ? "Open email"
-              : "Prepare enquiry"}
+        <button className="btn" disabled={busy}>
+          {busy ? "Sending…" : "Send enquiry"}
           <ArrowUpRight />
         </button>
+        {problem && (
+          <p className="enqError" role="alert">
+            {problem}
+          </p>
+        )}
         <p>
-          {!contact.email && !contact.whatsapp
-            ? "Preview mode. You can save your enquiry locally. No message will be sent. "
-            : "Send the draft in your app. "}
-          <Link to="/privacy">Privacy policy</Link>
+          We use your details only to reply to this enquiry. <Link to="/privacy">Privacy policy</Link>
         </p>
-        {draft && (
+        {draft && problem && (
           <div role="status">
-            Unsent draft<pre>{draft}</pre>
-            <a
-              download="enquiry.txt"
-              href={
-                "data:text/plain;charset=utf-8," + encodeURIComponent(draft)
-              }
-            >
-              Save draft
+            Your enquiry was not sent
+            <pre>{draft}</pre>
+            <a download="enquiry.txt" href={"data:text/plain;charset=utf-8," + encodeURIComponent(draft)}>
+              Save a copy
             </a>
           </div>
         )}
       </form>
+      )}
     </section>
   );
 }
@@ -1057,7 +1108,6 @@ function Footer() {
           <Address />
         </div>
       </div>
-      <FooterExtras />
       <div className="between">
         <span>
           © {new Date().getFullYear()} Avara Builders · Concept projects and
@@ -1153,10 +1203,10 @@ function App() {
             path="/"
             element={
               <>
+                <Opening />
                 <Hero />
                 <Story />
                 <Ribbon items={[...projects.map((p) => p.name), city, "Concept homes", "360° virtual tours", "Plot-by-plot site views", "Walk every room before you visit"]} />
-                <AboutBento />
                 <SavedStrip />
                 <Portfolio home />
                 <WhyTour />
@@ -1218,14 +1268,23 @@ const PlotTour = React.lazy(() => import("./plots/PlotTour"));
 const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
 import { MotionRoot } from "./crm/motion";
-import SiteFx, { FooterExtras, GoldDust, NavInk, Ribbon } from "./sitefx";
-import { AboutBento, BigCta, EmiCalculator, WhyTour } from "./reel";
+import SiteFx, { GoldDust, NavInk, Ribbon } from "./sitefx";
+import { BigCta, EmiCalculator, WhyTour } from "./reel";
 // One shell around every route.
+const ChatbotWidget = React.lazy(() => import("./chatbot/frontend/ChatbotWidget"));
 function Shell() {
+  const loc = useLocation();
+  const navigate = useNavigate();
   return (
     <MotionRoot>
       <Outlet />
       <SiteFx />
+      {/* the AI property guide: every public page and tour, never inside the CRM */}
+      {!loc.pathname.startsWith("/crm") && (
+        <React.Suspense fallback={null}>
+          <ChatbotWidget routePath={loc.pathname} onNavigate={(to: string) => navigate(to)} />
+        </React.Suspense>
+      )}
     </MotionRoot>
   );
 }

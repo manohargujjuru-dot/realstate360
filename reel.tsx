@@ -25,67 +25,6 @@ function Count({ to }: { to: number }) {
   return <span ref={ref}>{to.toLocaleString("en-IN")}</span>;
 }
 
-/** "Helping you find a home…" with an overlapping accent card and live counters. */
-export function AboutBento() {
-  const apartments = towers.length * levels.length * units.length;
-  const stats: [number, string, string][] = [
-    [plots.length, "Residential plots", "/tour/plots"],
-    [community.length, "Independent villas", "/tour/sunset-community"],
-    [apartments, "Apartment homes", "/tour/horizon"],
-    [towers.length, "Towers", "/tour/horizon"],
-  ];
-  return (
-    <section className="pad rlAbout" aria-labelledby="rlAboutTitle">
-      <h2 id="rlAboutTitle">
-        Helping you <strong>find a home</strong>
-        <br />
-        <span>that elevates your life</span>
-      </h2>
-      <div className="rlBento">
-        <div className="rlBadge">
-          <b>
-            <Count to={projects.length} />
-          </b>
-          <span>developments in {city}</span>
-        </div>
-        <figure className="rlPhoto">
-          <img src="./facade.webp" srcSet="./facade-sm.webp 820w, ./facade.webp 1536w" sizes="(max-width:960px) 90vw, 34vw" alt="The Horizon facade at dusk" loading="lazy" />
-          <Link className="rlAccent" to="/properties">
-            <small>Concept homes</small>
-            <p>
-              Made <strong>remarkably simple.</strong>
-            </p>
-            <i aria-hidden="true">
-              <ArrowUpRight size={16} />
-            </i>
-          </Link>
-        </figure>
-        <div className="rlNote left">
-          <h3>Matches that fit</h3>
-          <p>Filter by home type and development, then walk the exact plot or apartment in 360° before you plan a visit.</p>
-        </div>
-        <div className="rlNote right">
-          <h3>Guidance at every step</h3>
-          <p>From first search to site visit, our team keeps it simple.</p>
-        </div>
-      </div>
-      <ul className="rlStats">
-        {stats.map(([n, label, to]) => (
-          <li key={label}>
-            <b>
-              <Count to={n} />
-            </b>
-            <Link to={to}>
-              {label} <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="rlFoot">Concept figures from the current project plans · availability is unconfirmed.</p>
-    </section>
-  );
-}
-
 /** Three dark cards on a gold block – real reasons, no invented reviews. */
 export function WhyTour() {
   const cards = [

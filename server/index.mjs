@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { createApp } from "./app.mjs";
 import { migrate } from "./migrate.mjs";
+import { syncChatbotKnowledge, startSyncScheduler } from "../chatbot/backend/chatbot/sync.mjs";
 
 const port = Number(process.env.PORT || 4000);
 const admin = await migrate({ log: () => {} });
@@ -14,6 +15,8 @@ if (admin)
       (admin.generated ? `  password: ${admin.password}  (shown once)` : ""),
   );
 const app = createApp();
+await syncChatbotKnowledge({ reason: "startup" }).catch((e) => console.warn("[chatbot-sync] startup:", e.message));
+startSyncScheduler();
 // Optionally serve the built site too (npm run build, then run this server).
 const dist = path.join(
   path.dirname(fileURLToPath(import.meta.url)),

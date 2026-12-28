@@ -163,6 +163,7 @@ function useSmartHeader(on: boolean, pathname: string) {
       if (navigator.webdriver) return; // automated browsers click the header directly
       const y = scrollY, dy = y - last;
       last = y;
+      if (document.documentElement.dataset.holdNav) return head.classList.remove("navHide"); // after "Skip intro"
       const keyboardHere = !!head.querySelector(":focus-visible") && Math.abs(y - focusY) < 160;
       const pinned = keyboardHere || !!head.querySelector("aside") || !!document.querySelector("dialog[open]");
       if (y < 160 || dy < -6 || pinned) head.classList.remove("navHide");

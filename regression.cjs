@@ -21,6 +21,10 @@ const { chromium } = require("playwright"),
         if (r.status() >= 400) errors.push(r.url());
       });
       p.setDefaultTimeout(45000);
+      // No backend runs under the static preview: answer the AI guide's status call.
+      await p.route("**/api/public/chatbot/**", (r) =>
+        r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, available: true, knowledgeVersion: 1 }) }),
+      );
       const base = "http://127.0.0.1:4263/#/";
       await p.emulateMedia({ reducedMotion: "reduce" });
       await p.goto(base);
@@ -66,7 +70,7 @@ const { chromium } = require("playwright"),
           .getAttribute("aria-expanded"),
         "true",
       );
-      await click("nav button");
+      await p.hover('nav a[href="#/projects"]');
       await click('aside a[href*="status"]');
       await click(".choices button:last-child");
       // The Concept filter no longer lists The Meadows first; open it directly.
@@ -79,11 +83,17 @@ const { chromium } = require("playwright"),
         "Request Brochure",
       );
       await click("form button.btn");
-      assert.equal(await p.locator("pre").count(), 0);
+      assert.equal(await p.locator(".enqDone").count(), 0);
+      // The enquiry API is mocked: the test never writes to a real database.
+      await p.route("**/api/public/enquiries", (r) =>
+        r.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, reference: "abc12345" }) }),
+      );
       await p.fill("input[name=Name]", "Test");
       await p.fill("input[name=Phone]", "9876543210");
       await click("form button.btn");
-      assert.match(await p.innerText("pre"), /Meadows/);
+      await p.locator(".enqDone").waitFor();
+      assert.match(await p.innerText(".enqDone"), /Meadows/);
+      assert.match(await p.innerText(".enqDone"), /ABC12345/);
       await click('nav a[href="#/gallery"]');
       await click(".tabs button:nth-child(2)");
       assert.ok((await p.locator(".folio-grid button").count()) >= 2);
@@ -114,7 +124,6 @@ const { chromium } = require("playwright"),
       for (let path of [
         "about",
         "legacy",
-        "contact",
         "gallery",
         "projects",
         "",

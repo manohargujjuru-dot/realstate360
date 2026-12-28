@@ -61,10 +61,18 @@ const marqueeItems = [
   "Visakhapatnam",
 ];
 
-const manifestoWords =
-  "In Visakhapatnam, a home should do more than shelter you from the weather. It should welcome the morning breeze, soften the afternoon glare, and turn every walk to your door into a quiet pause.".split(
-    " ",
-  );
+const EM_WORDS = new Set(["morning", "breeze", "afternoon", "glare", "quiet", "pause"]);
+const manifestoWords = "In Visakhapatnam, a home should do more than shelter you from the weather. It should welcome the morning breeze, soften the afternoon glare, and turn every walk to your door into a quiet pause."
+  .split(" ")
+  .map((raw) => {
+    const m = raw.match(/^(.*?)([,.]*)$/)!;
+    return { word: m[1], tail: m[2], em: EM_WORDS.has(m[1].toLowerCase()) };
+  });
+const manifestoPoints: [string, string, string][] = [
+  ["01", "Morning Breeze", "Cross-ventilated plans shaped for coastal airflow and open terraces."],
+  ["02", "Softened Glare", "Deep balcony overhangs, bronze fins, and terracotta screens filter harsh sun."],
+  ["03", "Quiet Pause", "Shaded courtyard walks and planted thresholds frame every arrival home."],
+];
 
 const pillars = [
   {
@@ -773,39 +781,6 @@ export default function AboutPage() {
         },
       );
 
-      // Marquee scroll velocity nudge
-      const marqueeTrack = q(".ab-marqueeTrack")[0];
-      if (marqueeTrack) {
-        const loop = gsap.to(marqueeTrack, {
-          xPercent: -50,
-          duration: 30,
-          ease: "none",
-          repeat: -1,
-        });
-        marqueeTrack.addEventListener("pointerenter", () => loop.pause());
-        marqueeTrack.addEventListener("pointerleave", () => loop.play());
-        ScrollTrigger.create({
-          trigger: q(".ab-manifesto")[0],
-          start: "top bottom",
-          end: "bottom top",
-          onUpdate: (self) => {
-            const v = Math.abs(self.getVelocity());
-            const boost = Math.min(3.5, 1 + v / 700);
-            gsap.to(loop, {
-              timeScale: self.direction >= 0 ? boost : -boost * 0.7,
-              duration: 0.25,
-              overwrite: true,
-              onComplete: () => {
-                gsap.to(loop, {
-                  timeScale: 1,
-                  duration: 0.9,
-                  overwrite: "auto",
-                });
-              },
-            });
-          },
-        });
-      }
 
       // 4. Story split reveal + parallax plaque
       gsap.fromTo(
@@ -1173,14 +1148,31 @@ export default function AboutPage() {
         </div>
 
         <div className="ab-manifestoInner">
-          <small>Design Philosophy</small>
-          <p className="ab-manifestoQuote">
-            {manifestoWords.map((word, idx) => (
-              <span key={idx} className="ab-word">
-                {word}{" "}
-              </span>
+          <div className="ab-manLeft">
+            <small>Design Philosophy · Visakhapatnam</small>
+            <blockquote className="ab-manQuote">
+              <p className="ab-manifestoQuote">
+                {manifestoWords.map(({ word, tail, em }, idx) => (
+                  <span key={idx} className="ab-word">
+                    {em ? <em>{word}</em> : word}
+                    {tail}{" "}
+                  </span>
+                ))}
+              </p>
+            </blockquote>
+            <cite>Coastal climate response · Bay of Bengal, Andhra Pradesh</cite>
+          </div>
+          <ol className="ab-manList">
+            {manifestoPoints.map(([n, t, d]) => (
+              <li key={n}>
+                <span>{n}</span>
+                <div>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </div>
+              </li>
             ))}
-          </p>
+          </ol>
         </div>
       </section>
 

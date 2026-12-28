@@ -19,6 +19,10 @@ const { chromium } = require("playwright"),
       });
     try {
       p.setDefaultTimeout(5500);
+      // No backend runs under the static preview: answer the AI guide's status call.
+      await p.route("**/api/public/chatbot/**", (r) =>
+        r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, available: true, knowledgeVersion: 1 }) }),
+      );
       let issues = [];
       p.on("pageerror", (e) => issues.push(e.message));
       p.on("console", (e) => {
@@ -110,11 +114,16 @@ const { chromium } = require("playwright"),
       assert.equal(await p.inputValue("[name=Property]"), "The Sunset Home");
       await p.fill("[name=Name]", "Test");
       await p.fill("[name=Phone]", "9876543210");
+      // The enquiry API is mocked: the test never writes to a real database.
+      let sentBody = "";
+      await p.route("**/api/public/enquiries", (r) => {
+        sentBody = r.request().postData() || "";
+        return r.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, reference: "abc12345" }) });
+      });
       await click("form button.btn");
-      assert.match(
-        await p.innerText("pre"),
-        /Property: The Sunset Home\nProject: IndoHouse/,
-      );
+      await p.locator(".enqDone").waitFor();
+      assert.match(await p.innerText(".enqDone"), /The Sunset Home/);
+      assert.match(sentBody, /Property: The Sunset Home\\nProject: IndoHouse/);
       await p.setViewportSize({ width: 360, height: 800 });
       await click(".mobile");
       await click('.mobileMenu a[href="#/properties"]');
