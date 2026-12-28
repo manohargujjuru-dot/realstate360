@@ -322,11 +322,49 @@ function Palette() {
   );
 }
 
+/** Colours the strip behind the nav to match whatever dark page section sits directly under it. */
+function useNavBand(on: boolean, pathname: string) {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!on) return void root.style.removeProperty("--band");
+    const parse = (c: string) => {
+      const m = c.match(/rgba?\(([^)]+)\)/);
+      if (!m) return null;
+      const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+      return { r, g, b, a };
+    };
+    const sample = () => {
+      const h = parseFloat(getComputedStyle(root).getPropertyValue("--h")) || 90;
+      const list = document.elementsFromPoint(Math.round(innerWidth * 0.5), Math.round(h + 6)).filter((e) => !e.closest("header, dialog, .fxPal"));
+      let found: { r: number; g: number; b: number } | null = null;
+      for (const el of list) {
+        const cs = getComputedStyle(el);
+        let c = parse(cs.backgroundColor);
+        if ((!c || c.a < 0.6) && cs.backgroundImage !== "none") c = parse(cs.backgroundImage);
+        if (c && c.a >= 0.6) {
+          found = c;
+          break;
+        }
+      }
+      const dark = found && (0.299 * found.r + 0.587 * found.g + 0.114 * found.b) / 255 < 0.35;
+      if (found && dark) root.style.setProperty("--band", `rgb(${found.r} ${found.g} ${found.b})`);
+      else root.style.removeProperty("--band");
+    };
+    const timers = [60, 350, 900, 1800].map((t) => setTimeout(sample, t));
+    addEventListener("resize", sample);
+    return () => {
+      timers.forEach(clearTimeout);
+      removeEventListener("resize", sample);
+    };
+  }, [on, pathname]);
+}
+
 export default function SiteFx() {
   const { pathname } = useLocation();
   const site = !/^\/(tour|crm)/.test(pathname);
   useEngine(site ? pathname : "__off__");
   useSmartHeader(site, pathname);
+  useNavBand(site, pathname);
   if (!site) return null;
   return (
     <>

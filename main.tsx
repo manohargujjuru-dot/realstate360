@@ -1,4 +1,5 @@
 import { PlotImage } from "./plots/Plate";
+import CinemaHero from "./hero";
 import Skyline from "./Skyline";
 import { Launch } from "./tour/Launch";
 import { HeroMedia, Vision, editorialMotion } from "./Motion";
@@ -358,121 +359,8 @@ function Arrows({ step }: { step: (n: number) => void }) {
     </div>
   );
 }
-let introduced = false;
 function Hero() {
-  const slides = [
-    ["tower", "The Horizon", "horizon"],
-    ["meadows", "The Meadows", "plots"],
-    ["sunset-villa-01", "IndoHouse", "indohouse"],
-  ];
-  const [i, set] = useState(0),
-    [photo, label, id] = slides[i],
-    step = (n: number) => set((v) => (v + n + slides.length) % slides.length);
-  const { handlers: auto } = useAutoplay(slides.length, step, i);
-  const ref = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const mm = gsap.matchMedia();
-    mm.add(
-      "(prefers-reduced-motion: no-preference)",
-      () => {
-        if (introduced) return;
-        introduced = true;
-        gsap
-          .timeline({ defaults: { ease: "power3.out" } })
-          .from(
-            ".frame .settle",
-            { scale: 1.04, opacity: 0.72, duration: 1.55 },
-            0,
-          )
-          .from(
-            document.querySelector("header"),
-            { opacity: 0.1, y: -9, duration: 0.67 },
-            0.09,
-          )
-          .from(
-            "h1 span",
-            { yPercent: 108, duration: 0.76, stagger: 0.085 },
-            0.31,
-          )
-          .from(".intro p", { y: 12, opacity: 0, duration: 0.54 }, 0.69)
-          .from(
-            ".intro .row,.caption",
-            { y: 10, opacity: 0, duration: 0.49 },
-            0.88,
-          );
-      },
-      ref,
-    );
-    mm.add(
-      "(min-width: 961px) and (prefers-reduced-motion:no-preference)",
-      () => {
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: ref.current,
-              start: "top top",
-              end: "bottom 24%",
-              scrub: 0.35,
-            },
-          })
-          .to(".intro", { opacity: 0, y: -24, duration: 0.33 }, 0)
-          .to(".frame", { left: 0, ease: "power2.inOut", duration: 1 }, 0.09);
-      },
-      ref,
-    );
-    return () => mm.revert();
-  }, []);
-  return (
-    <section ref={ref} className="hero">
-      <Skyline />
-      <GoldDust />
-      <div className="intro">
-        <small>Visakhapatnam, India</small>
-        <h1>
-          {["A quieter", "way to live", "by the coast."].map((t) => (
-            <div key={t}>
-              <span>{t}</span>
-            </div>
-          ))}
-        </h1>
-        <p>
-          Explore homes and plots planned around natural light, shaded gardens
-          and the sea breeze.
-        </p>
-        <div className="row">
-          <Btn to="/properties">Find a home</Btn>
-          <Launch project={id} className="heroTour" />
-        </div>
-      </div>
-      <div className="frame" {...useSwipe(step)} {...auto}>
-        <div className="settle">
-          <div className="reveal" key={i}>
-            <HeroMedia first={i === 0}>
-              {i === 0 ? (
-                <img
-                  src="./tower.webp"
-                  srcSet="./tower-sm.webp 820w, ./tower.webp 1254w"
-                  sizes="(max-width:960px) 100vw, 58vw"
-                  fetchPriority="high"
-                  alt="Concept view of landscaped residential towers at dusk"
-                />
-              ) : (
-                <Photo id={photo} priority />
-              )}
-            </HeroMedia>
-          </div>
-        </div>
-        <div className="caption between">
-          <div aria-live="polite">
-            <Link to={"/projects/" + id}>
-              {label} <ArrowUpRight size={18} />
-            </Link>
-            <span>Concept view</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  return <CinemaHero Btn={Btn} />;
 }
 function Story() {
   const about = useLocation().pathname === "/about";

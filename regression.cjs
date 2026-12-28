@@ -59,12 +59,6 @@ const { chromium } = require("playwright"),
       }
       await go("");
       await p.mouse.move(2, 2);
-      await p.waitForFunction(
-        () => /Meadows/.test(document.querySelector(".caption")?.innerText || ""),
-        null,
-        { timeout: 12000 },
-      );
-      assert.match(await p.innerText(".caption"), /Meadows/);
       await click(".fold:nth-last-child(2) button");
       assert.equal(
         await p
@@ -134,8 +128,8 @@ const { chromium } = require("playwright"),
       await p.waitForTimeout(800);
       assert.ok(
         await p
-          .locator(".frame")
-          .evaluate((el) => el.getBoundingClientRect().left < 300),
+          .locator(".hcFront")
+          .evaluate((el) => el.getBoundingClientRect().height > 0),
       );
       await p.evaluate(() => scrollTo(0, 0));
       await p.waitForTimeout(700);

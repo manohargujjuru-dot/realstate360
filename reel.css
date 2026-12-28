@@ -235,3 +235,128 @@ footer .fxClock i, .fxLive i { background: var(--accent); }
 header .navInk { background: linear-gradient(90deg, var(--gold), var(--accent)); }
 .textlink:hover, .textlink:hover svg { color: var(--accent); }
 ::selection { background: color-mix(in srgb, var(--accent) 35%, white); color: var(--navy); }
+
+/* ===== Apple-style floating capsule navigation ===== */
+header:has(> nav) { inset: 10px 0 auto; margin-inline: auto; width: min(1240px, calc(100% - 2 * clamp(12px, 2.4vw, 40px))); height: 62px; padding: 0 9px 0 22px; gap: 16px; border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 0; background: color-mix(in srgb, var(--navy) 94%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 10px 40px color-mix(in srgb, var(--navy) 38%, transparent), inset 0 1px 0 color-mix(in srgb, white 12%, transparent); }
+header.compact:has(> nav) { height: 56px; background: color-mix(in srgb, var(--navy) 78%, transparent); }
+header.navHide:has(> nav) { translate: 0 -160%; }
+header:has(> nav) .logo { font-size: 20px; }
+header:has(> nav) .logo svg { width: 34px; }
+header:has(> nav) .logo small { font-size: 7.5px; margin-top: 3px; }
+header:has(> nav) nav { gap: 2px; font-size: 13.5px; }
+header nav > div > a { position: relative; z-index: 1; padding: 9px 15px; border-radius: 999px; transition: color 0.2s; }
+header nav > div > button { position: relative; z-index: 1; margin-left: -8px; }
+header nav > div > a:hover, header nav > div > a[aria-current] { color: var(--paper); }
+header .navInk { top: calc(50% - 18px); bottom: auto; height: 36px; border-radius: 999px; z-index: 0; background: color-mix(in srgb, var(--paper) 15%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, white 14%, transparent); transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), width 0.35s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s; }
+header .navSearch { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; background: color-mix(in srgb, var(--paper) 10%, transparent); border-color: transparent; }
+header > .btn { border-radius: 999px; padding: 0 20px; height: 42px; font-size: 13.5px; }
+header > .btn svg { width: 15px; }
+header:has(> nav) aside { border-radius: 22px; top: calc(100% + 14px); }
+@media (max-width: 960px) { header:has(> nav) { height: 56px; padding: 0 8px 0 16px; width: calc(100% - 24px); } }
+
+
+/* ===== Square floating nav bar with underline indicator (no capsule) ===== */
+main { background: linear-gradient(var(--navy), var(--navy)) 0 0 / 100% var(--h) no-repeat; }
+header:has(> nav) { border-radius: 0; background: var(--navy); border-color: color-mix(in srgb, var(--gold) 30%, transparent); box-shadow: 0 6px 24px color-mix(in srgb, #000 30%, transparent); }
+header nav > div > a { border-radius: 0; padding: 9px 14px; }
+header nav > div > a:hover, header nav > div > a[aria-current] { color: var(--gold); }
+header .navInk { top: auto; bottom: 4px; height: 2px; border-radius: 0; background: linear-gradient(90deg, var(--gold), var(--accent)); box-shadow: none; z-index: 1; transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), width 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s; }
+header .navSearch { border-radius: 0; background: transparent; border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); }
+header > .btn { border-radius: 0; }
+header:has(> nav) aside { border-radius: 0; }
+
+/* ===== Reference-style nav: logo | glass link group | actions; underline indicator inside ===== */
+header:has(> nav) { inset: 0 0 auto; width: 100%; margin: 0; height: var(--h); padding: 0 var(--g); border: 0; background: var(--navy); box-shadow: none; }
+header.compact:has(> nav) { height: 72px; background: color-mix(in srgb, var(--navy) 88%, transparent); }
+header:has(> nav) nav { position: relative; gap: 2px; padding: 5px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--paper) 28%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 14%, transparent), color-mix(in srgb, var(--paper) 5%, transparent)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 color-mix(in srgb, white 16%, transparent); }
+header:has(> nav) .navSearch, header:has(> nav) > .btn { border-radius: 999px; }
+header:has(> nav) .navSearch { background: transparent; border: 1px solid color-mix(in srgb, var(--paper) 28%, transparent); }
+header .navInk { bottom: 3px; }
+
+/* ===== Transparent nav: no underline, square search, plain Enquire link ===== */
+header:has(> nav), header.compact:has(> nav) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+header.compact:has(> nav) { background: color-mix(in srgb, var(--navy) 55%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+header .navInk { display: none; }
+header nav > div > a:hover, header nav > div > a[aria-current] { color: var(--gold); }
+header:has(> nav) .navSearch { border-radius: 0; }
+header:has(> nav) > .btn { background: none !important; border: 0 !important; box-shadow: none !important; height: auto; padding: 8px 4px; border-radius: 0; color: var(--paper); font-weight: 650; }
+header:has(> nav) > .btn:hover { color: var(--gold); }
+main:has(.hero.hc) { background: none; }
+.hero.hc { margin-top: calc(var(--h) * -1); height: max(680px, 100svh); }
+.hero.hc .hcWordBox { top: calc(var(--h) + clamp(14px, 4vh, 50px)); }
+.hero.hc .hcSide { top: calc(var(--h) + clamp(6px, 2vh, 24px)); }
+.hero.hc .hcImg { top: var(--h); }
+
+/* search sits right beside the link group */
+header:has(> nav) { justify-content: flex-start; }
+header:has(> nav) nav { margin-left: auto; }
+header:has(> nav) .navSearch { margin-left: 10px; margin-right: auto; }
+
+/* link group + search share one attached border */
+header:has(> nav) nav { margin-left: auto; border-right: 0; border-radius: 999px 0 0 999px; padding-right: 4px; }
+header:has(> nav) .navSearch { margin-left: 0; margin-right: auto; width: 44px; height: auto; align-self: stretch; max-height: 52px; border-radius: 0 999px 999px 0; border: 1px solid color-mix(in srgb, var(--paper) 28%, transparent); border-left: 1px solid color-mix(in srgb, var(--paper) 18%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 14%, transparent), color-mix(in srgb, var(--paper) 5%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, white 16%, transparent); }
+header:has(> nav) .navSearch svg { margin-left: -4px; }
+
+/* attached unit, final: same height, shared edge */
+header:has(> nav) nav { box-sizing: border-box; height: 52px; padding: 0 6px 0 10px; border-right: 0; border-radius: 999px 0 0 999px; align-items: center; }
+header:has(> nav) .navSearch { box-sizing: border-box; align-self: center; width: 50px; height: 52px; max-height: none; margin-left: 0; padding: 0 6px 0 0; border-radius: 0 999px 999px 0; border: 1px solid color-mix(in srgb, var(--paper) 28%, transparent); border-left: 0; display: inline-flex; align-items: center; justify-content: center; }
+header:has(> nav) .navSearch svg { margin: 0; }
+header:has(> nav) .navSearch { margin-left: -16px; }
+
+/* a little less dark overall */
+:root { --navy: #112c3f; --ocean: #183a50; --blue: #22627a; }
+
+/* softer hover shading on cards and buttons */
+.homeCard:hover, .crm .card:hover { box-shadow: 0 8px 20px color-mix(in srgb, var(--navy) 10%, transparent); }
+.rlWhyGrid article:hover { box-shadow: 0 10px 24px color-mix(in srgb, var(--navy) 18%, transparent); }
+
+/* footer: roomier columns and easier-to-read links */
+footer .foot { grid-template-columns: 1.3fr 1fr 1fr 1.3fr; gap: clamp(28px, 4vw, 72px); padding-block: clamp(26px, 3vw, 42px); }
+footer h4 { margin-bottom: 18px; font-size: 12px; letter-spacing: 0.2em; }
+footer .foot > div > a:not(.logo), footer .foot > div > p { font-size: 15.5px; line-height: 1.4; }
+footer .foot > div > a:not(.logo) { padding: 7px 0; }
+footer .foot > div:nth-child(2) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-content: start; }
+footer .foot > div:nth-child(2) > h4 { grid-column: 1 / -1; }
+footer .foot > div > p { max-width: 34ch; margin-top: 14px; color: color-mix(in srgb, var(--paper) 78%, transparent); }
+.address .addrRow { margin-bottom: 14px; font-size: 15px; }
+@media (max-width: 960px) { footer .foot > div:nth-child(2) { grid-template-columns: 1fr 1fr; } }
+
+/* nav strip takes the colour of the page section under it */
+main { background: linear-gradient(var(--band, var(--navy)), var(--band, var(--navy))) 0 0 / 100% var(--h) no-repeat; }
+main:has(.hero.hc) { background: none; }
+header.compact:has(> nav) { background: color-mix(in srgb, var(--band, var(--navy)) 80%, transparent); }
+
+/* About and Legacy have gradient heroes: let them run right up under the transparent nav */
+main > .ab-page { margin-top: calc(var(--h) * -1); }
+.ab-hero { padding-top: calc(var(--h) + clamp(38px, 4.2vw, 68px)); min-height: clamp(640px, 100svh, 900px); }
+main > .avLegacy { margin-top: calc(var(--h) * -1); padding-top: var(--h); }
+.ab-hero { padding-top: calc(var(--h) + clamp(64px, 6vw, 96px)); }
+
+/* Properties & featured cards: medium size, calmer spacing */
+.homeGrid:not(.asList) { grid-template-columns: repeat(auto-fit, minmax(280px, 440px)); gap: clamp(22px, 2.4vw, 40px); }
+main .homeGrid { gap: clamp(22px, 2.4vw, 40px); }
+.homeCard { padding: 14px; }
+.homeCard .cardImage { aspect-ratio: 1.7; max-height: 300px; }
+.homeCard .cardCopy { padding: 18px 8px 8px; }
+.homeCard .cardCopy h3 { font-size: clamp(26px, 2vw, 32px); line-height: 1.15; margin-bottom: 10px; }
+.homeCard .cardCopy p, .homeCard .cardCopy span { font-size: 15px; }
+.homeCard .cardMeta span { font-size: 12.5px; padding: 5px 12px; }
+.homeCard .cardLinks { margin-top: 18px; padding-top: 18px; gap: 12px; }
+.homeCard .cardLinks a { padding: 12px 20px; font-size: 14px; }
+.catalog { padding-top: 0 !important; padding-bottom: clamp(40px, 5vw, 72px); }
+.catalogLead { margin-bottom: clamp(26px, 3vw, 40px); }
+.catalog .filters { margin-bottom: clamp(24px, 2.6vw, 36px); }
+.catalog > div:has(+ .homeGrid), .catalog .between:has(+ .homeGrid) { margin-bottom: clamp(20px, 2.4vw, 34px); }
+
+/* exactly three cards per row on desktop */
+.homeGrid:not(.asList) { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1380px; margin-inline: auto; }
+@media (max-width: 1000px) { .homeGrid:not(.asList) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .homeGrid:not(.asList) { grid-template-columns: minmax(0, 1fr); } }
+
+/* no scroll line: hide the top progress bar and the header's hairline */
+.fxProgress { display: none !important; }
+header, header.compact, header:has(> nav), header.compact:has(> nav) { border-bottom: 0 !important; }
+header:has(> nav) .navSearch { box-shadow: none; }
+header:has(> nav) .navSearch { background: none; }
+header:has(> nav) nav { background: color-mix(in srgb, var(--paper) 7%, transparent); box-shadow: none; } header:has(> nav) .navSearch { background: color-mix(in srgb, var(--paper) 7%, transparent); }
+header:has(> nav) nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
