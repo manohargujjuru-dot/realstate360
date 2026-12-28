@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CalendarCheck, Flame, IndianRupee, Users, Wallet } from "lucide-react";
 import { dt, get, inr, ago, STATUS_COLORS, type Row } from "../api";
 import {
   Badge,
@@ -6,8 +7,7 @@ import {
   Donut,
   Empty,
   ErrorBox,
-  PageHead,
-  Spinner,
+    Spinner,
   Stat,
   useLoad,
 } from "../ui";
@@ -23,21 +23,56 @@ export default function Dashboard() {
   const maxSale = Math.max(1, ...d.projectSales.map((p: Row) => p.value));
   return (
     <div>
-      <PageHead
-        title={`Welcome, ${user.name.split(" ")[0]}`}
-        sub={
-          k
-            ? "Live numbers from your leads, inventory and payments"
-            : "Inventory overview"
-        }
-      ></PageHead>
+      <section className="dashHero">
+        <div>
+          <small>{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}</small>
+          <h1>Welcome back, {user.name.split(" ")[0]}</h1>
+          <p>{k ? "Live numbers from your leads, inventory and payments." : "Inventory overview."}</p>
+        </div>
+        <div className="dashQuick">
+          {k && <Link to="/crm/leads">Leads</Link>}
+          <Link to="/crm/plots">Plots</Link>
+          {k && <Link to="/crm/visits">Visits</Link>}
+          {k && <Link to="/crm/followups">Follow-ups</Link>}
+        </div>
+      </section>
+      {k && (
+        <div className="dashKpis">
+          <div className="dashKpi">
+            <i><Users size={18} /></i>
+            <small>Total leads</small>
+            <b>{k.total}</b>
+            <em>{k.new_leads} new this week</em>
+          </div>
+          <div className="dashKpi hot">
+            <i><Flame size={18} /></i>
+            <small>Hot leads</small>
+            <b>{k.hot}</b>
+            <em>{k.qualified} qualified</em>
+          </div>
+          <div className="dashKpi teal">
+            <i><IndianRupee size={18} /></i>
+            <small>Pipeline value</small>
+            <b>{inr(k.pipeline_value)}</b>
+            <em>{k.bookings} bookings</em>
+          </div>
+          <div className="dashKpi good">
+            <i><Wallet size={18} /></i>
+            <small>Revenue collected</small>
+            <b>{inr(k.revenue)}</b>
+            <em>{k.conversion}% conversion</em>
+          </div>
+          <div className="dashKpi warn">
+            <i><CalendarCheck size={18} /></i>
+            <small>Today</small>
+            <b>{k.visits_today}</b>
+            <em>visits · {k.overdue_followups || 0} overdue follow-ups</em>
+          </div>
+        </div>
+      )}
       <div className="crmStats">
         {k && (
           <>
-            <Stat label="Total leads" value={k.total} />
-            <Stat label="New (7 days)" value={k.new_leads} />
-            <Stat label="Hot leads" value={k.hot} tone="bad" />
-            <Stat label="Qualified" value={k.qualified} />
           </>
         )}
         <Stat label="Active projects" value={inv.active_projects} />
@@ -54,7 +89,6 @@ export default function Dashboard() {
         {k && (
           <>
             <Stat label="Bookings" value={k.bookings} />
-            <Stat label="Visits today" value={k.visits_today} />
             <Stat
               label="Pending follow-ups"
               value={k.pending_followups}
@@ -64,13 +98,6 @@ export default function Dashboard() {
                   : undefined
               }
               tone={k.overdue_followups ? "warn" : undefined}
-            />
-            <Stat label="Pipeline value" value={inr(k.pipeline_value)} />
-            <Stat
-              label="Revenue collected"
-              value={inr(k.revenue)}
-              tone="good"
-              sub={`${k.conversion}% conversion`}
             />
           </>
         )}
@@ -91,7 +118,7 @@ export default function Dashboard() {
             <h2>Booking trend</h2>
             <p className="crmLegend">
               <span>
-                <i style={{ background: "#4ade80" }} />
+                <i style={{ background: "var(--accent)" }} />
                 Bookings
               </span>
             </p>
@@ -100,7 +127,7 @@ export default function Dashboard() {
                 label: m.month,
                 bookings: m.bookings,
               }))}
-              series={[{ key: "bookings", color: "#4ade80", name: "Bookings" }]}
+              series={[{ key: "bookings", color: "var(--accent)", name: "Bookings" }]}
             />
           </section>
         </div>

@@ -1276,6 +1276,7 @@ function App() {
                   <Btn to="/projects">Explore Our Developments</Btn>
                 </Vision>
                 <Collection />
+                <EmiCalculator />
                 <Life />
                 <Approach />
                 <Legacy />
@@ -1330,7 +1331,7 @@ const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
 import { MotionRoot } from "./crm/motion";
 import SiteFx, { FooterExtras, GoldDust, NavInk, Ribbon } from "./sitefx";
-import { AboutBento, BigCta, WhyTour } from "./reel";
+import { AboutBento, BigCta, EmiCalculator, WhyTour } from "./reel";
 // One shell around every route.
 function Shell() {
   return (
