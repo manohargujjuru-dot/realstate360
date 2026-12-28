@@ -1,26 +1,4 @@
 /* Reel-inspired home sections. Theme colours only (navy, ocean, gold, bronze, paper, stone). */
-/* ---- floating search panel (overlaps the hero's lower edge) ---- */
-.rlSearchWrap { position: relative; z-index: 8; margin-top: -46px; padding: 0 var(--g); display: flex; justify-content: center; pointer-events: none; }
-.rlSearch { pointer-events: auto; width: min(980px, 100%); display: grid; grid-template-columns: 1fr 1fr 1.15fr auto; align-items: center; gap: clamp(8px, 1.6vw, 22px); padding: 10px 12px 10px clamp(18px, 2.4vw, 34px); border-radius: 22px; color: var(--paper); background: var(--navy); border: 8px solid var(--paper); box-shadow: 0 26px 60px color-mix(in srgb, var(--navy) 38%, transparent); box-sizing: content-box; width: min(940px, calc(100% - 16px)); }
-.rlSearch label { display: grid; gap: 4px; min-width: 0; padding: 6px 0; border-right: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); padding-right: clamp(8px, 1.4vw, 20px); }
-.rlSearch label:nth-of-type(3) { border-right: 0; }
-.rlSearch span { font: 700 10.5px/1 "Manrope Variable", sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
-.rlSearch select, .rlSearch input { width: 100%; min-width: 0; height: 30px; padding: 0; border: 0; border-radius: 0; color: var(--paper); background: transparent; font: 500 15px "Manrope Variable", sans-serif; text-overflow: ellipsis; outline: 0; appearance: none; }
-.rlSearch select option { color: var(--ink); background: var(--paper); }
-.rlSearch input::placeholder { color: color-mix(in srgb, var(--paper) 55%, transparent); }
-.rlSearch label:focus-within span { color: white; }
-.rlSearch label:focus-within { box-shadow: 0 2px 0 var(--gold); }
-.rlSearch button { display: grid; place-items: center; width: 56px; height: 56px; border: 0; border-radius: 50%; cursor: pointer; color: var(--navy); background: linear-gradient(135deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--bronze))); transition: transform 0.25s var(--ux-ease, ease), box-shadow 0.25s; }
-.rlSearch button:hover { transform: scale(1.07) rotate(-6deg); box-shadow: 0 8px 22px color-mix(in srgb, var(--gold) 45%, transparent); }
-.rlSearch button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-@media (max-width: 820px) {
-  .rlSearchWrap { margin-top: -30px; }
-  .rlSearch { grid-template-columns: 1fr 1fr; width: calc(100% - 16px); padding: 14px 14px 14px 18px; row-gap: 12px; }
-  .rlSearch label:nth-of-type(2) { border-right: 0; }
-  .rlSearch label:nth-of-type(3) { grid-column: 1 / -1; border-top: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); padding-top: 12px; }
-  .rlSearch button { grid-column: 1 / -1; width: 100%; height: 50px; border-radius: 28px; }
-}
-
 /* ---- about bento ---- */
 .rlAbout { text-align: center; }
 .rlAbout h2 { font: 450 clamp(30px, 4vw, 62px)/1.1 var(--editorial, Georgia, serif); color: var(--ocean); margin: 0 auto clamp(30px, 4vw, 60px); }
@@ -85,12 +63,8 @@
 .rlGhost { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; border-radius: 40px; font: 650 14px "Manrope Variable"; color: var(--navy); text-decoration: none; border: 1px solid var(--rule); transition: background 0.25s, border-color 0.25s; }
 .rlGhost:hover { background: white; border-color: var(--ocean); }
 @media (max-width: 700px) { .rlBigRow p { text-align: center; } }
-@media print { .rlSearchWrap { display: none; } }
 
 /* ---- refinements after review ---- */
-.rlSearchWrap { margin-top: -18px; }
-.rlSearch { padding-block: 6px; }
-@media (max-width: 820px) { .rlSearchWrap { margin-top: -14px; } }
 
 .rlBento { grid-template-areas: "badge photo right" "left photo ."; grid-template-rows: auto auto; align-items: start; row-gap: clamp(18px, 4vw, 70px); }
 .rlBadge { grid-area: badge; align-self: end; }
@@ -110,13 +84,6 @@
   .rlNote.left { justify-self: center; text-align: center; }
   .rlNote.left p { margin-inline: auto; }
   .rlStats li { align-items: center; }
-}
-.rlSearch label { margin: 0; }
-.rlSearch button em { display: none; font: 650 15px "Manrope Variable"; font-style: normal; }
-@media (max-width: 820px) {
-  .rlSearch { row-gap: 4px; padding-block: 12px; }
-  .rlSearch button { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
-  .rlSearch button em { display: inline; }
 }
 
 /* ===================== reel-style product cards ===================== */
@@ -191,3 +158,7 @@ footer .foot > div:nth-child(2) { columns: 1; }
 }
 /* the badge figure must be large on every screen */
 .rlAbout .rlBadge > b { font-size: clamp(34px, 3.4vw, 48px) !important; line-height: 1 !important; }
+
+/* ---- square corners: light "why tour" block and the footer run edge to edge ---- */
+.rlWhy { border-radius: 0; margin: 0; }
+footer { border-radius: 0; margin: 0; }

@@ -2,11 +2,11 @@
 // site's own theme: a floating search panel, an "about" bento with live counters,
 // a "why start with a tour" block and a giant call-to-action. The search drives the
 // real /properties filters; every number comes from the project data.
-import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { animate, useInView } from "framer-motion";
-import { ArrowUpRight, Building2, Home, MapPinned, Search, Trees } from "lucide-react";
-import { catalogue, projects, city } from "./inventory";
+import { ArrowUpRight, Building2, Home, MapPinned, Trees } from "lucide-react";
+import { projects, city } from "./inventory";
 import { plots } from "./plots/data";
 import { community } from "./sunset/community";
 import { levels, towers, units } from "./tour/data";
@@ -23,56 +23,6 @@ function Count({ to }: { to: number }) {
     return () => c.stop();
   }, [seen, to]);
   return <span ref={ref}>{to.toLocaleString("en-IN")}</span>;
-}
-
-/** Floating search panel that sits on the bottom edge of the hero. */
-export function HomeSearch() {
-  const navigate = useNavigate();
-  const types = [...new Set(catalogue.map((h) => h.type).filter(Boolean))] as string[];
-  const [type, setType] = useState(""), [project, setProject] = useState(""), [q, setQ] = useState("");
-  return (
-    <section className="rlSearchWrap" aria-label="Find a property">
-      <form
-        className="rlSearch"
-        role="search"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const p = new URLSearchParams();
-          if (type) p.set("type", type);
-          if (project) p.set("project", project);
-          if (q.trim()) p.set("q", q.trim());
-          navigate("/properties" + (p.toString() ? "?" + p : ""));
-        }}
-      >
-        <label>
-          <span>Looking for</span>
-          <select value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">Any property type</option>
-            {types.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Development</span>
-          <select value={project} onChange={(e) => setProject(e.target.value)}>
-            <option value="">All developments</option>
-            {projects.map((p) => (
-              <option key={p.id}>{p.name}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>Name or locality</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={"e.g. Terrace, " + city} maxLength={60} />
-        </label>
-        <button aria-label="Search properties" title="Search properties">
-          <Search size={22} aria-hidden="true" />
-          <em>Search properties</em>
-        </button>
-      </form>
-    </section>
-  );
 }
 
 /** "Helping you find a home…" with an overlapping accent card and live counters. */

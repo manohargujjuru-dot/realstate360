@@ -6,3 +6,6 @@ server/.data
 server-dev.log
 
 .vercel
+
+realestate360.zip
+vite-dev.log

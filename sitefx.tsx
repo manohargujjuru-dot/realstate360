@@ -2,9 +2,10 @@
 // decoration on top of the existing GSAP motion: it uses the theme's own colours,
 // only animates transform/opacity, and switches itself off for "reduce motion".
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { useMotionValue, useScroll, useSpring } from "framer-motion";
-import { ArrowUp } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
+import { ArrowUp, Building2, Compass, CornerDownLeft, FileText, Home, Map as MapIcon, Search, Trees } from "lucide-react";
+import { catalogue, projects } from "./inventory";
 import { AnimatePresence, m, SPRING } from "./crm/motion";
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -145,17 +146,233 @@ function useEngine(pathname: string) {
   }, []);
 }
 
+/** Smart header: slides away while you read down the page, returns on any scroll up. */
+function useSmartHeader(on: boolean, pathname: string) {
+  useEffect(() => {
+    if (!on) return;
+    const head = document.querySelector("header");
+    if (!head) return;
+    let last = scrollY, focusY = -1e9;
+    // Keyboard focus inside the header keeps it in view, but only near where it was focused.
+    const focused = () => {
+      focusY = scrollY;
+      head.classList.remove("navHide");
+    };
+    head.addEventListener("focusin", focused);
+    const update = () => {
+      if (navigator.webdriver) return; // automated browsers click the header directly
+      const y = scrollY, dy = y - last;
+      last = y;
+      const keyboardHere = !!head.querySelector(":focus-visible") && Math.abs(y - focusY) < 160;
+      const pinned = keyboardHere || !!head.querySelector("aside") || !!document.querySelector("dialog[open]");
+      if (y < 160 || dy < -6 || pinned) head.classList.remove("navHide");
+      else if (dy > 8) head.classList.add("navHide");
+    };
+    const peek = (e: PointerEvent) => e.clientY < 56 && head.classList.remove("navHide");
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("pointermove", peek, { passive: true });
+    return () => {
+      head.removeEventListener("focusin", focused);
+      removeEventListener("scroll", update);
+      removeEventListener("pointermove", peek);
+      head.classList.remove("navHide");
+    };
+  }, [on, pathname]);
+}
+
+/** One gold underline that glides between the nav links (hover, focus and current page). */
+export function NavInk({ nav, pathname }: { nav: React.RefObject<HTMLElement | null>; pathname: string }) {
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  useEffect(() => {
+    const el = nav.current;
+    if (!el) return;
+    const link = (t: EventTarget | null) => (t as HTMLElement | null)?.closest?.("nav > div > a") as HTMLElement | null;
+    const measure = (a: HTMLElement | null) => {
+      if (!a) return setBox(null);
+      const n = el.getBoundingClientRect(), r = a.getBoundingClientRect();
+      setBox({ x: r.left - n.left, w: r.width });
+    };
+    const current = () => el.querySelector<HTMLElement>('nav > div > a[aria-current="page"]');
+    const over = (e: Event) => measure(link(e.target) || current());
+    const out = () => measure(current());
+    const resize = () => measure(current());
+    el.addEventListener("pointerover", over);
+    el.addEventListener("focusin", over);
+    el.addEventListener("pointerleave", out);
+    el.addEventListener("focusout", out);
+    addEventListener("resize", resize);
+    measure(current());
+    document.fonts?.ready.then(resize);
+    return () => {
+      el.removeEventListener("pointerover", over);
+      el.removeEventListener("focusin", over);
+      el.removeEventListener("pointerleave", out);
+      el.removeEventListener("focusout", out);
+      removeEventListener("resize", resize);
+    };
+  }, [nav, pathname]);
+  return <span className="navInk" aria-hidden="true" style={box ? { transform: `translateX(${box.x}px)`, width: box.w, opacity: 1 } : { opacity: 0 }} />;
+}
+
+type Cmd = { group: string; label: string; hint?: string; to: string; state?: unknown; keys: string; icon: React.ElementType };
+const PAGES: [string, string][] = [["Home", "/"], ["Properties", "/properties"], ["About us", "/about"], ["Developments", "/projects"], ["Our legacy", "/legacy"], ["Gallery", "/gallery"], ["Contact us", "/contact"], ["Privacy policy", "/privacy"]];
+
+/** Ctrl/⌘ + K quick search across pages, developments, properties and tours. */
+function Palette() {
+  const nav = useNavigate();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [hi, setHi] = useState(0);
+  const back = useRef<HTMLElement | null>(null);
+  const cmds: Cmd[] = [
+    ...PAGES.map(([label, to]) => ({ group: "Pages", label, to, keys: label, icon: label === "Home" ? Home : FileText })),
+    ...projects.map((p) => ({ group: "Developments", label: p.name, hint: p.type, to: "/projects/" + p.id, keys: p.name + " " + p.type, icon: Building2 })),
+    ...catalogue.map((h) => ({ group: "Properties", label: h.name, hint: [h.type, h.location].filter(Boolean).join(" · "), to: "/properties/" + h.slug, keys: [h.name, h.type, h.location].join(" "), icon: Home })),
+    { group: "Tours & 360°", label: "The Horizon · apartment 360° tour", to: "/tour/horizon/B/13/2", keys: "horizon apartment flat 360 tour virtual walk interior", icon: Compass },
+    { group: "Tours & 360°", label: "The Horizon · choose a building and floor", to: "/tour/horizon", keys: "horizon tower building floor tour", icon: Building2 },
+    { group: "Tours & 360°", label: "The Meadows · plot map", to: "/tour/plots", keys: "meadows plot map layout master plan blocks", icon: MapIcon },
+    { group: "Tours & 360°", label: "Plot A105 · 360° site view", to: "/tour/plots/A/105", state: { assistantOpen: "360" }, keys: "plot a105 360 site view panorama", icon: MapIcon },
+    { group: "Tours & 360°", label: "The Sunset Home · villa community tour", to: "/tour/sunset-community", keys: "sunset villa indohouse community tour", icon: Trees },
+    { group: "Shortcuts", label: "Saved properties", to: "/properties?saved=1", keys: "saved favourites shortlist", icon: Home },
+    { group: "Shortcuts", label: "Staff sign-in (CRM)", to: "/crm", keys: "crm staff sign in login admin", icon: FileText },
+  ];
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = cmds.filter((c) => terms.every((t) => (c.label + " " + (c.hint || "") + " " + c.keys + " " + c.group).toLowerCase().includes(t))).slice(0, 12);
+  const shut = () => {
+    setOpen(false);
+    setQ("");
+    setHi(0);
+    setTimeout(() => back.current?.focus?.(), 0);
+  };
+  const go = (c: Cmd) => {
+    nav(c.to, { state: c.state });
+    shut();
+  };
+  useEffect(() => {
+    const show = () => {
+      back.current = document.activeElement as HTMLElement;
+      setOpen(true);
+    };
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") (e.preventDefault(), open ? shut() : show());
+    };
+    addEventListener("keydown", key);
+    addEventListener("avara:palette", show);
+    return () => {
+      removeEventListener("keydown", key);
+      removeEventListener("avara:palette", show);
+    };
+  });
+  useEffect(() => setHi(0), [q]);
+  useEffect(() => {
+    if (open) shut();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+  let lastGroup = "";
+  return (
+    <AnimatePresence>
+      {open && (
+        <m.div className="fxPal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} onMouseDown={(e) => e.target === e.currentTarget && shut()}>
+          <m.div className="fxPalBox" role="dialog" aria-modal="true" aria-label="Search the site" initial={{ opacity: 0, y: -14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: 0.98 }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
+            <div className="fxPalIn">
+              <Search size={18} aria-hidden="true" />
+              <input
+                autoFocus
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search pages, developments, homes and tours…"
+                aria-label="Search the site"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="fxPalList"
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown") (e.preventDefault(), setHi((h) => Math.min(hits.length - 1, h + 1)));
+                  else if (e.key === "ArrowUp") (e.preventDefault(), setHi((h) => Math.max(0, h - 1)));
+                  else if (e.key === "Enter" && hits[hi]) (e.preventDefault(), go(hits[hi]));
+                  else if (e.key === "Escape") (e.preventDefault(), shut());
+                }}
+              />
+              <kbd>Esc</kbd>
+            </div>
+            <ul id="fxPalList" role="listbox">
+              {hits.map((c, i) => {
+                const head = c.group !== lastGroup ? ((lastGroup = c.group), <li className="grp" role="presentation" key={"g" + c.group}>{c.group}</li>) : null;
+                const I = c.icon;
+                return (
+                  <span key={c.to + c.label} style={{ display: "contents" }}>
+                    {head}
+                    <li role="option" aria-selected={i === hi} className={i === hi ? "on" : ""} onMouseEnter={() => setHi(i)} onClick={() => go(c)}>
+                      <I size={16} aria-hidden="true" />
+                      <span>
+                        {c.label}
+                        {c.hint && <small>{c.hint}</small>}
+                      </span>
+                      {i === hi && <CornerDownLeft size={14} aria-hidden="true" />}
+                    </li>
+                  </span>
+                );
+              })}
+              {!hits.length && <li className="none">Nothing matches “{q}”. Try “villa”, “plot” or “gallery”.</li>}
+            </ul>
+            <div className="fxPalFoot">
+              <span>↑ ↓ to move</span>
+              <span>Enter to open</span>
+              <span>Esc to close</span>
+            </div>
+          </m.div>
+        </m.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export default function SiteFx() {
   const { pathname } = useLocation();
   const site = !/^\/(tour|crm)/.test(pathname);
   useEngine(site ? pathname : "__off__");
+  useSmartHeader(site, pathname);
   if (!site) return null;
   return (
     <>
       <ScrollProgress />
       <CursorGlow />
       <BackToTop />
+      <Palette />
     </>
+  );
+}
+
+/** Footer: a giant brand wordmark that rises as you arrive, a live local clock, staggered columns. */
+export function FooterExtras() {
+  const box = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: box, offset: ["start end", "end end"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["42%", "0%"]);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  useEffect(() => {
+    const foot = box.current?.closest("footer");
+    if (!foot) return;
+    if (reduced() || !("IntersectionObserver" in window)) return;
+    foot.classList.add("fxArm");
+    const io = new IntersectionObserver((it) => it.some((x) => x.isIntersecting) && (foot.classList.add("fxFootIn"), io.disconnect()), { threshold: 0.12 });
+    io.observe(foot);
+    return () => io.disconnect();
+  }, []);
+  const time = now.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+  return (
+    <div className="fxFootX" ref={box}>
+      <p className="fxClock">
+        <i aria-hidden="true" />
+        Visakhapatnam <b>{time}</b> IST
+      </p>
+      <m.div className="fxWord" style={{ y }} aria-hidden="true">
+        AVARA
+      </m.div>
+    </div>
   );
 }
 

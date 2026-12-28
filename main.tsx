@@ -32,6 +32,7 @@ import {
   MessageCircle,
   Navigation,
   Phone,
+  Search,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -174,6 +175,7 @@ function Header() {
   const { pathname } = useLocation(),
     modal = useRef<HTMLDialogElement>(null),
     head = useRef<HTMLElement>(null),
+    nav = useRef<HTMLElement>(null),
     trigger = useRef<HTMLButtonElement>(null);
   const [open, set] = useState(false);
   useLayoutEffect(() => {
@@ -223,7 +225,8 @@ function Header() {
         }}
       >
         <Logo />
-        <nav>
+        <nav ref={nav}>
+          <NavInk nav={nav} pathname={pathname} />
           {links.map(([to, title]) => (
             <div key={to}>
               <Link
@@ -264,6 +267,15 @@ function Header() {
             </div>
           ))}
         </nav>
+        <button
+          className="navSearch"
+          aria-label="Search the site (Ctrl K)"
+          title="Search the site (Ctrl K)"
+          onClick={() => window.dispatchEvent(new Event("avara:palette"))}
+        >
+          <Search size={17} aria-hidden="true" />
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </button>
         <Btn to="/contact">Enquire Now</Btn>
         <button
           className="mobile"
@@ -1158,6 +1170,7 @@ function Footer() {
           <Address />
         </div>
       </div>
+      <FooterExtras />
       <div className="between">
         <span>
           © {new Date().getFullYear()} Avara Builders · Concept projects and
@@ -1254,7 +1267,6 @@ function App() {
             element={
               <>
                 <Hero />
-                <HomeSearch />
                 <Story />
                 <Ribbon items={[...projects.map((p) => p.name), city, "Concept homes", "360° virtual tours", "Plot-by-plot site views", "Walk every room before you visit"]} />
                 <AboutBento />
@@ -1319,8 +1331,8 @@ const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
 const Assistant = React.lazy(() => import("./assistant/Assistant"));
 import { MotionRoot } from "./crm/motion";
-import SiteFx, { GoldDust, Ribbon } from "./sitefx";
-import { AboutBento, BigCta, HomeSearch, WhyTour } from "./reel";
+import SiteFx, { FooterExtras, GoldDust, NavInk, Ribbon } from "./sitefx";
+import { AboutBento, BigCta, WhyTour } from "./reel";
 // One shell around every route, so the assistant is on every page, tour and CRM screen.
 function Shell() {
   return (

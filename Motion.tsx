@@ -223,6 +223,10 @@ export function Vision({ children }: { children: React.ReactNode }) {
                 change(next);
               }
               el.style.setProperty("--built", p * 100 + "%");
+              const pc = el.querySelector<HTMLElement>(".buildPct");
+              if (pc) pc.textContent = Math.round(p * 100) + "%";
+              const fl = el.querySelector<HTMLElement>(".buildFloor");
+              if (fl) fl.textContent = String(Math.max(1, Math.round(p * 14)));
             },
           },
         );
@@ -265,6 +269,18 @@ export function Vision({ children }: { children: React.ReactNode }) {
             floor by floor.
           </p>
           <div className="progressLine" />
+          <div className="buildStats" aria-hidden="true">
+            <span><b className="buildPct">100%</b> complete</span>
+            <span>Floor <b className="buildFloor">14</b> / 14</span>
+          </div>
+          <ol className="buildSteps" aria-label="Construction stages">
+            {stages.map((n, i) => (
+              <li key={n} className={i < phase ? "done" : i === phase ? "now" : ""}>
+                <i />
+                {n}
+              </li>
+            ))}
+          </ol>
           <div className="phase">
             <span>0{phase + 1} / 04</span>
             {stages[phase]}
