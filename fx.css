@@ -1,0 +1,45 @@
+/* Website visual effects. Theme colours only (--gold, --bronze, --navy, --ocean, --paper). */
+.fxProgress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1500; transform-origin: left; background: linear-gradient(90deg, var(--gold), var(--bronze)); pointer-events: none; }
+.fxGlow { position: fixed; left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 50%; z-index: 25; pointer-events: none; mix-blend-mode: soft-light; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 55%, transparent), transparent); will-change: transform; }
+
+/* back to top with a progress ring */
+.fxTop { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1400; width: 50px; height: 50px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--gold); background: var(--navy); box-shadow: 0 8px 24px color-mix(in srgb, var(--navy) 40%, transparent); cursor: pointer; }
+.fxTop svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.fxTop .trk { fill: none; stroke: color-mix(in srgb, var(--gold) 25%, transparent); stroke-width: 2.5; }
+.fxTop .bar { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-linecap: round; }
+.fxTop:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* photos tilt toward the pointer and catch the light */
+.homeCard .tourPhoto, .projectPhoto { position: relative; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.45s var(--ux-ease, ease); will-change: transform; }
+.homeCard .tourPhoto::after, .projectPhoto::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.35s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, white 26%, transparent), transparent 55%); }
+.homeCard .tourPhoto[data-tilt]::after, .projectPhoto[data-tilt]::after { opacity: 1; }
+.homeCard .tourPhoto[data-tilt], .projectPhoto[data-tilt] { transition-duration: 0.12s; }
+
+/* magnetic buttons (independent `translate` property, so GSAP transforms are untouched) */
+main .btn, .hero .btn { translate: var(--tx, 0) var(--ty, 0); transition: translate 0.3s var(--ux-ease, ease), transform 0.25s var(--ux-ease, ease), box-shadow 0.25s var(--ux-ease, ease); }
+
+/* scroll reveals */
+@media (prefers-reduced-motion: no-preference) {
+  .fxTitle { clip-path: inset(0 0 100% 0); opacity: 0; translate: 0 0.5em; }
+  .fxTitle.fxIn { clip-path: inset(-20% -5% -20% -5%); opacity: 1; translate: 0 0; transition: clip-path 0.95s var(--ux-ease, ease), opacity 0.6s ease, translate 0.95s var(--ux-ease, ease); }
+  .fxImg { clip-path: inset(0 100% 0 0); }
+  .fxImg.fxIn { clip-path: inset(0 0 0 0); transition: clip-path 1.2s var(--ux-ease, ease); }
+
+  /* hero gold dust */
+  .fxDust { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+  .fxDust i { position: absolute; bottom: -10px; border-radius: 50%; background: var(--gold); opacity: 0; box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 70%, transparent); animation: fxRise linear infinite; }
+  @keyframes fxRise { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.85; } 100% { transform: translate(var(--dx, 0), -85vh); opacity: 0; } }
+
+  /* ribbon */
+  .fxRibbon .track { animation: fxSlide 46s linear infinite; }
+  .fxRibbon:hover .track { animation-play-state: paused; }
+  @keyframes fxSlide { to { transform: translateX(-50%); } }
+}
+@media (prefers-reduced-motion: reduce) { .fxDust { display: none; } .fxRibbon .track { overflow-x: auto; } }
+
+.fxRibbon { overflow: hidden; background: var(--ocean); color: var(--gold); border-block: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); }
+.fxRibbon .track { display: flex; width: max-content; }
+.fxRibbon ul { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.fxRibbon li { display: inline-flex; align-items: center; gap: clamp(22px, 3vw, 46px); padding: clamp(14px, 1.8vw, 26px) 0 clamp(14px, 1.8vw, 26px) clamp(22px, 3vw, 46px); font: 500 clamp(22px, 2.8vw, 44px)/1 var(--editorial, Georgia, serif); font-style: italic; white-space: nowrap; letter-spacing: 0.01em; }
+.fxRibbon li i { font-style: normal; font-size: 0.5em; color: var(--bronze); }
+@media print { .fxProgress, .fxGlow, .fxTop, .fxDust, .fxRibbon { display: none !important; } }

@@ -56,6 +56,7 @@ import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
 import "./premium.css";
 import "./ux.css";
+import "./fx.css";
 import GalleryPage from "./GalleryPage";
 import AboutPage from "./AboutPage";
 import LegacyPage from "./LegacyPage";
@@ -407,6 +408,7 @@ function Hero() {
   return (
     <section ref={ref} className="hero">
       <Skyline />
+      <GoldDust />
       <div className="intro">
         <small>Visakhapatnam, India</small>
         <h1>
@@ -1213,6 +1215,7 @@ function App() {
               <>
                 <Hero />
                 <Story />
+                <Ribbon items={[...projects.map((p) => p.name), city, "Concept homes", "360° virtual tours", "Plot-by-plot site views", "Walk every room before you visit"]} />
                 <SavedStrip />
                 <Portfolio home />
                 <Vision>
@@ -1272,11 +1275,13 @@ const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
 const Assistant = React.lazy(() => import("./assistant/Assistant"));
 import { MotionRoot } from "./crm/motion";
+import SiteFx, { GoldDust, Ribbon } from "./sitefx";
 // One shell around every route, so the assistant is on every page, tour and CRM screen.
 function Shell() {
   return (
     <MotionRoot>
       <Outlet />
+      <SiteFx />
       <React.Suspense fallback={null}>
         <Assistant />
       </React.Suspense>

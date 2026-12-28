@@ -2,8 +2,8 @@
 :root { --ux-ease: cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* property / project cards: gentle lift */
-.homeCard { transition: transform 0.45s var(--ux-ease), box-shadow 0.45s var(--ux-ease); will-change: transform; }
-.homeCard:hover { transform: translateY(-4px); box-shadow: 0 22px 44px color-mix(in srgb, currentColor 14%, transparent); }
+.homeCard { transition: translate 0.45s var(--ux-ease), box-shadow 0.45s var(--ux-ease); }
+.homeCard:hover { translate: 0 -4px; box-shadow: 0 22px 44px color-mix(in srgb, currentColor 14%, transparent); }
 .homeCard .cardImage img { transition: transform 0.9s var(--ux-ease); }
 
 /* buttons: a quick press */
@@ -31,5 +31,5 @@
   @keyframes uxSlide { from { opacity: 0; transform: translateX(24px); } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .homeCard, .homeCard:hover, .btn, .saveBtn { transition: none; transform: none; }
+  .homeCard, .homeCard:hover, .btn, .saveBtn { transition: none; transform: none; translate: none; }
 }
