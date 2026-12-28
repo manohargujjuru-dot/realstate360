@@ -72,7 +72,7 @@ function useEngine(pathname: string) {
     const picks = [
       ...document.querySelectorAll<HTMLElement>("main h2"),
       ...document.querySelectorAll<HTMLElement>("main .pair .mask"),
-    ].filter((el) => !el.closest(".story, .contact, .legacy, .galleryGrid, .tools") && !el.dataset.fx);
+    ].filter((el) => !el.closest(".story, .contact, .legacy, .galleryGrid, .tools, [class*=\"ab-\"]") && !el.dataset.fx);
     const pending: HTMLElement[] = [];
     // Reveal everything on or above the screen: handles slow scrolling AND jumps
     // (back-to-top, anchors, restored scroll positions) that skip past elements.
