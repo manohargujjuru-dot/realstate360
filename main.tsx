@@ -27,6 +27,11 @@ import {
   ChevronDown,
   ArrowUp,
   LayoutDashboard,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Navigation,
+  Phone,
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -892,15 +897,44 @@ function Gallery({ project = "" }) {
 function Address() {
   return (
     <div className="address">
-      <p>{contact.address || city + ", India"}</p>
+      <p className="addrRow">
+        <i aria-hidden="true">
+          <MapPin size={16} />
+        </i>
+        <span>{contact.address || city + ", India"}</span>
+      </p>
       {contact.phone && (
-        <a href={"tel:" + contact.phone}>Call {contact.phone}</a>
+        <a className="addrRow" href={"tel:" + contact.phone}>
+          <i aria-hidden="true">
+            <Phone size={16} />
+          </i>
+          <span>Call {contact.phone}</span>
+        </a>
       )}
-      {contact.email && <a href={"mailto:" + contact.email}>{contact.email}</a>}
+      {contact.email && (
+        <a className="addrRow" href={"mailto:" + contact.email}>
+          <i aria-hidden="true">
+            <Mail size={16} />
+          </i>
+          <span>{contact.email}</span>
+        </a>
+      )}
       {contact.whatsapp && (
-        <a href={"https://wa.me/" + contact.whatsapp}>WhatsApp</a>
+        <a className="addrRow" href={"https://wa.me/" + contact.whatsapp}>
+          <i aria-hidden="true">
+            <MessageCircle size={16} />
+          </i>
+          <span>WhatsApp</span>
+        </a>
       )}
-      {contact.map && <a href={contact.map}>Get Directions ↗</a>}
+      {contact.map && (
+        <a className="addrRow" href={contact.map}>
+          <i aria-hidden="true">
+            <Navigation size={16} />
+          </i>
+          <span>Get Directions ↗</span>
+        </a>
+      )}
     </div>
   );
 }
@@ -1099,6 +1133,7 @@ function Footer() {
           </p>
         </div>
         <div>
+          <h4>Quick links</h4>
           {links.map(([to, label]) => (
             <Link key={to} to={to}>
               {label}
@@ -1106,6 +1141,7 @@ function Footer() {
           ))}
         </div>
         <div>
+          <h4>Developments</h4>
           {projects.map((p) => (
             <Link key={p.id} to={"/projects/" + p.id}>
               {p.name}
@@ -1117,7 +1153,10 @@ function Footer() {
             </a>
           ))}
         </div>
-        <Address />
+        <div>
+          <h4>Contact us</h4>
+          <Address />
+        </div>
       </div>
       <div className="between">
         <span>

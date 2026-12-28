@@ -118,3 +118,42 @@
   .rlSearch button { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
   .rlSearch button em { display: inline; }
 }
+
+/* ===================== reel-style product cards ===================== */
+.homeCard { padding: 10px; border-radius: 22px; background: white; border: 1px solid var(--rule); box-shadow: 0 10px 30px color-mix(in srgb, var(--navy) 7%, transparent); }
+.homeCard .tourPhoto { border-radius: 16px; overflow: hidden; }
+.homeCard .cardImage { border-radius: 16px; }
+.homeCard .cardCopy { padding: 16px 8px 6px; }
+.homeCard .cardMeta { align-items: center; margin-bottom: 8px; }
+.homeCard .cardMeta span { padding: 4px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 650; letter-spacing: 0.02em; color: var(--bronze); background: color-mix(in srgb, var(--gold) 30%, white); }
+.homeCard h3 { margin-block: 4px 8px; }
+.homeCard .location { color: var(--slate); }
+.homeCard .cardLinks { align-items: center; gap: 8px; padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--rule); }
+.homeCard .cardLinks a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 30px; font: 650 13px "Manrope Variable", sans-serif; text-decoration: none; transition: background-color 0.25s, color 0.25s, transform 0.25s var(--ux-ease, ease), border-color 0.25s; }
+.homeCard .cardLinks a:first-child { color: var(--paper); background: var(--navy); }
+.homeCard .cardLinks a:first-child:hover { background: var(--bronze); transform: translateY(-1px); }
+.homeCard .cardLinks a:last-child { color: var(--navy); border: 1px solid var(--rule); }
+.homeCard .cardLinks a:last-child:hover { border-color: var(--navy); background: color-mix(in srgb, var(--gold) 18%, white); }
+@media (max-width: 960px) { .homeCard { padding: 8px; border-radius: 18px; } .homeCard .tourPhoto, .homeCard .cardImage { border-radius: 12px; } .homeCard .cardCopy { padding: 10px 6px 4px; } }
+@media (max-width: 600px) { .homeCard .cardLinks a { padding: 7px 11px; font-size: 12px; } }
+
+/* ===================== "why start with a tour": light block, square cards ===================== */
+.rlWhy { background: color-mix(in srgb, var(--gold) 20%, var(--paper)); }
+.rlWhyGrid article { border-radius: 0; box-shadow: 0 14px 34px color-mix(in srgb, var(--navy) 16%, transparent); }
+.rlWhyGrid article:hover { box-shadow: 0 22px 44px color-mix(in srgb, var(--navy) 24%, transparent); }
+.rlWhyHead p { color: var(--slate); }
+
+/* ===================== reel-style footer ===================== */
+footer { margin: 0 clamp(8px, 1.6vw, 28px) clamp(8px, 1.6vw, 28px); border-radius: clamp(22px, 3vw, 44px); padding: clamp(40px, 5vw, 84px) clamp(22px, 4vw, 70px) clamp(22px, 2.4vw, 36px); background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--blue) 45%, var(--navy)), var(--navy) 60%); overflow: hidden; }
+footer .foot { grid-template-columns: 1.7fr 1fr 1fr 1.5fr; gap: clamp(22px, 3.4vw, 60px); border-block: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
+footer h4 { margin: 0 0 18px; font: 700 12px/1 "Manrope Variable", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); }
+.foot > div > a:not(.logo) { color: color-mix(in srgb, var(--paper) 74%, transparent); text-decoration: none; transition: color 0.2s, transform 0.25s var(--ux-ease, ease); }
+.foot > div > a:not(.logo):hover { color: var(--gold); transform: translateX(4px); text-decoration: none; }
+.address .addrRow { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; text-decoration: none; }
+.address .addrRow i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-style: normal; color: var(--navy); background: var(--gold); transition: transform 0.3s var(--ux-ease, ease); }
+.address a.addrRow:hover i { transform: scale(1.1) rotate(-6deg); }
+.address a.addrRow:hover { text-decoration: none; }
+.address .addrRow span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 960px) { footer .foot { grid-template-columns: 1fr 1fr; } footer .foot > div:first-child { grid-column: 1 / -1; } }
+@media (max-width: 560px) { footer .foot { grid-template-columns: 1fr; } }
+footer .foot > div:nth-child(2) { columns: 1; }
