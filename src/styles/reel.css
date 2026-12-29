@@ -755,3 +755,53 @@ footer .footBase { padding: 12px 0 12px 0 !important; }
   .folio .folio-sheets.is-stacked .folio-caption { font-size: 13px; padding-top: 6px; min-height: 0; }
   .folio .folio-sheets.is-stacked .folio-caption svg { width: 14px; height: 14px; }
 }
+
+/* CRM: the website footer style must never leak into CRM forms and dialogs (it made Cancel invisible) */
+.crm footer, .crmAskLayer footer, .crm .crmForm footer, .crm .crmModal footer, .crm .crmDrawer footer {
+  background: none !important; background-image: none !important; border: 0 !important; border-radius: 0 !important; margin: 0; padding: 0; color: inherit; font-size: inherit;
+}
+.crm .crmForm footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+/* sign-out and other confirm dialogs: a little bigger */
+.crm .crmModal.small { width: min(440px, 100%); padding: 20px 22px; border-radius: 14px; }
+.crm .crmModal.small h3 { font-size: 18px; }
+.crm .crmModal.small > header { margin-bottom: 12px; }
+.crm .crmModal.small .crmP { font-size: 15px; line-height: 1.5; margin: 0 0 6px; }
+.crm .crmModal.small .crmBtn { min-height: 42px; padding: 0 20px; font-size: 14.5px; }
+.crm .crmModal.small .crmForm footer { margin-top: 14px; }
+@media (max-width: 480px) { .crm .crmModal.small { padding: 18px 16px; } .crm .crmModal.small .crmBtn { flex: 1; } }
+
+/* CRM login card: roomier again (was too tight) */
+.royalLogin .royalCard { padding: 26px 30px 20px !important; }
+.crm .royalCrest .logoFull { width: min(220px, 74%); margin-bottom: 6px; }
+.royalLogin .royalCard .royalTag { height: 18px; margin: 10px 0 18px; font-size: 14.5px; }
+.royalLogin .royalCard form { gap: 14px; }
+.royalLogin .royalCard .royalField input { height: 54px !important; padding: 23px 90px 6px 16px !important; }
+.royalLogin .royalCard .royalField span { top: 9px !important; left: 16px !important; font-size: 10.5px !important; }
+.royalLogin .royalCard .royalField input:placeholder-shown + span { top: 18px !important; font-size: 14.5px !important; }
+.royalLogin .royalCard .royalField input:focus + span { top: 9px !important; font-size: 10.5px !important; }
+.royalLogin .royalCard .royalBtn { height: 50px; margin-top: 4px; font-size: 13px; }
+.royalLogin .royalCard .royalQuick { margin-top: 20px; padding-top: 14px; }
+.royalLogin .royalCard .royalQuick small { margin-bottom: 10px; font-size: 10px; }
+.royalLogin .royalCard .royalQuick div { gap: 14px; }
+.royalLogin .royalCard .royalQuick button svg { padding: 9px; width: 20px; height: 20px; }
+.royalLogin .royalCard .royalQuick button span { font-size: 10.5px; }
+.royalLogin .royalBack { margin-top: 14px; font-size: 13px; }
+@media (max-width: 480px) { .royalLogin .royalCard { padding: 22px 18px 16px !important; } }
+
+/* ===== no hover glow and no hover movement on any button, CRM included ===== */
+.royalLogin .royalBtn:hover, .royalLogin .royalBtn:hover:not(:disabled), .royalLogin .royalBtn:active,
+.crm .crmBtn:hover, .crm .crmBtn:not(:disabled):hover, .crm .crmBtn.ghost:hover, .crm .crmBtn:active,
+.rlPill:hover, .rlGhost:hover, .contact form .btn:hover, .btn:hover, .saveBtn:hover, .cardTour:hover, .royalLogin .royalQuick button:hover, .royalLogin .royalQuick button.on {
+  box-shadow: none !important; filter: none !important; text-shadow: none !important; transform: none !important; translate: none !important;
+}
+.royalLogin .royalBtn { box-shadow: none !important; }
+.royalLogin .royalQuick button:hover svg, .royalLogin .royalQuick button.on svg { transform: none !important; box-shadow: none !important; }
+.avara-chat-launcher:not(.on-tour):hover { transform: none !important; box-shadow: 0 0 0 2px #e6c791 !important; }
+.avara-chat-launcher:not(.on-tour):active { transform: none !important; }
+.avara-chat-launcher:not(.on-tour)::before { display: none; }
+
+/* Show / Hide password: steady position (no translate that other hover rules could toggle) */
+.royalLogin .royalCard .royalEye { top: calc(50% - 15px) !important; translate: none !important; transform: none !important; transition: background-color 0.2s, color 0.2s !important; }
+.royalLogin .royalCard .royalEye:hover, .royalLogin .royalCard .royalEye:active, .royalLogin .royalCard .royalEye:focus { translate: none !important; transform: none !important; box-shadow: none !important; }
+.royalLogin .royalCard .royalEye * { pointer-events: none; }
