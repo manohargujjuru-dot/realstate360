@@ -8,6 +8,7 @@ import "../styles/splash.css";
 
 const NAME = "AG BUILDERS".split("");
 const KEY = "agSplashSeen";
+const SPEED = 1.55; // 1 = slow cinematic, higher = faster; about 3.3 s in total at 1.55
 
 // skyline outline: x, width, height (all in a 1000 x 220 box)
 const towers: [number, number, number][] = [
@@ -63,6 +64,7 @@ export default function Splash() {
       gsap.set(q(".splashSweep"), { backgroundPosition: "-160% 0" });
 
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.timeScale(SPEED);
       tl.to(q(".splashGlow"), { opacity: 1, scale: 1, duration: 3, ease: "sine.out" }, 0)
         .to(lines, { strokeDashoffset: 0, duration: 2.8, stagger: 0.13, ease: "power2.inOut" }, 0.1)
         .to(q(".splashMark"), { opacity: 1, y: 0, scale: 1, duration: 2.4, ease: "expo.out" }, 0.6)
@@ -77,6 +79,7 @@ export default function Splash() {
         tl.kill();
         gsap
           .timeline({ onComplete: finish })
+          .timeScale(SPEED)
           .to(q(".splashCore"), { opacity: 0, scale: "+=0.07", duration: 1.1, ease: "power2.in" }, 0)
           .to(q(".splashCity, .splashSkip"), { opacity: 0, duration: 0.7, ease: "power1.out" }, 0)
           .to(q(".splashHalf.top"), { yPercent: -101, duration: 1.6, ease: "expo.inOut" }, 0.45)

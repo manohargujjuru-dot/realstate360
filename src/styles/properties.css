@@ -1016,9 +1016,6 @@ nav {
 }
 
 /* Keep the visitor one step from a tour without adding a second banner. */
-header nav a[href="#/properties"] {
-  font-weight: 820;
-}
 .tourLaunch {
   display: inline-flex;
   align-items: center;

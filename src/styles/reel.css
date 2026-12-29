@@ -633,3 +633,26 @@ header.compact .logoWord b { font-size: 20px; }
 .royalLogin .royalCard .royalEye:hover { background: #ffffff26 !important; }
 .royalLogin .royalCard .royalEye b { font: inherit; }
 .royalLogin .royalCard .royalField input[name=password] { padding-right: 86px !important; }
+
+/* ===== fixed navbar size (no change on scroll) and even text weight on every screen ===== */
+:root { --h: 76px; }
+@media (max-width: 960px) { :root { --h: 66px; } }
+header, header.compact { height: var(--h) !important; transition: translate 0.4s var(--ux-ease, ease), background-color 0.3s; }
+.logoImg, header.compact .logoImg { height: 54px; }
+header .logoWord b, header.compact .logoWord b { font-size: 22px; }
+@media (max-width: 960px) { .logoImg, header.compact .logoImg { height: 44px; } }
+@media (max-width: 560px) { .logoImg, header.compact .logoImg { height: 42px; } header .logoWord b, header.compact .logoWord b { font-size: 14.5px; } }
+@media (min-width: 961px) {
+  header nav > div > a, header nav > div > .navItem, header nav > div > button { font-size: clamp(15px, 1.12vw, 17px); font-weight: 600; }
+  header nav > div { gap: clamp(6px, 0.8vw, 12px); }
+}
+header nav a { font-weight: 600; }
+header .btn { font-weight: 600; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+/* property cards: one steady weight so they look the same on every display */
+.homeCard .cardMeta { font-weight: 650; }
+.homeCard .cardMeta span { font-weight: 600; }
+.homeCard .cardLinks a { font-weight: 600; }
+.homeCard h3, .homeCard h3 a { font-weight: 600; }
+.homeCard .location, .homeCard p { font-weight: 500; }
+.tourLaunch, .tourPhoto .cardTour { font-weight: 600; }
