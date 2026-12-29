@@ -148,7 +148,7 @@ export function getKnowledge() {
       "floor",
     ],
     content:
-      "The Horizon is a high-rise apartment concept in Visakhapatnam featuring planted terraces, a landscaped podium, and bronze fins shading the windows. The demonstration tower layout includes 3 towers (Tower A, Tower B, Tower C), 13 floors/levels, and 4 apartments per floor (2BHK at 1,163 sq. ft. approx. and 3BHK at 1,356 sq. ft. approx., South and North facing). Status: Concept.",
+      "The Horizon is a high-rise apartment development in Visakhapatnam featuring planted terraces, a landscaped podium, and bronze fins shading the windows. The demonstration tower layout includes 3 towers (Tower A, Tower B, Tower C), 13 floors/levels, and 4 apartments per floor (2BHK at 1,163 sq. ft. approx. and 3BHK at 1,356 sq. ft. approx., South and North facing). Status: Upcoming.",
   });
 
   docs.push({
@@ -168,7 +168,7 @@ export function getKnowledge() {
       "width",
       "32",
     ],
-    content: `The Meadows is a residential plot development with 4 blocks (Block A, Block B, Block C, Block D) and ${plots.length} individual plots along a tree-lined avenue. Plot areas range from 2,400 sq. ft. to 4,550 sq. ft., with road widths of 20 ft, 30 ft, and 40 ft. Status: Concept.`,
+    content: `The Meadows is a residential plot development with 4 blocks (Block A, Block B, Block C, Block D) and ${plots.length} individual plots along a tree-lined avenue. Plot areas range from 2,400 sq. ft. to 4,550 sq. ft., with road widths of 20 ft, 30 ft, and 40 ft. Status: Upcoming.`,
   });
 
   docs.push({
@@ -188,7 +188,7 @@ export function getKnowledge() {
       "tour",
     ],
     content:
-      "IndoHouse (featured as The Sunset Home) is an independent villa concept with 10 villas along a tree-lined community drive. It includes single-storey and duplex villa layouts with private living spaces, wide daylight openings, garden areas, and an interactive 3D/panorama virtual tour. Status: Concept.",
+      "IndoHouse (featured as The Sunset Home) is an independent villa development with 10 villas along a tree-lined community drive. It includes single-storey and duplex villa layouts with private living spaces, wide daylight openings, garden areas, and an interactive 3D/panorama virtual tour. Status: Upcoming.",
   });
 
   // 3. Individual Plots (32 plots)
@@ -238,7 +238,7 @@ export function getKnowledge() {
         "dimensions",
       ],
       meta: bhk2,
-      content: `2BHK Apartment (Conceptual Proposal): Footprint ${bhk2.footprint?.width_m}m × ${bhk2.footprint?.depth_m}m (${bhk2.footprint?.gross_area_sqm} sq.m / approx. ${bhk2.footprint?.approx_sqft} sq. ft.). Includes ${(bhk2.rooms || []).length} spaces: ${roomLines}. Note: ${bhk2.disclaimer}`,
+      content: `2BHK Apartment (Proposal): Footprint ${bhk2.footprint?.width_m}m × ${bhk2.footprint?.depth_m}m (${bhk2.footprint?.gross_area_sqm} sq.m / approx. ${bhk2.footprint?.approx_sqft} sq. ft.). Includes ${(bhk2.rooms || []).length} spaces: ${roomLines}. Note: ${bhk2.disclaimer}`,
     });
   }
 
@@ -267,7 +267,7 @@ export function getKnowledge() {
         "dimensions",
       ],
       meta: bhk3,
-      content: `3BHK Apartment (Conceptual Proposal): Footprint ${bhk3.footprint?.width_m}m × ${bhk3.footprint?.depth_m}m (${bhk3.footprint?.gross_area_sqm} sq.m / approx. ${bhk3.footprint?.approx_sqft} sq. ft.). Includes ${(bhk3.rooms || []).length} spaces: ${roomLines}. Note: ${bhk3.disclaimer}`,
+      content: `3BHK Apartment (Proposal): Footprint ${bhk3.footprint?.width_m}m × ${bhk3.footprint?.depth_m}m (${bhk3.footprint?.gross_area_sqm} sq.m / approx. ${bhk3.footprint?.approx_sqft} sq. ft.). Includes ${(bhk3.rooms || []).length} spaces: ${roomLines}. Note: ${bhk3.disclaimer}`,
     });
   }
 

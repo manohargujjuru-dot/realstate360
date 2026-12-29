@@ -403,7 +403,7 @@ export function Properties() {
             Explore our <em>properties</em>
           </h1>
           <p>
-            Concept homes and plots in Visakhapatnam. Availability is
+            Homes and plots in Visakhapatnam. Availability is
             unconfirmed.
           </p>
         </div>
@@ -681,9 +681,9 @@ export function PropertyDetail({ missing }: { missing: React.ReactNode }) {
               </span>
             </div>
             <p>{h.description}</p>
-            {h.status === "Concept" && (
+            {h.status === "Upcoming" && (
               <p className="notice">
-                Illustrative concept. Unit details and availability are
+                Illustrative images. Unit details and availability are
                 unconfirmed.
               </p>
             )}

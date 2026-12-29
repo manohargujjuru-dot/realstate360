@@ -69,7 +69,7 @@ function enquiry(f: Flat) {
     new URLSearchParams({
       property: f.home.slug,
       action: "Schedule a Visit",
-      unit: f.summary + " · " + f.beds + " BHK (concept)",
+      unit: f.summary + " · " + f.beds + " BHK",
     })
   );
 }
@@ -154,7 +154,7 @@ function PhotographTour({
       <div className="av-caption">
         <div>
           <span className="av-label">
-            {home.parent?.name} · Concept photo tour
+            {home.parent?.name} · Photo tour
           </span>
           <h1>{frames[i][1]}</h1>
           <Link
@@ -713,7 +713,7 @@ export default function Tour() {
               <div className="av-caption">
                 <div>
                   <div className="av-label">
-                    Virtual tour &nbsp; / &nbsp; Concept
+                    Virtual tour
                   </div>
                   <h1>{moduleTitle}</h1>
                   <div className="av-row">
@@ -828,7 +828,7 @@ export default function Tour() {
               </div>
               <div className="av-panel" key={loc.pathname} inert={!!travelling}>
                 <div className="av-label">
-                  Concept tour &nbsp; / &nbsp; {stage + 1} of 4
+                  Tour &nbsp; / &nbsp; {stage + 1} of 4
                 </div>
                 <div className="av-line">
                   <h1>
@@ -978,7 +978,7 @@ export default function Tour() {
                     </button>
                     <div className="av-rooms">
                       <b>Room dimensions</b>
-                      <span>metres (conceptual)</span>
+                      <span>metres</span>
                       {getPlan(flat.beds === 3)
                         .rooms.filter((r) => r.zone !== "Service Shaft")
                         .map((r) => {
@@ -1087,7 +1087,7 @@ export default function Tour() {
                 dialog === "compare"
                   ? "Compare homes"
                   : dialog === "balcony"
-                    ? "Balcony concept"
+                    ? "Balcony"
                     : "Share this view"
               }
               onExit={() => setDialog("")}

@@ -20,7 +20,7 @@ export const projects = [
     detail:
       "Planted balconies, bronze fins and views to the hills.",
     features: "Planted terraces · Landscaped podium",
-    status: "Concept",
+    status: "Upcoming",
     brochure: "",
   },
   {
@@ -31,7 +31,7 @@ export const projects = [
     detail:
       "Four blocks of plots along a tree-lined avenue, with a 3D walk of each.",
     features: "4 blocks · 32 plots · 2,400–4,550 sq. ft.",
-    status: "Concept",
+    status: "Upcoming",
     brochure: "",
   },
   {
@@ -42,7 +42,7 @@ export const projects = [
     detail:
       "A villa built around a bright living room that opens to sheltered outdoor space.",
     features: "Private living spaces · Wide daylight openings",
-    status: "Concept",
+    status: "Upcoming",
     brochure: "",
   },
 ];

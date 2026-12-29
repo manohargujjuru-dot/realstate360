@@ -35,7 +35,7 @@ const chapters: Chapter[] = [
     leadLines: ["Every Legacy", "Begins"],
     accent: "With A Thought.",
     text: "Every meaningful place begins with a vision.",
-    credit: "AG Builders · Concept view",
+    credit: "AG Builders · Illustrative view",
   },
   {
     scene: "courtyard",
@@ -47,7 +47,7 @@ const chapters: Chapter[] = [
     leadLines: ["Spaces That Bring"],
     accent: "People Together.",
     text: "Shared spaces turn everyday moments into lasting memories.",
-    credit: "The Meadows · Avenue concept view",
+    credit: "The Meadows · Avenue view",
     link: "/projects/plots",
     action: "Explore The Meadows",
   },
@@ -61,7 +61,7 @@ const chapters: Chapter[] = [
     leadLines: ["Architecture That"],
     accent: "Leaves An Impression.",
     text: "Good proportions and honest materials stay relevant.",
-    credit: "The Horizon · Architecture concept view",
+    credit: "The Horizon · Architecture view",
     link: "/projects/horizon",
     action: "Explore The Horizon",
   },
@@ -75,7 +75,7 @@ const chapters: Chapter[] = [
     leadLines: ["Designed Around"],
     accent: "The Way We Live.",
     text: "Interiors should feel comfortable and connected to their surroundings.",
-    credit: "IndoHouse · Interiors concept view",
+    credit: "IndoHouse · Interiors view",
     link: "/gallery",
     action: "View the gallery",
   },
@@ -89,7 +89,7 @@ const chapters: Chapter[] = [
     leadLines: ["What We Build Today", "Becomes"],
     accent: "Tomorrow's Legacy.",
     text: "Value lives in the spaces people enjoy and the memories they make.",
-    credit: "The Horizon · Concept view",
+    credit: "The Horizon · Illustrative view",
     link: "/properties",
     action: "Find a home",
   },
@@ -701,7 +701,7 @@ export default function LegacyPage() {
             </div>
             <figcaption>
               <span>The Horizon</span>
-              <span>Coastal dusk · Concept view</span>
+              <span>Coastal dusk · Illustrative view</span>
             </figcaption>
           </figure>
 
@@ -884,7 +884,7 @@ export default function LegacyPage() {
           </div>
           <figcaption>
             <span>Hills, canopy and coastline</span>
-            <span>Architectural concept view</span>
+            <span>Architectural view</span>
           </figcaption>
         </figure>
 

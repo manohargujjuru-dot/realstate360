@@ -220,7 +220,7 @@ export default function Community() {
               </button>
             </div>
             <span className="arrival-disclosure">
-              AI-generated architectural concept for {selected.flat.code}.
+              AI-generated architectural illustration for {selected.flat.code}.
             </span>
           </div>
           <div className="arrival-controls">
@@ -317,7 +317,7 @@ export default function Community() {
                   width="1000"
                   height="620"
                   preserveAspectRatio="none"
-                  aria-label="Photorealistic concept aerial of ten houses"
+                  aria-label="Photorealistic aerial of ten houses"
                 />
                 {community.map((h) => (
                   <g
@@ -472,7 +472,7 @@ export default function Community() {
             key={"panel-" + (selected?.id || 0)}
             className="av-panel community-panel"
           >
-            <div className="av-label">SUNSET HOME / CONCEPT COLLECTION</div>
+            <div className="av-label">SUNSET HOME / COLLECTION</div>
             <div className="av-line">
               <h1>
                 {pending
@@ -550,8 +550,8 @@ export default function Community() {
                 <p>
                   {selected.plot} ·{" "}
                   {selected.twoStorey
-                    ? "Two-storey concept (G+1)"
-                    : "Single-storey concept"}{" "}
+                    ? "Two-storey (G+1)"
+                    : "Single-storey"}{" "}
                   · Illustrative layout
                 </p>
                 {selected.twoStorey && (
@@ -721,7 +721,7 @@ export default function Community() {
                 </Link>
                 <p className="av-note">
                   {selected.assetStatus}. Furnished renders, 2D plans and models
-                  are illustrative concepts; duplex plans share the revised
+                  are illustrations; duplex plans share the revised
                   floor geometry. Not surveyed plans or photographs.
                 </p>
               </>
@@ -753,7 +753,7 @@ export default function Community() {
                   Replay entrance <ArrowRight size={15} />
                 </button>
                 <p className="av-note">
-                  AI-generated architectural concept, not an actual site
+                  AI-generated architectural illustration, not an actual site
                   photograph. Availability and dimensions are unconfirmed.
                 </p>
               </>
@@ -816,7 +816,7 @@ export default function Community() {
           className="community-overlay"
           role="dialog"
           aria-modal="true"
-          aria-label="Balcony concept"
+          aria-label="Balcony view"
         >
           <button onClick={() => setBalcony(false)}>
             Close <X size={16} />
@@ -825,7 +825,7 @@ export default function Community() {
             src={`${import.meta.env.BASE_URL}terrace.webp`}
             alt="Shared illustrative balcony view"
           />
-          <p>Shared balcony concept image — placeholder.</p>
+          <p>Shared balcony image — placeholder.</p>
         </div>
       )}
     </div>

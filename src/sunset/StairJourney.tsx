@@ -94,7 +94,7 @@ export default function StairJourney({up,onDone,onCancel}:{up:boolean;onDone:()=
  },[up,reduced]);
  return <div className="stair-journey" role="region" aria-label={up?"Walk upstairs":"Walk downstairs"}>
   <canvas ref={canvas} aria-label="Interactive three-dimensional staircase"/>
-  <div className="stair-head"><div><small>SUNSET HOME / STAIRCASE CONCEPT</small><h2>{up?"Walking upstairs":"Walking downstairs"}</h2></div><button onClick={onCancel} aria-label="Return to previous floor"><X size={20}/></button></div>
+  <div className="stair-head"><div><small>SUNSET HOME / STAIRCASE</small><h2>{up?"Walking upstairs":"Walking downstairs"}</h2></div><button onClick={onCancel} aria-label="Return to previous floor"><X size={20}/></button></div>
   <div className="stair-instructions"><strong>Manual staircase controls</strong><span>↑ / W · Walk toward the next floor</span><span>↓ / S · Step back</span><span>Tap or hold the direction arrows. Pause the automatic climb to walk manually.</span></div>
   <div className="stair-bottom">
     <div className="stair-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Staircase progress"><span style={{width:percent+"%"}}/></div>

@@ -770,3 +770,13 @@
 .avara-chat-launcher:not(.on-tour) .avara-ai-orb { width: 26px; height: 24px; margin-top: 2px; }
 .avara-ask-in { font: 800 12.5px/1 "Manrope Variable", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #fff3d6; text-shadow: 0 1px 6px #03162499; }
 .avara-chat-launcher.on-tour .avara-ask-in { display: none; }
+
+/* smaller round launcher */
+.avara-chat-launcher:not(.on-tour) { width: 50px; height: 50px; right: 18px; bottom: 18px; }
+.avara-chat-launcher:not(.on-tour) .avara-ai-orb { width: 20px; height: 18px; margin-top: 3px; }
+.avara-chat-launcher:not(.on-tour) .avara-ai-spark:not(.mini) { width: 17px; height: 17px; }
+.avara-chat-launcher:not(.on-tour) .avara-ai-spark.mini { width: 7px; height: 7px; right: -3px; top: -3px; }
+.avara-ask-in { font-size: 10px; }
+.avara-chat-launcher:not(.on-tour) .avara-chat-launcher-dot { width: 12px; height: 12px; right: -2px; top: -2px; }
+.avara-welcome-bubble { bottom: 78px; }
+@media (max-width: 560px) { .avara-chat-launcher:not(.on-tour) { width: 46px; height: 46px; right: 12px; bottom: 14px; } .avara-welcome-bubble { bottom: 70px; } }

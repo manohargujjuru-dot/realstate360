@@ -252,7 +252,7 @@ export default function VillaOrbit({
           {house.twoStorey ? "G + 1" : "Single storey"}
         </small>
         <h1>{designs[house.id - 1]}</h1>
-        <span>360° exterior · Concept model</span>
+        <span>360° exterior · Model</span>
       </div>
       <button className="vo-close" onClick={close} aria-label="Close exterior">
         <X />

@@ -208,8 +208,8 @@ export function horizon(q, storedContext) {
     const unit = chosen ? `${activeTower}–${floor}0${pos}` : null;
     const route = `${activeTower ? towerRoute : "/tour/horizon/A"}/${floor || 1}/${pos}`;
     const description = roomQuery
-      ? `${unit || label} · Concept room dimensions`
-      : `${label} apartments have a conceptual footprint of ${target.footprint.approx_sqft.toLocaleString("en-IN")} sq. ft.`;
+      ? `${unit || label} · Room dimensions`
+      : `${label} apartments have a footprint of about ${target.footprint.approx_sqft.toLocaleString("en-IN")} sq. ft.`;
     const other = label === "3BHK" ? "2BHK" : "3BHK";
     const context = unit
       ? " for apartment " + unit

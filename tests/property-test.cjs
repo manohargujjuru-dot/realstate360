@@ -86,7 +86,7 @@ const { chromium } = require("playwright"),
       await click(".chips button:last-child");
       for (const [key, v] of [
         ["location", "Visakhapatnam"],
-        ["status", "Concept"],
+        ["status", "Upcoming"],
         ["project", "IndoHouse"],
       ]) {
         await pick(".desktopFilters", key, v);

@@ -160,7 +160,7 @@ export function Drawing({ flat, pick, balcony, onStairs, furnishedMode }: Pick<O
 export function RealisticDrawing({flat,src,balcony,failed}:{flat:Flat;src:string;balcony:()=>void;failed:()=>void}){
   const {w,labels}=shapes[flat.pos%2?0:1];
   const flipX=flat.pos%2?1:-1, flipY=flat.pos<=2?1:-1;
-  return <svg className="av-drawing realistic-drawing" viewBox="-7.6 -5.3 15.2 10.6" role="group" aria-label="Photorealistic furnished concept floor plan">
+  return <svg className="av-drawing realistic-drawing" viewBox="-7.6 -5.3 15.2 10.6" role="group" aria-label="Photorealistic furnished floor plan">
     <image href={src} x={-w/2-.2} y={-4.7} width={w+.4} height={9.4}
       preserveAspectRatio="none" transform={`scale(${flipX} ${flipY})`} onError={failed} />
     {labels.map(([x,z,label],i)=><g key={i} transform={`translate(${flipX*(x-w/2)} ${flipY*(z-4.5)})`}
@@ -518,7 +518,7 @@ export default function Plans(props: Options) {
       </div>}
       <div className="av-hint">
         {photo && !photoError ? (
-          flat?.duplex?"Furnished concept plan · matching room geometry":"AI concept render"
+          flat?.duplex?"Furnished plan · matching room geometry":"AI render"
         ) : plan || fallback ? (
           "2D plan"
         ) : (

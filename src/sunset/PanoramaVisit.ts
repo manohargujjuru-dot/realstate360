@@ -106,7 +106,7 @@ export async function panoramaVisit({host,flat,mode,startRoom,signal,embedded,ga
  let canvas=document.createElement("canvas"),renderer=gpu(canvas);
  if(!renderer){canvas=document.createElement("canvas");renderer=cpu(canvas);}
  let source=source0;
- const setupCanvas=()=>{canvas.setAttribute("aria-label","Interactive photorealistic concept panorama");canvas.tabIndex=0;canvas.className="av-pano-canvas";host.append(canvas);};
+ const setupCanvas=()=>{canvas.setAttribute("aria-label","Interactive photorealistic panorama");canvas.tabIndex=0;canvas.className="av-pano-canvas";host.append(canvas);};
  setupCanvas();canvas.dataset.renderer=renderer===null?"canvas":"interactive";
  let yaw=0,pitch=0,fov=95,aimYaw=0,aimPitch=0,aimFov=95;
  let playing=false,paused=false,frame=0,last=performance.now(),dwell=0,dirty=true,wasMoving=false,loading=false,request=0;

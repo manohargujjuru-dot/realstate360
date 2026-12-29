@@ -59,6 +59,6 @@ export const community = Array.from({ length: 10 }, (_, i) => {
     x: 48 + (i % 5) * 181,
     y: i < 5 ? 55 : 365,
     plot: `Plot ${String(id).padStart(2, "0")}`,
-    assetStatus: "Shared concept geometry — placeholder",
+    assetStatus: "Shared geometry — placeholder",
   };
 });

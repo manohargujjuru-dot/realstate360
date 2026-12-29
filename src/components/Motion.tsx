@@ -197,7 +197,7 @@ export function Vision({ children }: { children: React.ReactNode }) {
         <div
           className="study"
           role="img"
-          aria-label="Concept model of two apartment buildings with screened balconies and a garden podium"
+          aria-label="Model of two apartment buildings with screened balconies and a garden podium"
         >
           <img
             className="studyPoster"
@@ -213,7 +213,7 @@ export function Vision({ children }: { children: React.ReactNode }) {
           </div>
         </div>
         <div className="visionCopy">
-          <small>Architectural study · Concept</small>
+          <small>Architectural study</small>
           <h2>
             From vision <br />
             to reality.

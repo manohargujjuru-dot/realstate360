@@ -100,29 +100,6 @@
   gap: clamp(36px, 5vw, 84px);
 }
 
-/* Architectural coordinate hairlines */
-.ab-heroGrid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-}
-.ab-heroGridLine {
-  display: block;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(239, 209, 156, 0.1) 20%,
-    rgba(239, 209, 156, 0.1) 80%,
-    transparent
-  );
-  transform-origin: left;
-}
 .ab-hero .engraving {
   right: auto;
   left: -4%;

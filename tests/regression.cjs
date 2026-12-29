@@ -76,7 +76,7 @@ const { chromium } = require("playwright"),
       await p.hover('nav a[href="#/projects"]');
       await click('aside a[href*="status"]');
       await click(".choices button:last-child");
-      // The Concept filter no longer lists The Meadows first; open it directly.
+      // The status filter no longer lists The Meadows first; open it directly.
       await go("projects/plots");
       await p.waitForURL("**/projects/plots");
       await click("#overview .textlink");

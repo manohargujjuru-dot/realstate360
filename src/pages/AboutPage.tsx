@@ -157,7 +157,7 @@ const arcStages = [
   { label: "Wireframe Outline", img: "./study-0.webp" },
   { label: "Structural Massing", img: "./study-1.webp" },
   { label: "Material Craft", img: "./study-2.webp" },
-  { label: "Finished Concept", img: "./study-3.webp" },
+  { label: "Finished Form", img: "./study-3.webp" },
 ];
 
 const arcNotes = [
@@ -207,7 +207,7 @@ const arcNodes = [
   },
   {
     num: "03",
-    title: "Three concepts",
+    title: "Three developments",
     detail: "The Horizon, The Meadows & IndoHouse",
     t: 0.725,
     threshold: 0.6,
@@ -406,8 +406,7 @@ function ArcStory() {
             <p>
               We imagine residential architecture in {city} from the inside out—
               starting with sun paths, prevailing sea breezes, and shaded
-              courtyards before shaping a single elevation. Follow the concept
-              below from raw structural linework to finished coastal form.
+              courtyards before shaping a single elevation. Follow the design below from raw structural linework to finished coastal form.
             </p>
             <Link className="ab-arcBtn" to="/projects">
               Explore developments <ArrowUpRight size={15} />
@@ -660,12 +659,6 @@ export default function AboutPage() {
       // 2. Hero entrance choreography
       const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
       heroTl
-        .from(q(".ab-heroGridLine"), {
-          scaleX: 0,
-          duration: 1.0,
-          stagger: 0.09,
-          ease: "power2.inOut",
-        }, 0)
         .from(
           q(".ab-eyebrow"),
           { x: -16, opacity: 0, duration: 0.65 },
@@ -1031,11 +1024,6 @@ export default function AboutPage() {
 
       {/* 1. CINEMATIC HERO */}
       <section className="ab-hero" aria-label="About AG Builders">
-        <div className="ab-heroGrid" aria-hidden="true">
-          <i className="ab-heroGridLine" />
-          <i className="ab-heroGridLine" />
-          <i className="ab-heroGridLine" />
-        </div>
         <Skyline />
 
         <div className="ab-heroCopy">
@@ -1153,7 +1141,7 @@ export default function AboutPage() {
               <AboutPhoto id="dining" sizes="(max-width:960px) 92vw, 46vw" />
             </div>
             <div className="ab-storyPlaque">
-              <span>Concept Study</span>
+              <span>Design Study</span>
               <strong>Filtered daylight, quiet rooms</strong>
             </div>
           </div>
@@ -1181,7 +1169,7 @@ export default function AboutPage() {
                 Explore our legacy <ArrowUpRight size={17} />
               </Link>
               <Link className="textlink" to="/gallery">
-                View concept gallery <ArrowUpRight size={17} />
+                View gallery <ArrowUpRight size={17} />
               </Link>
             </div>
           </div>
@@ -1299,7 +1287,7 @@ export default function AboutPage() {
         <Skyline />
         <div className="ab-devHeader">
           <div>
-            <small>Our Concept Portfolio</small>
+            <small>Our Portfolio</small>
             <h2>
               Three projects,
               <br />
@@ -1308,7 +1296,7 @@ export default function AboutPage() {
           </div>
           <p>
             High-rise panoramic terraces, residential plots, or independent
-            villas—each concept explores a different way to experience light,
+            villas—each development explores a different way to experience light,
             shade, and neighbourly calm in {city}.
           </p>
         </div>
@@ -1380,7 +1368,7 @@ export default function AboutPage() {
             <i>feel in person.</i>
           </h2>
           <p>
-            Explore concept floor plans, walk through our interactive 3D tour
+            Explore floor plans, walk through our interactive 3D tour
             of The Horizon, or prepare an enquiry with our team in {city}.
           </p>
           <div className="ab-ctaActions">
@@ -1392,7 +1380,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <span className="ab-disclaimer">
-            Concept developments and illustrative architectural imagery · {city}
+            {brand} · {city}
           </span>
         </div>
       </section>

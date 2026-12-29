@@ -419,7 +419,7 @@ export default function PlotTour() {
         {!visit && (
           <div key={loc.pathname} className="av-panel">
             <div className="av-label">
-              {block && !plot ? "Block " + block : "Concept tour"} &nbsp; /
+              {block && !plot ? "Block " + block : "Plot tour"} &nbsp; /
               &nbsp; {stage + 1} of 3
             </div>
             <div className="av-line">
@@ -562,7 +562,6 @@ export default function PlotTour() {
                 )}
                 <div className="av-rooms landFacts">
                   <b>Site details</b>
-                  <span>Concept</span>
                   <span>Facing</span>
                   <span>{plot.facing}</span>
                   <span>Road access</span>

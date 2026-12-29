@@ -564,7 +564,7 @@ function Portfolio({ home = false }) {
           <Btn plain to="/projects">
             All developments
           </Btn>
-        ) : (
+        ) : categories.length > 2 ? (
           <div className="tabs">
             {categories.map((c) => (
               <Link
@@ -576,7 +576,7 @@ function Portfolio({ home = false }) {
               </Link>
             ))}
           </div>
-        )}
+        ) : null}
       </div>
       {p ? (
         <div className="display">
@@ -761,7 +761,6 @@ function Gallery({ project = "" }) {
     swipe = useSwipe(step);
   return (
     <section className="pad gallery" id="gallery">
-      <small>Concept imagery</small>
       <div className="between">
         <h2>Gallery</h2>
         {!project && (
@@ -1128,7 +1127,6 @@ function Footer() {
       <div className="foot">
         <div>
           <Logo />
-          <span className="footTagline">Build <i /> Develop <i /> Deliver</span>
           <p>
             High-rise homes, residential plots and independent villas in {city}.
           </p>
@@ -1161,7 +1159,7 @@ function Footer() {
       </div>
       <div className="between footBase">
         <span>
-          © {new Date().getFullYear()} AG Builders · Concept projects and illustrative imagery
+          © {new Date().getFullYear()} AG Builders
         </span>
         <div className="footEnd">
           <Link to="/privacy">Privacy policy</Link>

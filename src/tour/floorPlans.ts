@@ -182,7 +182,7 @@ export const PLAN_2BHK: ApartmentPlan = (() => {
 
   return {
     type: "2BHK",
-    title: "2BHK Apartment — Conceptual Layout",
+    title: "2BHK Apartment — Layout",
     width: W,
     depth: D,
     approxSqft: 1163,
@@ -430,7 +430,7 @@ export const PLAN_3BHK: ApartmentPlan = (() => {
 
   return {
     type: "3BHK",
-    title: "3BHK Apartment — Conceptual Layout",
+    title: "3BHK Apartment — Layout",
     width: W,
     depth: D,
     approxSqft: 1356,

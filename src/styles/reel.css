@@ -656,3 +656,42 @@ html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 .homeCard h3, .homeCard h3 a { font-weight: 600; }
 .homeCard .location, .homeCard p { font-weight: 500; }
 .tourLaunch, .tourPhoto .cardTour { font-weight: 600; }
+
+/* ===== shorter footer: tighter bands and rows, same content ===== */
+footer { padding-top: clamp(22px, 2.6vw, 36px) !important; padding-bottom: 6px !important; }
+footer .footTop { padding-bottom: clamp(14px, 1.6vw, 22px) !important; }
+footer .footTop h2 { font-size: clamp(24px, 2.4vw, 34px); }
+footer .foot { padding-block: clamp(18px, 2vw, 28px) !important; gap: clamp(18px, 2.6vw, 44px); }
+footer .foot > div > a:not(.logo) { margin-bottom: 4px; padding-block: 3px; }
+footer h4 { margin-bottom: 10px; }
+footer .foot .logoImg, footer .logoImg { height: 56px; }
+footer .foot > div:first-child p { margin-top: 8px; }
+footer .address .addrRow { min-height: 34px; }
+footer .footBase { padding: 12px 0 12px 0 !important; }
+@media (max-width: 700px) { footer .footBase { padding: 12px 0 56px !important; } footer { padding-top: 24px !important; } footer .foot > div > a:not(.logo) { padding: 7px 0; } }
+
+/* navbar Enquire Now: smaller on desktop too */
+@media (min-width: 961px) { header > .btn, header .btn { height: 38px !important; min-height: 38px !important; padding: 0 16px !important; font-size: 13.5px !important; gap: 8px; } header .btn svg { width: 14px; height: 14px; } }
+
+/* Developments: heading, tabs and details sit together; no big empty gap beside the photo */
+.portfolio > .between { margin-bottom: clamp(14px, 2vw, 26px); }
+@media (min-width: 901px) {
+  .portfolio .display { align-items: start; gap: clamp(28px, 4vw, 64px); grid-template-columns: 44fr 56fr; }
+  .portfolio .display > div:first-child { padding-top: 4px; }
+}
+
+/* phone footer: the Contact Our Team button is small, not full width */
+@media (max-width: 700px) {
+  footer .footTop .btn { width: auto !important; height: 38px !important; min-height: 38px !important; padding: 0 16px !important; font-size: 13px !important; gap: 8px; }
+  footer .footTop .btn svg { width: 14px; height: 14px; }
+}
+
+/* very small phones (320-360px): everything in the header fits */
+@media (max-width: 380px) {
+  .logoImg, header.compact .logoImg { height: 34px; }
+  header .logoWord b, header.compact .logoWord b { font-size: 12.5px; }
+  header .logoWord small { font-size: 5px; letter-spacing: 0.1em; gap: 3px; }
+  header .logo { gap: 6px; }
+  header > .btn, header .btn { height: 32px !important; min-height: 32px !important; padding: 0 10px !important; font-size: 12px !important; gap: 5px; }
+  header .btn svg { display: none; }
+}

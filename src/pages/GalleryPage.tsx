@@ -366,7 +366,6 @@ function Collection({ open }: { open: Open }) {
             >
               <div className="sheet-heading">
                 <h3>{kind}</h3>
-                <span>Concept imagery</span>
               </div>
               <div className="folio-grid" aria-label={kind + " views"}>
                 {group.map(([id]) => (

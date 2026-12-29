@@ -138,7 +138,7 @@ export default function Visit({ planImage,flat, block, close, choose, communityM
           const view=await panoramaVisit({host:el,flat,startRoom,mode:communityMode,signal:controller.signal,onRooms:rs=>setRooms(floor>0&&!flat?.duplex?rs.map(r=>r==="Entrance"?"Landing":r==="Living room"?"Family lounge":r):rs),onCurrent:setCurrent,onPlaying:setPlaying,onPaused:setPausedView,onYaw:yaw=>dial.current?.style.setProperty("--yaw",yaw+"rad")});
           if(disposed){view.dispose();return;}
           clean.push(view.dispose);send.current=view.action;setStatus("");return;
-        }catch(error){console.warn("Concept panorama unavailable",error);if(!disposed)setPhotoMode(false);return;}
+        }catch(error){console.warn("Panorama unavailable",error);if(!disposed)setPhotoMode(false);return;}
       }
       const renderer = new T.WebGLRenderer({
         antialias: false,
@@ -796,7 +796,7 @@ export default function Visit({ planImage,flat, block, close, choose, communityM
       <Bearing dial={dial} />
       <div className="av-visit-head">
         <div>
-          <small>{communityMode ? photoMode ? walk ? (finished?"TOUR COMPLETE":tourActive?"GUIDED TOUR":"MANUAL WALK")+" · "+(photoRoom||"Loading…") : "SUNSET HOME / AI CONCEPT PANORAMA" : walk ? finished?"TOUR COMPLETE":tourActive?"SUNSET HOME / GUIDED TOUR":"SUNSET HOME / MANUAL WALK":"SUNSET HOME / SHARED CONCEPT PLACEHOLDER" : "THE HORIZON / CONCEPT"}</small>
+          <small>{communityMode ? photoMode ? walk ? (finished?"TOUR COMPLETE":tourActive?"GUIDED TOUR":"MANUAL WALK")+" · "+(photoRoom||"Loading…") : "SUNSET HOME / AI PANORAMA" : walk ? finished?"TOUR COMPLETE":tourActive?"SUNSET HOME / GUIDED TOUR":"SUNSET HOME / MANUAL WALK":"SUNSET HOME / SHARED PLACEHOLDER" : "THE HORIZON"}</small>
           <strong>
             {flat
               ? flat.code + " · " + (flat.duplex?"3-bedroom home":flat.beds + " BHK") + (floorCount>1?(floor===0?" · Ground floor":" · First floor"):"")
@@ -808,7 +808,7 @@ export default function Visit({ planImage,flat, block, close, choose, communityM
         {walk&&photoMode&&<button className="route-switch" onClick={()=>setShowPlan(!showPlan)}>{showPlan?"Room view":"Floor plan"}</button>}
         {walk&&tourActive&&!entering&&!status&&<button className="take-control" onClick={manual}>Take control</button>}
         {communityMode&&!walk && <div className="av-photo-toggle"><button aria-pressed={photoMode} disabled={!!status} onClick={()=>switchView(true)}>360° photos</button><button aria-pressed={!photoMode} disabled={!!status} onClick={()=>switchView(false)}>3D model</button></div>}
-        {softwareFallback && !walk && <span className="av-software-note">Canvas 3D · concept model</span>}
+        {softwareFallback && !walk && <span className="av-software-note">Canvas 3D · model</span>}
         <button onClick={close} aria-label="Close 3D view">
           <X size={20} />
         </button>
@@ -968,7 +968,7 @@ function RoomPhoto({flat,room,back}:{flat:Flat;room:string;back:()=>void}){
   },[flat,room]);
   return <div className="room-photo-layer">
     <div ref={ref} className="av-world"/>
-    <div className="av-visit-head"><div><small>360° CONCEPT PHOTO</small><strong>{room}</strong></div>
+    <div className="av-visit-head"><div><small>360° PHOTO</small><strong>{room}</strong></div>
       <button autoFocus onClick={back}>Return to walk</button></div>
     <div className="av-controls"><span className="av-guide">{message||"Drag to look around"}</span></div>
   </div>

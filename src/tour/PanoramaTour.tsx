@@ -641,7 +641,7 @@ export default function PanoramaTour({
             }}
           >
             <span>
-              {config.apartmentType} Plan {"\u00b7"} Concept <i>drag to move</i>
+              {config.apartmentType} Plan {"\u00b7"} <i>drag to move</i>
             </span>
             <button
               type="button"

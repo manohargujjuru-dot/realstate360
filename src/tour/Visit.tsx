@@ -770,7 +770,7 @@ export default function Visit({ flat, block, close, choose }: Options) {
       <Bearing dial={dial} />
       <div className="av-visit-head">
         <div>
-          <small>THE HORIZON &nbsp; / &nbsp; CONCEPT</small>
+          <small>THE HORIZON</small>
           <strong>
             {flat
               ? flat.code + " · " + flat.beds + " BHK"

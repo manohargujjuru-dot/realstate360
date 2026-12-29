@@ -468,7 +468,7 @@ export const plots = blocks.flatMap((block) =>
         areaText(area) +
         " · " +
         access +
-        " (concept)",
+        "",
     };
   }),
 );

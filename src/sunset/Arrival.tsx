@@ -34,7 +34,7 @@ export default function Arrival({step,onStep,onComplete,onHouse,pending}:Props){
       <h1>{scene.title}</h1>
       <p>{scene.description}</p>
       <button className="arrival-primary" onClick={next}>{scene.action}<ArrowRight size={18}/></button>
-      <span className="arrival-disclosure">AI-generated architectural concept</span>
+      <span className="arrival-disclosure">AI-generated architectural illustration</span>
     </div>
     {step===2&&<div className="arrival-house-picker">
       <div className="arrival-picker-head"><strong>Choose your home</strong><span>10 private residences</span></div>
