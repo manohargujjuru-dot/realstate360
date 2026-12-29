@@ -1,4 +1,4 @@
-# Avara Builders • Atelier
+# AG Builders • Atelier
 
 This is a static React and Vite project. Use Node 22.12+ or Node 24 and npm. The production site opens at Home. The separate standalone HTML review file opens at The Horizon. Close the tour to explore Properties and use Home to view the full site.
 

@@ -404,7 +404,7 @@ export function FooterExtras() {
         Visakhapatnam <b>{time}</b> IST
       </p>
       <m.div className="fxWord" style={{ y }} aria-hidden="true">
-        AVARA
+        AG Builders
       </m.div>
     </div>
   );

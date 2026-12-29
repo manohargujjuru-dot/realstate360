@@ -1,4 +1,4 @@
-// Full-screen location map for AVARA – The Meadows (React Leaflet, no API key).
+// Full-screen location map for AG Builders – The Meadows (React Leaflet, no API key).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Link, useNavigate } from "react-router-dom";
@@ -106,7 +106,7 @@ function placeIcon(p: Place, selected: boolean) {
 function popupHtml(p: Place) {
   const c = byId[p.category];
   const kind = p.id[0] === "n" ? "node" : p.id[0] === "w" ? "way" : "relation";
-  return `<div class="lmPop"><small style="color:${c.color}">${esc(c.label.replace(/s$/, ""))}</small><b>${esc(p.name)}</b><div class="lmKm">${km(p.km)} from AVARA – The Meadows</div>${p.info
+  return `<div class="lmPop"><small style="color:${c.color}">${esc(c.label.replace(/s$/, ""))}</small><b>${esc(p.name)}</b><div class="lmKm">${km(p.km)} from AG Builders – The Meadows</div>${p.info
     .map((i) => `<div><span>${esc(i.label)}</span> ${esc(i.value)}</div>`)
     .join(
       "",
@@ -115,7 +115,7 @@ function popupHtml(p: Place) {
 const projectIcon = L.divIcon({
   className: "lmPlaceWrap",
   iconSize: [0, 0],
-  html: '<div class="lmProject"><span class="lmBadge"><svg viewBox="0 0 54 50" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z"/></svg></span><span class="lmProjName"><b>AVARA – THE MEADOWS</b><small>Anandapuram, Visakhapatnam</small></span></div>',
+  html: '<div class="lmProject"><span class="lmBadge"><img class="logoImg" src="./logo-mark.png" alt=""/></span><span class="lmProjName"><b>AG Builders – THE MEADOWS</b><small>Anandapuram, Visakhapatnam</small></span></div>',
 });
 const codeIcon = (code: string) =>
   L.divIcon({
@@ -253,7 +253,7 @@ export default function LocationMap() {
   ];
 
   useEffect(() => {
-    document.title = "Location · " + projectInfo.name + " | Avara Builders";
+    document.title = "Location · " + projectInfo.name + " | AG Builders";
   }, []);
   useEffect(() => {
     const ctl = { dead: false };
@@ -469,17 +469,10 @@ export default function LocationMap() {
           >
             <ArrowLeft size={17} />
           </Link>
-          <Link to="/" className="lmLogo" aria-label="Avara home">
-            <svg
-              viewBox="0 0 54 50"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z" />
-            </svg>
+          <Link to="/" className="lmLogo" aria-label="AG Builders home">
+            <img className="logoImg" src="./logo-mark.png" alt="" />
             <span>
-              AVARA<small>THE MEADOWS · LOCATION</small>
+              AG Builders<small>THE MEADOWS · LOCATION</small>
             </span>
           </Link>
         </div>

@@ -44,6 +44,8 @@ import "@fontsource-variable/manrope";
 import "./style.css";
 import "./effects.css";
 gsap.registerPlugin(ScrollTrigger);
+// phones: the address bar showing / hiding must not re-measure every pinned section
+ScrollTrigger.config({ ignoreMobileResize: true });
 import {
   brand,
   city,
@@ -60,6 +62,7 @@ import {
   SavedStrip,
 } from "./Properties";
 import { Dropdown } from "./Dropdown";
+import ContactPanel, { useSiteContact } from "./sitecontact";
 import "@fontsource/cormorant-garamond/latin-600.css";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-500-italic.css";
@@ -114,17 +117,13 @@ const milestones: { year: string; title: string; photo: string }[] = [];
 const src = (key: string) => "./" + key + ".webp";
 function Logo() {
   return (
-    <Link className="logo" to="/" aria-label="Avara home">
-      <svg
-        viewBox="0 0 54 50"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      >
-        <path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z" />
-      </svg>
-      <span>
-        AVARA<small>BUILDERS</small>
+    <Link className="logo" to="/" aria-label="AG Builders home">
+      <span className="logoMarkWrap">
+        <img className="logoImg" src="./logo-mark.png" alt="" />
+      </span>
+      <span className="logoWord">
+        <b>AG</b>
+        <small>BUILDERS</small>
       </span>
     </Link>
   );
@@ -158,6 +157,7 @@ function Photo({ id, priority = false }: { id: string; priority?: boolean }) {
       className={"picture " + id}
       alt={pictures.find((a) => a[0] === id)?.[1] || id}
       loading={priority ? "eager" : "lazy"}
+      decoding="async"
       fetchPriority={priority ? "high" : "auto"}
       src={src(id)}
       srcSet={
@@ -252,13 +252,39 @@ function Header() {
               {to === "/projects" && (
                 <>
                   {open && (
-                    <aside>
-                      <Photo id="sky" />
-                      <div>
-                        {options}
-                        <Btn plain to="/projects">
-                          Explore all developments
-                        </Btn>
+                    <aside className="mega">
+                      <Link className="megaFeature" to="/projects/horizon">
+                        <Photo id="sky" />
+                        <span>
+                          <small>Featured</small>
+                          <b>The Horizon</b>
+                          <em>High-rise apartments</em>
+                        </span>
+                      </Link>
+                      <div className="megaList">
+                        <small className="megaEyebrow">Our developments</small>
+                        {projects.map((p) => (
+                          <Link key={p.id} className="megaItem" to={"/projects/" + p.id}>
+                            <img src={src(p.photo.startsWith("sunset-") ? p.photo : p.photo + "-sm")} alt="" loading="lazy" />
+                            <span>
+                              <b>{p.name}</b>
+                              <em>
+                                {p.type} · {p.status}
+                              </em>
+                            </span>
+                            <ArrowUpRight size={16} aria-hidden="true" />
+                          </Link>
+                        ))}
+                        <div className="megaChips">
+                          {categories.slice(1).map((c) => (
+                            <Link key={c} to={"/projects?status=" + c}>
+                              {c}
+                            </Link>
+                          ))}
+                        </div>
+                        <Link className="megaAll" to="/projects">
+                          Explore all developments <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
                       </div>
                     </aside>
                   )}
@@ -643,7 +669,10 @@ function Detail() {
             </p>
           </div>
         </div>
-        <div style={{ viewTransitionName: "project-" + p.id }}>
+        <div
+          className="detailFill"
+          style={{ viewTransitionName: "project-" + p.id, ["--fill" as string]: "url(" + src(p.photo) + ")" }}
+        >
           <Photo id={p.photo} priority />
         </div>
       </section>
@@ -793,32 +822,34 @@ function Gallery({ project = "" }) {
   );
 }
 function Address() {
+  const c = useSiteContact();
+  const dial = (p: string) => (p.length === 10 ? "+91 " + p.slice(0, 5) + " " + p.slice(5) : p);
   return (
     <div className="address">
       <p className="addrRow">
         <i aria-hidden="true">
           <MapPin size={16} />
         </i>
-        <span>{contact.address || city + ", India"}</span>
+        <span>{c.address || contact.address || city + ", India"}</span>
       </p>
-      {contact.phone && (
-        <a className="addrRow" href={"tel:" + contact.phone}>
+      {(c.phone || contact.phone) && (
+        <a className="addrRow" href={"tel:" + (c.phone ? "+91" + c.phone : contact.phone)}>
           <i aria-hidden="true">
             <Phone size={16} />
           </i>
-          <span>Call {contact.phone}</span>
+          <span>Call {c.phone ? dial(c.phone) : contact.phone}</span>
         </a>
       )}
-      {contact.email && (
-        <a className="addrRow" href={"mailto:" + contact.email}>
+      {(c.email || contact.email) && (
+        <a className="addrRow" href={"mailto:" + (c.email || contact.email)}>
           <i aria-hidden="true">
             <Mail size={16} />
           </i>
-          <span>{contact.email}</span>
+          <span>{c.email || contact.email}</span>
         </a>
       )}
-      {contact.whatsapp && (
-        <a className="addrRow" href={"https://wa.me/" + contact.whatsapp}>
+      {(c.whatsapp || contact.whatsapp) && (
+        <a className="addrRow" href={"https://wa.me/" + (c.whatsapp ? "91" + c.whatsapp : contact.whatsapp)}>
           <i aria-hidden="true">
             <MessageCircle size={16} />
           </i>
@@ -872,7 +903,7 @@ function Contact() {
           </i>
           <h3>Thank you, {sent.name.split(" ")[0]}!</h3>
           <p>
-            Your enquiry has been sent to the Avara Builders team. We will call you on <b>+91 {sent.phone}</b> shortly.
+            Your enquiry has been sent to the AG Builders team. We will call you on <b>+91 {sent.phone}</b> shortly.
           </p>
           <dl>
             <div>
@@ -939,6 +970,14 @@ function Contact() {
           }
         }}
       >
+        <div className="formMark" aria-hidden="true">
+          <img src="./logo-full.png" alt="" />
+        </div>
+        <div className="formHead">
+          <small>Get in touch</small>
+          <h3>Let’s find your home</h3>
+          <p>Share your details and our team will call you, usually within one working day.</p>
+        </div>
         <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
         <label>
           Full name
@@ -1071,9 +1110,12 @@ function Footer() {
   return (
     <footer>
       <Skyline />
-      <div className="between">
+      <div className="between footTop">
         <h2>Planning a visit?</h2>
-        <Btn to="/contact">Contact Our Team</Btn>
+        <button className="btn" type="button" onClick={() => window.dispatchEvent(new Event("avara:contact"))}>
+          Contact Our Team
+          <ArrowUpRight />
+        </button>
       </div>
       <div className="foot">
         <div>
@@ -1108,30 +1150,27 @@ function Footer() {
           <Address />
         </div>
       </div>
-      <div className="between">
+      <div className="between footBase">
         <span>
-          © {new Date().getFullYear()} Avara Builders · Concept projects and
-          illustrative imagery
+          © {new Date().getFullYear()} AG Builders · Concept projects and illustrative imagery
         </span>
-        <Link to="/privacy">Privacy policy</Link>
-        <Link
-          to="/crm"
-          className="crmDoor"
-          aria-label="Staff sign-in (CRM)"
-          title="Staff sign-in (CRM)"
-        >
-          <LayoutDashboard size={16} />
-        </Link>
-        <button
-          onClick={() =>
-            window.scrollTo({
-              top: 0,
-              behavior: reduced() ? "instant" : "smooth",
-            })
-          }
-        >
-          Back to top <ArrowUp size={16} />
-        </button>
+        <div className="footEnd">
+          <Link to="/privacy">Privacy policy</Link>
+          <button
+            type="button"
+            onClick={() =>
+              window.scrollTo({
+                top: 0,
+                behavior: reduced() ? "instant" : "smooth",
+              })
+            }
+          >
+            Back to top <ArrowUp size={16} />
+          </button>
+          <Link to="/crm" className="crmDoor" aria-label="Staff sign-in (CRM)" title="Staff sign-in (CRM)">
+            <LayoutDashboard size={16} />
+          </Link>
+        </div>
       </div>
     </footer>
   );
@@ -1145,7 +1184,7 @@ function App() {
         homes.find((h) => loc.pathname === "/properties/" + h.slug)?.name ||
         projects.find((p) => loc.pathname === "/projects/" + p.id)?.name ||
         (loc.pathname === "/privacy" ? "Privacy policy" : "Page unavailable")) +
-      " | Avara Builders · " +
+      " | AG Builders · " +
       city;
     document.querySelector("main")?.focus({ preventScroll: true });
     {
@@ -1238,7 +1277,7 @@ function App() {
             path="/privacy"
             element={
               <section className="pad policy">
-                <small>Avara Builders</small>
+                <small>AG Builders</small>
                 <h2>Privacy policy</h2>
                 <h3>Enquiry details</h3>
                 <p>
@@ -1279,6 +1318,7 @@ function Shell() {
     <MotionRoot>
       <Outlet />
       <SiteFx />
+      {!loc.pathname.startsWith("/crm") && !loc.pathname.startsWith("/tour") && <ContactPanel />}
       {/* the AI property guide: every public page and tour, never inside the CRM */}
       {!loc.pathname.startsWith("/crm") && (
         <React.Suspense fallback={null}>

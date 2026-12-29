@@ -136,6 +136,7 @@ function PhotographTour({
   return (
     <div
       className="av-photos"
+      style={{ ["--fill" as string]: "url(./" + frames[i][0] + ".webp)" }}
       onTouchStart={(e) => (start.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         const d = e.changedTouches[0].clientX - start.current;
@@ -489,7 +490,7 @@ export default function Tour() {
         : moduleTitle) +
       " · " +
       (photoKind ? "Photo tour" : "Virtual tour") +
-      " | Avara Builders";
+      " | AG Builders";
     document.querySelector(".av-tour")?.scrollTo(0, 0);
     setHover(0);
     setDialog("");
@@ -542,16 +543,8 @@ export default function Tour() {
               <ArrowLeft size={19} />
             </button>
             <div className="av-brand">
-              <svg
-                viewBox="0 0 54 50"
-                width="39"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-              >
-                <path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z" />
-              </svg>
-              AVARA
+              <img className="logoImg" src="./logo-mark.png" alt="" />
+              AG Builders
             </div>
             <div className="av-steps">
               {paths.map((v, i) => (

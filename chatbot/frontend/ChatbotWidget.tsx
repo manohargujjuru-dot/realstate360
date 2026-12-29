@@ -96,9 +96,9 @@ const FIXED_SUGGESTIONS: OptionItem[] = [
   { label: "The Meadows – Plots", query: "Tell me about The Meadows" },
   { label: "The Horizon – Apartments", query: "Tell me about The Horizon" },
   { label: "IndoHouse – Villas", query: "Tell me about IndoHouse villas" },
-  { label: "About AVARA", query: "Tell me about AVARA Builders" },
+  { label: "About AG Builders", query: "Tell me about AG Builders" },
   { label: "Explore Our Gallery", query: "Explore our gallery" },
-  { label: "Contact AVARA", query: "How can I contact AVARA?" },
+  { label: "Contact AG Builders", query: "How can I contact AG Builders?" },
   { label: "Floor Plans", query: "Tell me about the floor plans" },
   { label: "Amenities", query: "What amenities are available?" },
 ];
@@ -704,7 +704,7 @@ export default function ChatbotWidget({
       if (res.status === 429)
         throw new Error("Please wait a minute, then try again.");
       if (!res.ok) {
-        throw new Error(data?.error || "Unable to reach AVARA AI Assistant.");
+        throw new Error(data?.error || "Unable to reach AG Builders AI Assistant.");
       }
       if (data.conversationId && data.conversationId !== conversationId) {
         persistActiveConv(data.conversationId);
@@ -803,21 +803,12 @@ export default function ChatbotWidget({
             }
           }}
           onKeyUp={(e) => e.stopPropagation()}
-          aria-label="AVARA AI Assistant"
+          aria-label="AG Builders AI Assistant"
         >
           <div className="avara-chat-header">
-            <svg
-              className="avara-mark"
-              viewBox="0 0 52 48"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              aria-hidden="true"
-            >
-              <path d="M2 45 26 3 50 45H40L26 20 12 45H2M8 45 26 13 44 45M17 45 26 29 35 45Z" />
-            </svg>
+            <img className="avara-mark logoImg" src="./logo-mark.png" alt="" />
             <div className="avara-chat-title-wrap">
-              <span className="avara-chat-title">AVARA</span>
+              <span className="avara-chat-title">AG</span>
               <span className="avara-chat-subtitle">
                 Property guide{online && <i aria-label="Online" />}
               </span>
@@ -1029,7 +1020,7 @@ export default function ChatbotWidget({
                       ...FIXED_SUGGESTIONS.filter(
                         (item) =>
                           (!guide.context.project ||
-                            /Explore Our Projects|Contact AVARA|Amenities/.test(
+                            /Explore Our Projects|Contact AG Builders|Amenities/.test(
                               item.label,
                             )) &&
                           !guide.items.some((x) => x.query === item.query),
@@ -1076,8 +1067,8 @@ export default function ChatbotWidget({
                 <textarea
                   className="avara-chat-textarea"
                   rows={1}
-                  placeholder="Ask AVARA something..."
-                  aria-label="Message AVARA"
+                  placeholder="Ask AG something..."
+                  aria-label="Message AG"
                   maxLength={1000}
                   onFocus={() => setTopics(false)}
                   value={input}
@@ -1160,7 +1151,7 @@ export default function ChatbotWidget({
             setOpen(true);
           }
         }}
-        aria-label={open ? "Close AVARA AI Assistant" : "Ask AVARA"}
+        aria-label={open ? "Close AG Builders AI Assistant" : "Ask AG"}
       >
         {open ? (
           <X size={20} />
@@ -1172,7 +1163,7 @@ export default function ChatbotWidget({
             </span>
             <span className="avara-ask-in" aria-hidden="true">Ask</span>
             <span className="avara-ai-tag" aria-hidden="true">AI</span>
-            <span className="avara-chat-launcher-text">Ask AVARA</span>
+            <span className="avara-chat-launcher-text">Ask AG</span>
             {online && (
               <span className="avara-chat-launcher-dot" aria-label="Online" />
             )}

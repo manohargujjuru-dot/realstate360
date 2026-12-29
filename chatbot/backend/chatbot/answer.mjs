@@ -1,12 +1,12 @@
-// Grounded answer generation for AVARA Real Estate public website chatbot.
+// Grounded answer generation for AG Builders public website chatbot.
 // Enforces short, direct, project-only responses.
 import { isCrmQuery } from "./retrieval.mjs";
 
 const MISSING_MSG =
-  "I couldn't find this information in the available AVARA project records. Please contact the sales team for confirmation.";
+  "I couldn't find this information in the available AG Builders project records. Please contact the sales team for confirmation.";
 
 const PUBLIC_CRM_REFUSAL =
-  "I can only share public AVARA Real Estate project and property information here. Internal CRM records are not accessible through the website assistant.";
+  "I can only share public AG Builders project and property information here. Internal CRM records are not accessible through the website assistant.";
 
 export async function generateAnswer({
   message,

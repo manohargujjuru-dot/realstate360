@@ -34,7 +34,7 @@ export default function Opening() {
             trigger: el,
             start: () => "top " + getComputedStyle(el.firstElementChild!).top,
             end: "bottom bottom",
-            scrub: 1.8, // long eased catch-up: the film glides instead of stepping with the wheel
+            scrub: 0.55, // short eased catch-up: it follows the wheel right away, without stepping
           },
         });
         gsap.from(".filmStage", { opacity: 0, duration: 0.65 });
@@ -42,7 +42,6 @@ export default function Opening() {
           y: 35,
           x: 40,
           opacity: 0,
-          filter: "blur(14px)",
           stagger: 0.13,
           duration: 1.1,
           ease: "power3.out",
@@ -59,12 +58,10 @@ export default function Opening() {
         const canvas = el.querySelector("canvas")!;
         const build = architecturalFilm(canvas);
         const rail = [...el.querySelectorAll<HTMLElement>(".filmRail li")];
-        const stage = el.querySelector<HTMLElement>(".filmStage")!;
         let lastChapter = -1;
         const paint = () => {
           const t = progress.value;
           build.draw(t);
-          stage.style.setProperty("--p", String(t / 12.5));
           let c = 0;
           chapters.forEach(([, at], i) => {
             if (t >= at) c = i;
@@ -88,13 +85,13 @@ export default function Opening() {
           if (i)
             camera.fromTo(
               caption,
-              { autoAlpha: 0, x: 70 * dir, y: 26, filter: "blur(14px)" },
-              { autoAlpha: 1, x: 0, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power2.out" },
+              { autoAlpha: 0, x: 70 * dir, y: 26 },
+              { autoAlpha: 1, x: 0, y: 0, duration: 0.9, ease: "power2.out" },
               titles[i][2] - 0.35,
             );
           camera.to(
             caption,
-            { autoAlpha: 0, x: -50 * dir, y: -22, filter: "blur(12px)", duration: 0.9, ease: "power2.in" },
+            { autoAlpha: 0, x: -50 * dir, y: -22, duration: 0.9, ease: "power2.in" },
             titles[i][3] - 0.2,
           );
         });
@@ -135,7 +132,7 @@ export default function Opening() {
         <div className="filmTitles">
           {titles.map(([line, end]) => (
             <div key={line} className="filmTitle">
-              <span className="filmIndex">AVARA BUILDERS</span>
+              <span className="filmIndex">AG BUILDERS</span>
               <span>{line}</span>
               <span>
                 <em>{end}</em>

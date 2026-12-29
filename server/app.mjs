@@ -1,4 +1,4 @@
-// AVARA CRM API (Express 5). Every query is parameterised, every body validated
+// AG Builders CRM API (Express 5). Every query is parameterised, every body validated
 // with zod, tokens are JWTs, and every route is permission-checked on the server.
 import express from "express";
 import helmet from "helmet";
@@ -16,6 +16,20 @@ import { salesRoutes } from "./routes/sales.mjs";
 import { reportRoutes } from "./routes/reports.mjs";
 import { publicChatbotRoutes, chatbotSyncAdminRoutes } from "../chatbot/backend/routes/chatbot.mjs";
 
+// Shown on the website until the owner saves real details in CRM > Settings > Website contact.
+export const DEMO_CONTACT = {
+  demo: true,
+  phone: "9000000001",
+  phone2: "",
+  whatsapp: "9000000001",
+  email: "hello@avara-demo.example",
+  address: "Visakhapatnam, India",
+  hours: "Mon to Sat, 9:30 am to 6:30 pm",
+  agents: [
+    { name: "Demo Agent One", role: "Senior Sales Advisor", phone: "9000000002", email: "agent1@avara-demo.example" },
+    { name: "Demo Agent Two", role: "Site Visit Coordinator", phone: "9000000003", email: "agent2@avara-demo.example" },
+  ],
+};
 const prod = process.env.NODE_ENV === "production";
 if (prod && !process.env.JWT_SECRET) throw new Error("JWT_SECRET is required in production");
 const SECRET = process.env.JWT_SECRET || "dev-only-secret-change-me";
@@ -81,6 +95,13 @@ export function createApp() {
       return chatbotAdmin(req, res, next);
     next();
   });
+
+  // ----- public: contact details + sales agents (edited by the owner in the CRM) -----
+  api.get("/public/contact", wrap(async (_req, res) => {
+    const row = (await query("SELECT value FROM settings WHERE key='contact'")).rows[0];
+    res.set("Cache-Control", "no-cache");
+    res.json(row ? { ...DEMO_CONTACT, ...row.value, demo: false } : DEMO_CONTACT);
+  }));
 
   // ----- auth -----
   const loginLimit = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: true, legacyHeaders: false });

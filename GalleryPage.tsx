@@ -80,7 +80,7 @@ function GalleryHero({ open }: { open: Open }) {
       </button>
       <div className="folio-intro">
         <span className="folio-label">
-          Avara Builders &nbsp; / &nbsp; Gallery
+          AG Builders &nbsp; / &nbsp; Gallery
         </span>
         <h1>
           Spaces That
@@ -89,7 +89,7 @@ function GalleryHero({ open }: { open: Open }) {
         </h1>
         <p>
           Discover the architecture, craftsmanship and thoughtfully designed
-          spaces behind the Avara experience.
+          spaces behind the AG Builders experience.
         </p>
       </div>
       <div className="folio-base">
@@ -105,7 +105,7 @@ function GalleryHero({ open }: { open: Open }) {
           <ArrowDown /> Explore the gallery
         </button>
         <button onClick={() => open("walk")}>
-          Avara <span>Courtyard walk</span>
+          AG Builders <span>Courtyard walk</span>
           <Maximize2 size={17} />
         </button>
       </div>

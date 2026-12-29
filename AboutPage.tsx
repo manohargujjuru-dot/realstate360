@@ -1048,7 +1048,7 @@ export default function AboutPage() {
       </div>
 
       {/* 1. CINEMATIC HERO */}
-      <section className="ab-hero" aria-label="About Avara Builders">
+      <section className="ab-hero" aria-label="About AG Builders">
         <div className="ab-heroGrid" aria-hidden="true">
           <i className="ab-heroGridLine" />
           <i className="ab-heroGridLine" />

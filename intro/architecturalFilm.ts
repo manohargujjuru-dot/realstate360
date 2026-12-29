@@ -22,6 +22,7 @@ export function architecturalFilm(canvas: HTMLCanvasElement) {
     return img;
   });
   let current = 0;
+  const bitmaps: (ImageBitmap | undefined)[] = [];
   // The structure / finished passes are only allowed to paint the building and the
   // foreground. The sky, sea and skyline always come from the first photograph, so the
   // sky never changes colour while the tower rises (and no seams cross the sky).
@@ -45,18 +46,32 @@ export function architecturalFilm(canvas: HTMLCanvasElement) {
     ])
       m.fillRect(x, y, w, h);
   }
-  const scratch = document.createElement("canvas");
-  scratch.width = W;
-  scratch.height = H;
-  const sctx = scratch.getContext("2d")!;
-  function draw(t: number) {
+  // each structure / finished photo is masked once and reused on every frame
+  const masked: (HTMLCanvasElement | undefined)[] = [];
+  const maskedCopy = (i: number) => {
+    if (masked[i]) return masked[i]!;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const x = c.getContext("2d")!;
+    x.drawImage(bitmaps[i]!, 0, 0, W, H);
+    x.globalCompositeOperation = "destination-in";
+    x.drawImage(mask, 0, 0);
+    return (masked[i] = c);
+  };
+  const coarse = matchMedia("(pointer: coarse)").matches || innerWidth < 860;
+  let idle = 0;
+  let lastT = -1;
+  let lastDraw = 0;
+  function render(t: number, sharp: boolean) {
     current = t;
+    // While scrolling: a light canvas (about 1.2 MP on phones, 1.9 MP on desktop) so every frame is fast.
+    // When scrolling stops: one crisp redraw at up to ~3.5 MP.
+    const budget = sharp ? 2600000 : coarse ? 800000 : 1300000;
     const ratio = Math.min(
       devicePixelRatio,
-      3,
-      Math.sqrt(
-        8294400 / Math.max(1, canvas.clientWidth * canvas.clientHeight),
-      ),
+      sharp ? 1.75 : 1.5,
+      Math.sqrt(budget / Math.max(1, canvas.clientWidth * canvas.clientHeight)),
     );
     const w = Math.round(canvas.clientWidth * ratio),
       h = Math.round(canvas.clientHeight * ratio);
@@ -65,24 +80,19 @@ export function architecturalFilm(canvas: HTMLCanvasElement) {
       canvas.width = w;
       canvas.height = h;
     }
-    ctx.imageSmoothingQuality = "high";
+    ctx.imageSmoothingQuality = sharp ? "medium" : "low";
     const ready = (i: number) =>
-      images[i].complete && images[i].naturalWidth > 0;
+      !!bitmaps[i];
     const layer = (i: number, alpha = 1) => {
       if (!ready(i) || alpha <= 0) return;
       if (i === 1 || i === 2) {
-        sctx.globalCompositeOperation = "source-over";
-        sctx.clearRect(0, 0, W, H);
-        sctx.drawImage(images[i], 0, 0, W, H);
-        sctx.globalCompositeOperation = "destination-in";
-        sctx.drawImage(mask, 0, 0);
         ctx.globalAlpha = alpha;
-        ctx.drawImage(scratch, 0, 0, W, H);
+        ctx.drawImage(maskedCopy(i), 0, 0, W, H);
         ctx.globalAlpha = 1;
         return;
       }
       ctx.globalAlpha = alpha;
-      ctx.drawImage(images[i], 0, 0, 1672, 941);
+      ctx.drawImage(bitmaps[i]!, 0, 0, 1672, 941);
       ctx.globalAlpha = 1;
     };
     const cover = Math.max(w / 1672, h / 941);
@@ -154,7 +164,7 @@ export function architecturalFilm(canvas: HTMLCanvasElement) {
     const facade = ease(t, 8.04, 8.13);
     if (facade && ready(6) && (t < 8.96 || !ready(3))) {
       ctx.globalAlpha = facade;
-      ctx.drawImage(images[6], 688, 392, 704, 396);
+      ctx.drawImage(bitmaps[6]!, 688, 392, 704, 396);
       ctx.globalAlpha = 1;
     }
     // Switch to the full-resolution close-up at the same projected window size.
@@ -180,10 +190,83 @@ export function architecturalFilm(canvas: HTMLCanvasElement) {
       layer(5, ease(t, 9.87, 10.92));
     }
   }
-  for (const img of images) img.onload = () => draw(current);
+  function draw(t: number, force = false) {
+    current = t;
+    clearTimeout(idle);
+    if (force || t !== lastT) {
+      lastT = t;
+      render(t, false);
+    }
+    // crisp redraw only once scrolling has really stopped (never while the page is still moving)
+    const y0 = scrollY;
+    const settle = () => {
+      if (scrollY !== y0 || performance.now() - lastDraw < 300) {
+        idle = window.setTimeout(settle, 220);
+        return;
+      }
+      render(current, true);
+    };
+    lastDraw = performance.now();
+    idle = window.setTimeout(settle, 380);
+  }
+  // A 16px canvas used only to push each photo to the GPU while the browser is idle, so the first
+  // time a photo appears on screen it does not cost a frame.
+  const warm = document.createElement("canvas");
+  warm.width = warm.height = 320; // large enough to be GPU-accelerated
+  warm.setAttribute("aria-hidden", "true");
+  warm.style.cssText = "position:absolute;left:0;top:0;width:16px;height:16px;opacity:0.01;pointer-events:none";
+  canvas.parentElement?.appendChild(warm);
+  const wctx = warm.getContext("2d")!;
+  const queue: number[] = [];
+  const pump = () => {
+    const i = queue.shift();
+    if (i === undefined || !alive) return;
+    if (bitmaps[i]) wctx.drawImage(bitmaps[i]!, 0, 0, 320, 180);
+    (window.requestIdleCallback || ((f: () => void) => setTimeout(f, 60)))(pump);
+  };
+  // Once every photo is decoded, rasterise a few frames from each part of the film while the browser is
+  // idle (a 1-pixel read forces the GPU to really draw them). Shaders and textures are then ready, so the
+  // first scroll through the film never stalls.
+  let warmed = false;
+  const prewarm = () => {
+    if (warmed || bitmaps.filter(Boolean).length < images.length) return;
+    warmed = true;
+    const stops = [0.9, 2.6, 4.6, 6.0, 7.6, 8.9, 9.4, 10.5, 12.3];
+    const next = () => {
+      const t = stops.shift();
+      if (!alive) return;
+      if (t === undefined) return void render(current, false);
+      render(t, false);
+      try {
+        ctx.getImageData(0, 0, 1, 1);
+      } catch {}
+      (window.requestIdleCallback || ((f: () => void) => setTimeout(f, 50)))(next);
+    };
+    (window.requestIdleCallback || ((f: () => void) => setTimeout(f, 50)))(next);
+  };
+  // Decode every photo once, off the scroll path, so no frame ever waits on a big image.
+  let alive = true;
+  images.forEach((img, i) => {
+    img.onload = () => {
+      createImageBitmap(img)
+        .then((bmp) => {
+          if (!alive) return bmp.close();
+          bitmaps[i] = bmp;
+          if (i === 1 || i === 2) maskedCopy(i); // warm the masked copies too
+          queue.push(i);
+          if (queue.length === 1) pump();
+          draw(current, true);
+          prewarm();
+        })
+        .catch(() => {});
+    };
+  });
   return {
     draw,
     dispose() {
+      alive = false;
+      warm.remove();
+      clearTimeout(idle);
       for (const img of images) img.onload = null;
     },
   };

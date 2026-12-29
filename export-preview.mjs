@@ -47,7 +47,7 @@ const js = output.find((c) => c.type === "chunk").code;
 const css = output.find((c) => c.fileName.endsWith(".css")).source;
 fs.writeFileSync(
   "AvaraStackGallery.html",
-  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avara Builders</title><style>' +
+  '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AG Builders</title><style>' +
     css +
     '</style><body><div id="root"></div><script>if(!location.hash)location.hash="/gallery";window.pics=' +
     JSON.stringify(assets) +

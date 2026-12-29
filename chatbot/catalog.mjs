@@ -95,10 +95,10 @@ export const projectOptions = Object.keys(catalogue).map((k) =>
 export function pageGuide(route) {
   const path = destination(route);
   const item = (label, query = label) => ({ label, query });
-  const contact = item("Contact", "Contact AVARA");
+  const contact = item("Contact", "Contact AG Builders");
   const projects = item("Projects", "Explore our projects");
   const gallery = item("Gallery", "Explore our gallery");
-  const info = item("About", "About AVARA");
+  const info = item("About", "About AG Builders");
   const legacy = item("Legacy", "Our legacy");
   const guide = (title, items, context = {}, welcome = items) => ({
     title,
@@ -193,7 +193,7 @@ export function pageGuide(route) {
       item("IndoHouse", "IndoHouse photos"),
     ]);
   if (path === "/about" || path === "/legacy")
-    return guide("Discover AVARA", [
+    return guide("Discover AG Builders", [
       path === "/about" ? legacy : info,
       projects,
       gallery,

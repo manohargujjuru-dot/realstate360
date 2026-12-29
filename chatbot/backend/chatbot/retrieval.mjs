@@ -674,7 +674,7 @@ async function select(q, ctx) {
   )
     return projectList();
   if (
-    /\b(about\s+avara|about\s+your\s+company|about\s+builders|company|who\s+is\s+avara|philosophy|vision|mission|values|legacy|heritage|history|quality|approach)\b/i.test(
+    /\b(about\s+(?:avara|ag(?:\s+builders)?)|about\s+your\s+company|about\s+builders|company|who\s+is\s+(?:avara|ag(?:\s+builders)?)|philosophy|vision|mission|values|legacy|heritage|history|quality|approach)\b/i.test(
       q,
     )
   )
@@ -940,7 +940,7 @@ async function select(q, ctx) {
   )
     return horizon(q, ctx);
   if (/\b(gardens?|interiors?|architecture)\b/i.test(q)) return gallery(qLower);
-  if (/\b(avara|visakhapatnam|builder|builders|story)\b/i.test(q))
+  if (/\b(avara|ag|visakhapatnam|builder|builders|story)\b/i.test(q))
     return about(qLower);
   return { intent: "none", records: [], sources: [] };
 }
@@ -975,7 +975,7 @@ export function gallery(qLower, key) {
     },
   ];
   let text =
-    "Explore AVARA's architectural, garden, and interior photography across **Architecture**, **Gardens**, **Interiors**, and **Design & Craftsmanship** studies.";
+    "Explore AG Builders' architectural, garden, and interior photography across **Architecture**, **Gardens**, **Interiors**, and **Design & Craftsmanship** studies.";
 
   if (wantsMeadows) {
     text = "The Meadows · Avenue, aerial view and site plan";
@@ -1056,7 +1056,7 @@ export function gallery(qLower, key) {
       {
         id: "gallery-overview",
         source: "Project Gallery (GalleryPage.tsx & inventory.ts)",
-        title: "AVARA Gallery",
+        title: "AG Builders Gallery",
         content: text,
       },
     ],
@@ -1070,8 +1070,8 @@ function about(qLower) {
     qLower,
   );
   const content = isLegacy
-    ? "**Our Legacy** traces AVARA Builders' five-chapter story—*Origins*, *The Meadows*, *Façade*, *Interiors*, and *Tomorrow*—shaped by the belief that thoughtful architectural decisions today define how we live tomorrow."
-    : "**Avara Builders** is a Visakhapatnam-based real estate developer designing homes around coastal light, sea breeze, and shaded outdoor living.\n\n- **Orientation:** Hills & Bay cross-ventilation\n- **Threshold:** Covered garden paths & courtyards\n- **Envelope:** Deep balconies, terracotta jalis & bronze fins";
+    ? "**Our Legacy** traces AG Builders' five-chapter story—*Origins*, *The Meadows*, *Façade*, *Interiors*, and *Tomorrow*—shaped by the belief that thoughtful architectural decisions today define how we live tomorrow."
+    : "**AG Builders** is a Visakhapatnam-based real estate developer designing homes around coastal light, sea breeze, and shaded outdoor living.\n\n- **Orientation:** Hills & Bay cross-ventilation\n- **Threshold:** Covered garden paths & courtyards\n- **Envelope:** Deep balconies, terracotta jalis & bronze fins";
 
   return {
     intent: isLegacy ? "our_legacy" : "about_avara",
@@ -1081,12 +1081,12 @@ function about(qLower) {
         source: isLegacy
           ? "Our Legacy (LegacyPage.tsx)"
           : "About Us (AboutPage.tsx)",
-        title: isLegacy ? "Our Legacy" : "About AVARA Builders",
+        title: isLegacy ? "Our Legacy" : "About AG Builders",
         content,
       },
     ],
     card: {
-      title: isLegacy ? "Our Legacy" : "AVARA Builders",
+      title: isLegacy ? "Our Legacy" : "AG Builders",
       image: isLegacy ? "/walk-card.webp" : "/facade-card.webp",
       fields: [],
     },
@@ -1094,10 +1094,10 @@ function about(qLower) {
     actions: isLegacy
       ? [
           { label: "Explore Our Legacy", to: "/legacy", primary: true },
-          { label: "Explore About AVARA", to: "/about" },
+          { label: "Explore About AG Builders", to: "/about" },
         ]
       : [
-          { label: "Explore About AVARA", to: "/about", primary: true },
+          { label: "Explore About AG Builders", to: "/about", primary: true },
           { label: "Explore Our Legacy", to: "/legacy" },
         ],
   };

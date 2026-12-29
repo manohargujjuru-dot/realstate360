@@ -11,7 +11,7 @@ export type Status = "Available" | "Booked" | "Sold";
 export type LL = [number, number];
 
 export const projectInfo = {
-  name: "AVARA – THE MEADOWS",
+  name: "AG Builders – THE MEADOWS",
   location: "Anandapuram, Visakhapatnam",
   blurb:
     "A plotted residential community of 32 plots in four blocks, planned around wide internal roads and shaded avenues.",

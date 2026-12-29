@@ -1,5 +1,5 @@
 import { plots, project, yards, type Plot } from "./plots/data";
-export const brand = "Avara",
+export const brand = "AG Builders",
   city = "Visakhapatnam";
 export const contact = {
   phone: "",

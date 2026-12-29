@@ -23,20 +23,18 @@ export default function CinemaHero({ Btn }: { Btn: React.ComponentType<{ to: str
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // Only the HOME letters animate: they rise from below, blurred, and settle sharp.
+      // Only the HOME letters animate, and the animation is tied to the scroll: as the hero rises into
+      // view the letters come in one after another (H, O, M, E) and are complete by the time it is centred.
       const tl = gsap.fromTo(
         gsap.utils.selector(root)(".hcLetter"),
-        { yPercent: 60, opacity: 0, filter: "blur(26px)" },
+        { yPercent: 60, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          filter: "blur(0px)",
-          duration: 1.5,
-          stagger: 0.11,
-          ease: "power2.out",
-          delay: 0.15,
-          // plays when the hero actually comes into view (it sits below the opening film)
-          scrollTrigger: { trigger: root.current, start: "top 72%", once: true },
+          ease: "none",
+          duration: 1,
+          stagger: 0.22,
+          scrollTrigger: { trigger: root.current, start: "top 96%", end: "top 28%", scrub: 1 },
         },
       );
       return () => {
@@ -59,7 +57,7 @@ export default function CinemaHero({ Btn }: { Btn: React.ComponentType<{ to: str
     </div>
   );
   return (
-    <section ref={root} className="hero hc" aria-label="Avara Builders">
+    <section ref={root} className="hero hc" aria-label="AG Builders">
       <div className="hcSky" aria-hidden="true">{img("hcBack")}</div>
       <div className="hcWordBox hcPar0">
         <p className="hcPre">Find your</p>

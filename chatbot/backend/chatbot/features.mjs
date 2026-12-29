@@ -1,4 +1,4 @@
-// Feature registry for AVARA Real Estate website.
+// Feature registry for AG Builders website.
 // Combines verified built-in routes with dynamically registered developer features.
 import { query } from "../db.mjs";
 
@@ -7,8 +7,8 @@ export const BUILTIN_FEATURES = [
     slug: "property-catalogue",
     name: "Property Catalogue & Discovery",
     description:
-      "Browse all AVARA residential plots, apartments, and independent villas in one place.",
-    purpose: "Help visitors compare and shortlist available AVARA properties.",
+      "Browse all AG Builders residential plots, apartments, and independent villas in one place.",
+    purpose: "Help visitors compare and shortlist available AG Builders properties.",
     how_to_use:
       "Open the Properties page to browse listings, view details, and save favourites to your shortlist.",
     route: "/properties",
@@ -79,7 +79,7 @@ export const BUILTIN_FEATURES = [
     slug: "project-gallery",
     name: "Project Gallery",
     description:
-      "Curated architectural, garden, and interior photography across AVARA projects.",
+      "Curated architectural, garden, and interior photography across AG Builders projects.",
     purpose: "Showcase design language, materials, and outdoor spaces.",
     how_to_use:
       "Visit the Gallery page to filter and view architectural photography.",
@@ -92,7 +92,7 @@ export const BUILTIN_FEATURES = [
     slug: "contact-enquiry",
     name: "Website Enquiry Form",
     description:
-      "Direct enquiry submission form that routes visitor questions to the AVARA sales team.",
+      "Direct enquiry submission form that routes visitor questions to the AG Builders sales team.",
     purpose: "Allow visitors to request pricing, availability, or site visits.",
     how_to_use:
       "Open Contact Us, enter your name and phone or email, and submit your enquiry.",

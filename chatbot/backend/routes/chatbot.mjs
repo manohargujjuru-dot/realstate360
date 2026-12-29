@@ -1,4 +1,4 @@
-// Express routes for AVARA Real Estate public website AI chatbot with persistent memory.
+// Express routes for AG Builders public website AI chatbot with persistent memory.
 import { destination, pageGuide } from "../../catalog.mjs";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";

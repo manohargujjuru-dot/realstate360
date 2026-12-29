@@ -1,4 +1,4 @@
-/* AVARA CRM — compact design system. Everything is scoped under .crm so the
+/* AG Builders CRM — compact design system. Everything is scoped under .crm so the
    marketing site's global element styles (h1, small, header, main…) never leak. */
 .crm {
   --bg: #f8f5ed;

@@ -184,7 +184,7 @@ export default function PlotTour() {
   useLayoutEffect(() => {
     document.title =
       (plot ? "Plot " + plot.code : block ? "Block " + block : project) +
-      " · Plot view | Avara Builders";
+      " · Plot view | AG Builders";
     setDialog("");
     light(undefined);
     setEdge(false);

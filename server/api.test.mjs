@@ -85,6 +85,17 @@ ok((await call("PATCH", "/leads/" + L1.j.id, { assigned_to: a2Id }, AG1)).s === 
 ok((await call("PATCH", "/leads/" + L1.j.id, { assigned_to: a2Id }, A)).s === 200, "admin reassigns");
 await call("PATCH", "/leads/" + L1.j.id, { assigned_to: a1Id }, A);
 
+// ---- website contact panel (public read, owner-only edit) ----
+const pc0 = await call("GET", "/public/contact");
+ok(pc0.s === 200 && pc0.j.demo === true && pc0.j.agents.length >= 1, "public contact starts with demo details");
+const goodContact = { phone: "9876543210", whatsapp: "9876543210", email: "Sales@Avara.test", address: "Beach Rd", hours: "9-6", agents: [{ name: "Ravi Kumar", role: "Sales", phone: "9123456780", email: "ravi@avara.test" }] };
+ok((await call("PUT", "/settings/contact", goodContact, M)).s === 403, "manager cannot edit website contact");
+ok((await call("PUT", "/settings/contact", { ...goodContact, phone: "12345" }, A)).s === 400, "bad phone rejected");
+ok((await call("PUT", "/settings/contact", { ...goodContact, agents: [{ name: "R2D2 99", phone: "9123456780" }] }, A)).s === 400, "agent name must be letters");
+ok((await call("PUT", "/settings/contact", goodContact, A)).s === 200, "owner saves website contact");
+const pc1 = await call("GET", "/public/contact");
+ok(pc1.j.demo === false && pc1.j.phone === "9876543210" && pc1.j.email === "sales@avara.test" && pc1.j.agents[0].name === "Ravi Kumar", "public contact returns saved details");
+
 // ---- enquiries ----
 const pub = await call("POST", "/public/enquiries", { name: "Web Visitor", phone: "9222222222", message: "Block B", project: "MEADOWS" });
 ok(pub.s === 201, "public enquiry");
@@ -243,7 +254,7 @@ ok((await call("PUT", "/roles/SALES_AGENT/permissions", { permissions: ["lead:re
 ok((await call("PUT", "/roles/SUPER_ADMIN/permissions", { permissions: [] }, A)).s === 400, "super admin immutable");
 const noti = (await call("GET", "/notifications", null, M)).j;
 ok(noti.items.length > 0, "manager got notifications");
-ok((await call("PUT", "/settings/company", { name: "AVARA Builders", phone: "9999999999" }, A)).s === 200, "company settings");
+ok((await call("PUT", "/settings/company", { name: "AG Builders", phone: "9999999999" }, A)).s === 200, "company settings");
 ok((await call("PUT", "/settings/company", { name: "Hacked" }, M)).s === 403, "manager cannot change settings");
 ok((await call("DELETE", "/projects/" + sky, null, INV)).s === 409, "project with units cannot be deleted");
 

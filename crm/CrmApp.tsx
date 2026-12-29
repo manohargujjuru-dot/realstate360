@@ -1,4 +1,4 @@
-// AVARA CRM shell: sign-in, permission-aware navigation, global search,
+// AG Builders CRM shell: sign-in, permission-aware navigation, global search,
 // notifications and routes. Mounted at /crm.
 import {
   lazy,
@@ -109,10 +109,7 @@ function Login({ onDone }: { onDone: () => void }) {
     <div className="royalLogin">
       <div className={"royalCard" + (ok ? " done" : "")}>
         <div className="royalCrest">
-          <svg viewBox="0 0 54 50" fill="none" stroke="currentColor" strokeWidth="2.2">
-            <path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z" />
-          </svg>
-          <b>AVARA</b>
+          <img className="logoFull" src="./logo-full.png" alt="AG Builders" />
           <small>Client Relationship Suite</small>
         </div>
         <p className="royalTag" key={tag}>
@@ -427,7 +424,7 @@ export default function CrmApp() {
     }
   }, [loadLookups]);
   useEffect(() => {
-    document.title = "CRM | Avara Builders";
+    document.title = "CRM | AG Builders";
     setUnauthorizedHandler(() => (setSession(null), setState("out")));
     boot();
   }, [boot]);
@@ -491,16 +488,11 @@ export default function CrmApp() {
             <div className="crmScrim" onClick={() => setNav(false)} />
             <div className="crmNav">
               <Link to="/crm" className="crmBrand">
-                <svg
-                  viewBox="0 0 54 50"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                >
-                  <path d="M2 46 27 3 52 46H41L27 21 13 46H2M8 46 27 12 46 46M18 46 27 30 36 46Z" />
-                </svg>
-                <b>AVARA</b>
-                <small>CRM</small>
+                <img className="logoImg" src="./logo-mark.png" alt="" />
+                <span className="crmBrandText">
+                  <b>AG</b>
+                  <small>BUILDERS CRM</small>
+                </span>
               </Link>
               <Sidebar
                 session={session}

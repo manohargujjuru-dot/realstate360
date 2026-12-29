@@ -31,11 +31,11 @@ const chapters: Chapter[] = [
     id: "garden",
     focus: "63%",
     alt: "A garden path beneath the trees in a residential garden",
-    location: "Avara Builders · Visakhapatnam",
+    location: "AG Builders · Visakhapatnam",
     leadLines: ["Every Legacy", "Begins"],
     accent: "With A Thought.",
-    text: "Every meaningful place begins with a vision. Avara approaches every space with the belief that thoughtful decisions today shape the lives of tomorrow.",
-    credit: "Avara · Concept view",
+    text: "Every meaningful place begins with a vision. AG Builders approaches every space with the belief that thoughtful decisions today shape the lives of tomorrow.",
+    credit: "AG Builders · Concept view",
   },
   {
     scene: "courtyard",
@@ -85,7 +85,7 @@ const chapters: Chapter[] = [
     id: "terrace",
     focus: "72%",
     alt: "A quiet chair facing the bay from a planted terrace at sunset",
-    location: "Avara Builders · Looking Ahead",
+    location: "AG Builders · Looking Ahead",
     leadLines: ["What We Build Today", "Becomes"],
     accent: "Tomorrow's Legacy.",
     text: "True value extends beyond the moment of completion. It lives in the spaces people enjoy, the communities they build and the memories they create.",
@@ -155,7 +155,7 @@ const architecturalDetails: ArchDetail[] = [
       "Terracotta screens, natural teak and honed travertine come together in honest tonal harmony—tactile surfaces that soften daylight into warmth.",
     photo: "dining",
     focus: "58% 52%",
-    caption: "Avara · Material palette",
+    caption: "AG Builders · Material palette",
     alt: "Dining space combining warm timber, terracotta screen shadows and natural stone",
   },
   {
@@ -177,7 +177,7 @@ const architecturalDetails: ArchDetail[] = [
       "Winding stone paths follow mature tree canopies, framing shaded arrivals and flowering garden pockets beneath the windows.",
     photo: "garden",
     focus: "56% 52%",
-    caption: "Avara · Canopy pathway",
+    caption: "AG Builders · Canopy pathway",
     alt: "Stone garden pathway curving beneath mature trees beside terracotta façades",
   },
   {
@@ -681,7 +681,7 @@ export default function LegacyPage() {
       </section>
 
       {/* ============================================================
-          CHAPTER II — THE AVARA PHILOSOPHY (Ivory Editorial Spread)
+          CHAPTER II — THE AG Builders PHILOSOPHY (Ivory Editorial Spread)
           ============================================================ */}
       <section
         className="avPhil"
@@ -689,7 +689,7 @@ export default function LegacyPage() {
       >
         <div className="avPhilHead" data-reveal="text">
           <div className="avEyebrow">
-            <span>The Avara Philosophy</span>
+            <span>The AG Builders Philosophy</span>
           </div>
           <h2 id="legacy-philosophy-heading">
             Beyond Buildings. <i>A Way Of Thinking.</i>
@@ -1016,7 +1016,7 @@ export default function LegacyPage() {
                   timber dining surfaces and pale travertine underfoot.
                 </p>
               </div>
-              <span className="avCraftTag">Avara</span>
+              <span className="avCraftTag">AG Builders</span>
             </figcaption>
           </figure>
 

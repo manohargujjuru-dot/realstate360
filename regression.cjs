@@ -22,6 +22,9 @@ const { chromium } = require("playwright"),
       });
       p.setDefaultTimeout(45000);
       // No backend runs under the static preview: answer the AI guide's status call.
+      await p.route("**/api/public/contact", (r) =>
+        r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ demo: true, phone: "9000000001", phone2: "", whatsapp: "9000000001", email: "hello@avara-demo.example", address: "Visakhapatnam, India", hours: "", agents: [] }) }),
+      );
       await p.route("**/api/public/chatbot/**", (r) =>
         r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, available: true, knowledgeVersion: 1 }) }),
       );

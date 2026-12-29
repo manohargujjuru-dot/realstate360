@@ -186,13 +186,13 @@ try {
   for (const project of ["The Meadows", "The Horizon", "IndoHouse"])
     assert.ok((await ask(project + " photos")).galleryImages.length);
   for (const q of [
-    "Tell me about AVARA Builders",
+    "Tell me about AG Builders",
     "Floor Plans",
     "Amenities",
-    "Contact AVARA",
+    "Contact AG Builders",
     "Interactive Location Map",
     "Explore our gallery",
-    "About AVARA",
+    "About AG Builders",
     "The Horizon",
     "Show Block A plots",
     "Show 2BHK room dimensions",

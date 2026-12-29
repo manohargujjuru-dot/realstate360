@@ -179,7 +179,7 @@ export function InvoiceView({
             }}
           >
             <div>
-              <b style={{ fontSize: 15 }}>{co.name || "AVARA Builders"}</b>
+              <b style={{ fontSize: 15 }}>{co.name || "AG Builders"}</b>
               <br />
               <small className="muted">
                 {co.address} {co.gstin && "· GSTIN " + co.gstin}
@@ -265,7 +265,7 @@ function Receipt({ id, onClose }: { id: number; onClose: () => void }) {
       ) : (
         <div>
           <div className="crmRow" style={{ justifyContent: "space-between" }}>
-            <b>{r.company?.name || "AVARA Builders"}</b>
+            <b>{r.company?.name || "AG Builders"}</b>
             <b>{r.receipt_no}</b>
           </div>
           <p style={{ margin: "6px 0" }}>

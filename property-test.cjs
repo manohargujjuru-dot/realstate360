@@ -20,6 +20,9 @@ const { chromium } = require("playwright"),
     try {
       p.setDefaultTimeout(5500);
       // No backend runs under the static preview: answer the AI guide's status call.
+      await p.route("**/api/public/contact", (r) =>
+        r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ demo: true, phone: "9000000001", phone2: "", whatsapp: "9000000001", email: "hello@avara-demo.example", address: "Visakhapatnam, India", hours: "", agents: [] }) }),
+      );
       await p.route("**/api/public/chatbot/**", (r) =>
         r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, available: true, knowledgeVersion: 1 }) }),
       );
@@ -172,7 +175,7 @@ const { chromium } = require("playwright"),
       assert.equal(await p.locator(".detailTours a").count(), 1);
       await p.locator(".detailTours a").click();
       await p.waitForURL(base + "tour/plots/A/101");
-      await p.locator('a[href*="contact?property=plot-a-01"]').click();
+      await p.locator('a.av-primary[href*="contact?property=plot-a-01"]').click();
       assert.equal(await p.inputValue("[name=Property]"), "Plot A101");
       assert.equal(await p.inputValue("[name=Project]"), "The Meadows");
       for (const [route, slug, photos] of [

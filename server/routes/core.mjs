@@ -182,6 +182,19 @@ export function coreRoutes(api) {
     await audit({ query }, req, "update", "settings", "company", { name: b.name });
     res.json({ ok: true });
   }));
+  // The public "Contact our team" panel: phone numbers, email and sales agents. Owner only.
+  r.put("/settings/contact", need("settings:manage"), wrap(async (req, res) => {
+    const agent = z.object({ name: z_.person, role: z_.str(60), phone: z_.phone, email: z_.email });
+    const b = parse(
+      z.object({ phone: z_.phone, phone2: z_.phone, whatsapp: z_.phone, email: z_.email, address: z_.str(300), hours: z_.str(120), agents: z.array(agent).max(12).default([]) }),
+      req.body,
+    );
+    const clean = { phone: b.phone || "", phone2: b.phone2 || "", whatsapp: b.whatsapp || "", email: b.email || "", address: b.address || "", hours: b.hours || "",
+      agents: b.agents.map((a) => ({ name: a.name, role: a.role || "", phone: a.phone || "", email: a.email || "" })) };
+    await query(`INSERT INTO settings(key,value,updated_by) VALUES('contact',$1,$2) ON CONFLICT (key) DO UPDATE SET value=$1, updated_by=$2, updated_at=now()`, [JSON.stringify(clean), req.user.id]);
+    await audit({ query }, req, "update", "settings", "contact", { agents: clean.agents.length });
+    res.json({ ok: true });
+  }));
   const NTYPES = ["new_lead", "lead_assigned", "followup_due", "site_visit", "new_booking", "payment_due", "booking_cancelled"];
   r.get("/notification-prefs", wrap(async (req, res) => {
     const rows = (await query("SELECT type,in_app,email FROM notification_prefs WHERE user_id=$1", [req.user.id])).rows;

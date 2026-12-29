@@ -1,4 +1,4 @@
-// Grounded static knowledge loader for AVARA Real Estate.
+// Grounded static knowledge loader for AG Builders.
 // Reads directly from existing project source files (inventory.ts, plots/data.ts,
 // 2bhk_room_dimensions.json, 3bhk_room_dimensions.json, tour/data.ts, sunset/data.ts).
 import fs from "node:fs";
@@ -103,7 +103,7 @@ export function getKnowledge() {
     id: "company-avara",
     category: "company",
     source: "About Us (AboutPage.tsx & inventory.ts)",
-    title: "About AVARA Builders",
+    title: "About AG Builders",
     keywords: [
       "avara",
       "company",
@@ -117,7 +117,7 @@ export function getKnowledge() {
       "who",
     ],
     content:
-      "Avara Builders is a Visakhapatnam-based real estate developer focused on coastal light, cross-ventilation, and shaded outdoor living. Its design approach centres on three pillars: Orientation (Hills & Bay), Threshold (Garden Paths), and Envelope (Screened Depth with deep balconies, terracotta jalis, and bronze fins).",
+      "AG Builders is a Visakhapatnam-based real estate developer focused on coastal light, cross-ventilation, and shaded outdoor living. Its design approach centres on three pillars: Orientation (Hills & Bay), Threshold (Garden Paths), and Envelope (Screened Depth with deep balconies, terracotta jalis, and bronze fins).",
   });
 
   docs.push({
@@ -127,7 +127,7 @@ export function getKnowledge() {
     title: "Our Legacy",
     keywords: ["legacy", "history", "story", "origins", "heritage", "tomorrow"],
     content:
-      "AVARA's Our Legacy story follows five chapters—Origins, The Meadows, Façade, Interiors, and Tomorrow—reflecting the belief that thoughtful architectural decisions today shape the lives of tomorrow.",
+      "AG Builders' Our Legacy story follows five chapters—Origins, The Meadows, Façade, Interiors, and Tomorrow—reflecting the belief that thoughtful architectural decisions today shape the lives of tomorrow.",
   });
 
   // 2. Projects

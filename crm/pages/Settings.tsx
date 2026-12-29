@@ -32,6 +32,7 @@ export default function Settings() {
     { id: "account", label: "My account" },
     { id: "notify", label: "Notifications" },
     ...(can("settings:read") ? [{ id: "company", label: "Company" }] : []),
+    ...(can("settings:manage") ? [{ id: "site", label: "Website contact" }] : []),
     ...(can("role:manage")
       ? [{ id: "roles", label: "Roles & permissions" }]
       : []),
@@ -44,6 +45,7 @@ export default function Settings() {
       {tab === "account" && <Account />}
       {tab === "notify" && <Notify />}
       {tab === "company" && <Company />}
+      {tab === "site" && <SiteContact />}
       {tab === "roles" && <Roles />}
       {tab === "audit" && <Audit />}
     </div>
@@ -389,5 +391,74 @@ function Audit() {
         onPage={list.setPage}
       />
     </div>
+  );
+}
+
+type Agent = { name: string; role: string; phone: string; email: string };
+const digits = (v: string) => v.replace(/\D/g, "").slice(-10);
+// What visitors see when they press "Contact Our Team" on the website.
+function SiteContact() {
+  const toast = useToast();
+  const { data, reload } = useLoad(() => get<Row>("/public/contact"), []);
+  const [form, setForm] = useState<Row | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const f = form || (data && { phone: data.phone, phone2: data.phone2, whatsapp: data.whatsapp, email: data.email, address: data.address, hours: data.hours, agents: data.agents as Agent[] });
+  if (!data || !f) return <Spinner />;
+  const set = (k: string, v: unknown) => (setErr(""), setForm({ ...f, [k]: v }));
+  const agents: Agent[] = f.agents || [];
+  const setAgent = (i: number, k: keyof Agent, v: string) => set("agents", agents.map((a, j) => (j === i ? { ...a, [k]: v } : a)));
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErr("");
+    try {
+      await put("/settings/contact", { phone: f!.phone, phone2: f!.phone2, whatsapp: f!.whatsapp, email: f!.email, address: f!.address, hours: f!.hours, agents });
+      toast("Saved. The website now shows these details.");
+      setForm(null);
+      reload();
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : "Could not save");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form className="crmCard" style={{ maxWidth: 760 }} onSubmit={save}>
+      <h2>Website contact details</h2>
+      <p className="muted" style={{ marginTop: 0 }}>
+        Shown to visitors when they press <b>Contact Our Team</b> on the website and in the footer.
+        {data.demo && " These are sample details. Replace them with your real numbers and save."}
+      </p>
+      <div className="crmForm" style={{ marginBottom: 14 }}>
+        <label>Main phone<input inputMode="numeric" maxLength={14} value={f.phone || ""} onChange={(e) => set("phone", digits(e.target.value))} placeholder="10-digit mobile" /></label>
+        <label>Second phone<input inputMode="numeric" maxLength={14} value={f.phone2 || ""} onChange={(e) => set("phone2", digits(e.target.value))} placeholder="optional" /></label>
+        <label>WhatsApp number<input inputMode="numeric" maxLength={14} value={f.whatsapp || ""} onChange={(e) => set("whatsapp", digits(e.target.value))} placeholder="10-digit mobile" /></label>
+        <label>Email<input type="email" maxLength={200} value={f.email || ""} onChange={(e) => set("email", e.target.value)} placeholder="sales@yourcompany.com" /></label>
+        <label className="full">Office address<input maxLength={300} value={f.address || ""} onChange={(e) => set("address", e.target.value)} /></label>
+        <label className="full">Office hours<input maxLength={120} value={f.hours || ""} onChange={(e) => set("hours", e.target.value)} placeholder="Mon to Sat, 9:30 am to 6:30 pm" /></label>
+      </div>
+      <h2 style={{ marginTop: 6 }}>
+        Sales agents{" "}
+        <button type="button" className="crmBtn ghost small" disabled={agents.length >= 12} onClick={() => set("agents", [...agents, { name: "", role: "", phone: "", email: "" }])}>
+          + Add agent
+        </button>
+      </h2>
+      {agents.length === 0 && <p className="muted">No agents listed. Visitors will only see the main phone and email.</p>}
+      {agents.map((a, i) => (
+        <div key={i} className="crmForm" style={{ marginBottom: 10, padding: 10, border: "1px solid var(--line)", borderRadius: 8 }}>
+          <label>Name<input maxLength={80} value={a.name} onChange={(e) => setAgent(i, "name", e.target.value.replace(/[^\p{L} .'-]/gu, ""))} required /></label>
+          <label>Role<input maxLength={60} value={a.role} onChange={(e) => setAgent(i, "role", e.target.value)} placeholder="Sales advisor" /></label>
+          <label>Phone<input inputMode="numeric" maxLength={14} value={a.phone} onChange={(e) => setAgent(i, "phone", digits(e.target.value))} /></label>
+          <label>Email<input type="email" maxLength={200} value={a.email} onChange={(e) => setAgent(i, "email", e.target.value)} /></label>
+          <div className="full"><button type="button" className="crmBtn ghost small" onClick={() => set("agents", agents.filter((_, j) => j !== i))}>Remove</button></div>
+        </div>
+      ))}
+      {err && <div className="crmError">{err}</div>}
+      <div className="crmRow" style={{ gap: 10, marginTop: 8 }}>
+        <button className="crmBtn" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
+        <a className="crmBtn ghost" href="#/" target="_blank" rel="noreferrer">Open website</a>
+      </div>
+    </form>
   );
 }
