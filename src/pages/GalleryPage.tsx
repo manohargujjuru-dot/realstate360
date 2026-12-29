@@ -27,7 +27,13 @@ const notes: Record<string, string> = {
   "dining":
     "Filtered daylight falls across the dining table and woven chairs.",
 };
-const plates = pictures;
+// The Meadows plots join the building photos: its avenue, an aerial view and the master plan.
+const plates = [
+  ...pictures,
+  ["meadows", "The Meadows tree-lined avenue", "Plots"],
+  ["plots-aerial", "The Meadows aerial view", "Plots"],
+  ["plots-plan", "The Meadows master plan", "Plots"],
+];
 const stages = [
   ["Architectural Vision", "study-0"],
   ["Design and Planning", "study-1"],
@@ -50,7 +56,7 @@ function Photograph({
   eager?: boolean;
   sizes?: string;
 }) {
-  const study = id.startsWith("study-");
+  const study = id.startsWith("study-") || id.startsWith("plots-");
   return (
     <img
       src={src(id)}
@@ -76,7 +82,11 @@ function GalleryHero({ open }: { open: Open }) {
         aria-label="Enlarge courtyard walk"
         onClick={() => open("walk")}
       >
-        <Photograph id="walk" priority />
+        {["walk", "meadows", "plots-aerial"].map((id, i) => (
+          <span key={id} className={"folio-slide s" + i}>
+            <Photograph id={id} priority={i === 0} />
+          </span>
+        ))}
       </button>
       <div className="folio-intro">
         <span className="folio-label">
@@ -323,7 +333,7 @@ function Plate({
 }
 function Collection({ open }: { open: Open }) {
   const [category, set] = useState("All");
-  const categories = ["Architecture", "Gardens", "Interiors"];
+  const categories = ["Architecture", "Gardens", "Interiors", "Plots"];
   const visible = category === "All" ? categories : [category];
   const collection = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -351,7 +361,7 @@ function Collection({ open }: { open: Open }) {
         key={category}
       >
         {visible.map((kind) => {
-          const group = pictures.filter((row) => row[2] === kind);
+          const group = plates.filter((row) => row[2] === kind);
           return (
             <article
               className={"folio-sheet sheet-" + kind.toLowerCase()}
@@ -369,7 +379,7 @@ function Collection({ open }: { open: Open }) {
                     id={id}
                     open={open}
                     group={visible.flatMap((c) =>
-                      pictures.filter((row) => row[2] === c),
+                      plates.filter((row) => row[2] === c),
                     )}
                   />
                 ))}

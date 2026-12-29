@@ -393,7 +393,14 @@ function Story() {
     <>
       <section className="pad pair story">
         <div className="mask">
-          <Photo id="walk" priority={about} />
+          {about ? (
+            <Photo id="walk" priority />
+          ) : (
+            <div className="storyFade">
+              <Photo id="walk" />
+              <Photo id="meadows" />
+            </div>
+          )}
         </div>
         <div>
           <small>About {brand}</small>
@@ -452,6 +459,11 @@ function Approach() {
       "Garden routes",
       "garden",
       "Paths follow the trees into a shared garden, keeping the walk from the entrance to the courtyard in shade.",
+    ],
+    [
+      "Planned plots",
+      "plots-aerial",
+      "The Meadows lays out 32 plots in four blocks along tree-lined roads, so every plot has road access and green around it.",
     ],
     [
       "Daylight indoors",
