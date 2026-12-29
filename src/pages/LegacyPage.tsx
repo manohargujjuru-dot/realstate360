@@ -193,14 +193,6 @@ const architecturalDetails: ArchDetail[] = [
   },
 ];
 
-const craftMaterials = [
-  { name: "Travertine Stone", tone: "#d9ccb8" },
-  { name: "Terracotta Screen", tone: "#b86b49" },
-  { name: "Warm Teak", tone: "#7d4f2c" },
-  { name: "Brushed Bronze", tone: "#5c4936" },
-  { name: "Coastal Canopy", tone: "#385746" },
-];
-
 const image = (key: string) => "./" + key + ".webp";
 const count = chapters.length;
 const number = (n: number) => String(n + 1).padStart(2, "0");
@@ -1086,23 +1078,6 @@ export default function LegacyPage() {
                 </figcaption>
               </figure>
             </div>
-          </div>
-        </div>
-
-        {/* Understated architectural tone register */}
-        <div className="avPalette" data-reveal="group" aria-label="Material palette">
-          <div className="avPaletteLabel">Material Register</div>
-          <div className="avPaletteSwatches">
-            {craftMaterials.map((mat) => (
-              <div className="avSwatch" key={mat.name}>
-                <span
-                  className="avSwatchChip"
-                  style={{ background: mat.tone }}
-                  aria-hidden="true"
-                />
-                <span>{mat.name}</span>
-              </div>
-            ))}
           </div>
         </div>
       </section>
