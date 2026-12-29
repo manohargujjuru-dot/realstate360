@@ -72,6 +72,12 @@ export default function CinemaHero({ Btn }: { Btn: React.ComponentType<{ to: str
         </p>
       </div>
       <div className="hcSky hcFrontBox hcPar" aria-hidden="true">{img("hcFront")}</div>
+      <Link className="hcPlots" to="/properties/meadows" aria-label="The Meadows - planned plots">
+        {["meadows", "plots-aerial", "plots-plan"].map((id, i) => (
+          <img key={id} className="hcPlotImg" style={{ animationDelay: i * 4 + "s" }} src={"./" + id + ".webp"} alt="" loading="lazy" decoding="async" />
+        ))}
+        <span className="hcPlotTag"><b>The Meadows</b><small>Planned plots</small></span>
+      </Link>
       <ul className="hcStats">
         <li className="hcStat"><b>{projects.length}</b><span>Developments</span></li>
         <li className="hcStat"><b>{plots.length}</b><span>Plots with 360° views</span></li>

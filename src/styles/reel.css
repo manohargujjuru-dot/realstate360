@@ -505,6 +505,30 @@ img { image-rendering: auto; }
   .homeCard .cardLinks a { width: 100%; padding: 0 10px !important; font-size: 13.5px; }
   .homeCard .cardImage { aspect-ratio: 1.6; max-height: none; }
 
+
+  /* property cards (list + home rows): photo on top, full width, details underneath */
+  .asList .homeCard, .collection .homeCard { display: block !important; grid-template-columns: none !important; }
+  .asList .homeCard .tourPhoto, .collection .homeCard .tourPhoto { width: 100%; }
+  .asList .homeCard .cardImage, .collection .homeCard .cardImage { display: block; position: relative; width: 100%; height: auto !important; aspect-ratio: 16 / 10 !important; max-height: none !important; }
+  .asList .homeCard .cardImage img, .collection .homeCard .cardImage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .asList .tourPhoto .cardTours, .collection .tourPhoto .cardTours { left: 10px !important; right: auto !important; bottom: 10px !important; top: auto !important; flex-direction: row !important; gap: 8px !important; }
+  .asList .tourPhoto .cardTour, .collection .tourPhoto .cardTour { width: 40px !important; height: 40px !important; min-height: 40px !important; }
+  .asList .tourPhoto .saveBtn, .collection .tourPhoto .saveBtn { top: 10px !important; right: 10px !important; left: auto !important; bottom: auto !important; }
+  .asList .tourPhoto .mapBtn, .collection .tourPhoto .mapBtn { top: 10px !important; right: 58px !important; }
+  .asList .homeCard .cardCopy, .collection .homeCard .cardCopy { padding: 14px 4px 4px !important; }
+  .asList .homeCard h3, .collection .homeCard h3 { font-size: 26px; }
+  .asList .homeCard .cardMeta, .collection .homeCard .cardMeta { font-size: 11px; }
+  .asList .homeCard p, .asList .homeCard .location, .collection .homeCard p, .collection .homeCard .location { font-size: 14px; }
+  .asList .homeCard .cardLinks { justify-content: stretch; }
+  .asList .homeCard .cardLinks svg, .collection .homeCard .cardLinks svg { display: inline-block; }
+
+  /* hero plot strip */
+  .hero.hc .hcPlots { left: var(--g); right: var(--g); bottom: 134px; width: auto; }
+
+  /* navbar Enquire Now: medium size */
+  header > .btn, header .btn { height: 36px !important; min-height: 36px !important; padding: 0 14px !important; font-size: 13px !important; gap: 6px; }
+  header .btn svg { width: 14px; height: 14px; }
+
   /* every full-width photo keeps the page gutters and its proportions */
   main img { max-width: 100%; }
   .detailFill { margin-inline: 0; }
@@ -513,7 +537,7 @@ img { image-rendering: auto; }
 
   /* hero: the building sits above the buttons, nothing overlaps */
   .hero.hc { height: max(760px, calc(100svh - var(--h))); }
-  .hero.hc .hcImg { bottom: 176px; width: 520px; translate: -50% 0; }
+  .hero.hc .hcImg { bottom: 200px; width: 520px; translate: -50% 0; }
   .hero.hc .hcCtas { left: var(--g); right: var(--g); bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .hero.hc .hcCtas > * { height: 44px; padding: 0 12px; }
   .hero.hc .hcCtas > :last-child { grid-column: 1 / -1; }

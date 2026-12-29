@@ -58,3 +58,14 @@
 .hcSub em { font-style: italic; color: var(--gold); animation: hcSwap 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes hcSwap { from { opacity: 0; transform: translateY(0.6em); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @media (max-width: 860px) { .hcSub { margin-left: 6vw; font-size: 24px; } }
+
+/* plots photo card in the hero */
+.hcPlots { position: absolute; z-index: 4; right: var(--g); bottom: 120px; width: clamp(140px, 12vw, 176px); aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: var(--deep3); }
+.hcPlotImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: hcPlotFade 12s infinite; }
+@keyframes hcPlotFade { 0%, 4% { opacity: 0; } 8%, 30% { opacity: 1; } 36%, 100% { opacity: 0; } }
+.hcPlotTag { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 2px; padding: 22px 12px 10px; color: var(--paper); background: linear-gradient(transparent, rgba(9, 29, 49, 0.88)); }
+.hcPlotTag b { font: 700 15px var(--display); }
+.hcPlotTag small { font: 600 11px "Manrope Variable"; color: var(--gold); letter-spacing: 0.04em; }
+@media (max-width: 1100px) { .hcPlots { display: none; } }
+@media (max-width: 700px) { .hero.hc .hcPlots { display: block; top: auto; aspect-ratio: auto; height: 58px; } .hcPlotTag { padding: 10px 12px; top: 0; align-content: center; background: linear-gradient(90deg, rgba(9,29,49,.86), rgba(9,29,49,.3)); } }
+@media (prefers-reduced-motion: reduce) { .hcPlotImg:first-child { opacity: 1; animation: none; } }
