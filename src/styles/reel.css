@@ -484,8 +484,12 @@ img { image-rendering: auto; }
   .contact img, .galleryGrid .mask { width: 100%; height: clamp(200px, 56vw, 300px); object-fit: cover; }
 
   /* hero: the building sits above the buttons, nothing overlaps */
-  .hero.hc { height: max(760px, calc(100svh - var(--h))); }
-  .hero.hc .hcImg { bottom: 176px; width: 520px; translate: -50% 0; }
+  .hero.hc { height: 480px; }
+  .hero.hc .hcImg { top: 54px; bottom: auto; width: 430px; translate: -50% 0; }
+  .hero.hc .hcWord { font-size: 31vw; }
+  /* the headline sits behind the tower, like on a laptop; the rotating word shares the top row */
+  .hero.hc .hcPre { font-size: clamp(15px, 4.6vw, 22px); margin-left: 6vw; }
+  .hero.hc .hcSub { position: absolute; top: 0; right: 6vw; margin: 0; font-size: clamp(17px, 5.4vw, 24px); }
   .hero.hc .hcCtas { left: var(--g); right: var(--g); bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .hero.hc .hcCtas > * { height: 44px; padding: 0 12px; }
   .hero.hc .hcCtas > :last-child { grid-column: 1 / -1; }
@@ -694,4 +698,60 @@ footer .footBase { padding: 12px 0 12px 0 !important; }
   header .logo { gap: 6px; }
   header > .btn, header .btn { height: 32px !important; min-height: 32px !important; padding: 0 10px !important; font-size: 12px !important; gap: 5px; }
   header .btn svg { display: none; }
+}
+
+/* CRM dashboard welcome banner: shorter */
+.crm section.dashHero { padding: 9px 16px !important; gap: 8px 12px; margin-bottom: 10px; }
+.crm section.dashHero small { font-size: 10px; letter-spacing: 0.12em; }
+.crm section.dashHero h1 { margin: 1px 0 0 !important; font-size: 18px !important; line-height: 1.2; }
+.crm section.dashHero p { font-size: 12px !important; line-height: 1.3; }
+.crm section.dashHero .dashQuick a { padding: 4px 12px; font-size: 12px; }
+.crm section.dashHero::after { width: 150px; height: 150px; top: -70px; right: -50px; }
+.crm section.dashHero p { display: none; }
+.crm section.dashHero { padding: 10px 16px !important; }
+
+/* CRM dashboard on phones: compact two-column KPI cards, tighter stat tiles and panels */
+@media (max-width: 700px) {
+  .crm .dashKpis { grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin-bottom: 10px; }
+  .crm .dashKpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .crm .dashKpi { padding: 10px 10px 9px 14px !important; gap: 1px; border-radius: 10px; }
+  .crm .dashKpi i { width: 24px !important; height: 24px !important; right: 8px !important; top: 8px !important; border-radius: 7px !important; }
+  .crm .dashKpi i svg { width: 14px; height: 14px; }
+  .crm .dashKpi small { font-size: 10px !important; letter-spacing: 0.04em !important; padding-right: 26px; line-height: 1.25; }
+  .crm .dashKpi b { font-size: 20px !important; }
+  .crm .dashKpi em { font-size: 11px !important; line-height: 1.3; }
+  .crm .dashKpi:hover { transform: none; }
+  .crm section.dashHero { padding: 9px 12px !important; border-radius: 10px; }
+  .crm section.dashHero h1 { font-size: 16px !important; }
+  .crm section.dashHero .dashQuick { gap: 6px; }
+  .crm section.dashHero .dashQuick a { padding: 3px 10px; font-size: 11.5px; }
+  .crm .crmStat { padding: 8px 10px !important; border-radius: 10px; }
+  .crm .crmStat b { font-size: 18px !important; }
+  .crm .crmStat small { font-size: 11px !important; letter-spacing: 0.04em; }
+  .crm .crmStat b, .crm .crmStat b * { font-size: 20px !important; }
+  .crm .crmStat em { font-size: 11px; }
+  .crm .crmCard { padding: 12px !important; border-radius: 10px; }
+  .crm .crmCard > h2 { font-size: 15px; padding-bottom: 6px; margin-bottom: 8px; }
+  .crm .crmGrid { gap: 10px !important; }
+}
+@media (max-width: 700px) {
+  .crm .crmStats .crmStat small { font-size: 11.5px !important; font-weight: 700; }
+  .crm .crmStats { gap: 8px !important; }
+  .crm .crmStats .crmStat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* no floating back-to-top circle on phones and tablets */
+@media (max-width: 960px) { .fxTop { display: none !important; } }
+
+/* Gallery (All view) on phones: the category sheets stack one over the next while scrolling, like on desktop */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .folio-sheets.is-stacked .folio-sheet { position: sticky; top: calc(var(--h, 66px) + 10px); height: auto; margin-bottom: 14px; padding: 14px 12px 12px; box-shadow: 0 -8px 24px #10212a22; }
+  .folio .folio-sheets.is-stacked .folio-sheet .folio-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .folio .folio-sheets.is-stacked .folio-sheet .folio-plate:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .folio .folio-sheets.is-stacked .folio-sheet .folio-image { aspect-ratio: 1; }
+  .folio .folio-sheets.is-stacked .folio-sheet .folio-plate:last-child:nth-child(odd) .folio-image { aspect-ratio: 1.8; }
+  .folio .folio-sheets.is-stacked .sheet-heading { margin-bottom: 10px; }
+  .folio .folio-sheets.is-stacked .sheet-heading h3 { font-size: 24px; }
+  .folio .folio-sheets.is-stacked .folio-caption { font-size: 13px; padding-top: 6px; min-height: 0; }
+  .folio .folio-sheets.is-stacked .folio-caption svg { width: 14px; height: 14px; }
 }
