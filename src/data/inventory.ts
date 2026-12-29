@@ -18,7 +18,7 @@ export const projects = [
     photo: "sky",
     type: "High-rise apartments",
     detail:
-      "Look past the planted balconies to the hills beyond Visakhapatnam. Bronze fins shade the windows and cast long shadows across pale stone.",
+      "Planted balconies, bronze fins and views to the hills.",
     features: "Planted terraces · Landscaped podium",
     status: "Concept",
     brochure: "",
@@ -29,7 +29,7 @@ export const projects = [
     photo: "meadows",
     type: "Residential plots",
     detail:
-      "Explore four blocks of residential land along a tree-lined avenue. Compare individual plots by area, orientation and road access, then walk the boundaries in 3D.",
+      "Four blocks of plots along a tree-lined avenue, with a 3D walk of each.",
     features: "4 blocks · 32 plots · 2,400–4,550 sq. ft.",
     status: "Concept",
     brochure: "",
@@ -40,7 +40,7 @@ export const projects = [
     photo: "sunset-villa-01",
     type: "Independent villas",
     detail:
-      "An independent villa concept that puts the living room at the centre of the home. Wide openings bring daylight across the seating area and connect to sheltered outdoor spaces.",
+      "A villa built around a bright living room that opens to sheltered outdoor space.",
     features: "Private living spaces · Wide daylight openings",
     status: "Concept",
     brochure: "",
@@ -110,7 +110,7 @@ const inventory: Home[] = [
     featured: true,
     photos: ["sky", "tower", "facade", "terrace"],
     description:
-      "A covered terrace extends the living space outdoors. This concept explores how a deep balcony can screen the afternoon sun while keeping views open towards the hills.",
+      "A deep covered terrace that screens the afternoon sun and keeps the views open.",
   },
   {
     slug: "meadows",
@@ -120,7 +120,7 @@ const inventory: Home[] = [
     project: "plots",
     photos: ["meadows", "plots-aerial", "plots-plan"],
     description:
-      "Explore four blocks of residential plots along a landscaped avenue. Open the plot view, choose a block on the aerial view and select one of its eight plots to see the dimensions and walk the site.",
+      "Four blocks of plots along a landscaped avenue. Pick a plot to see its size and walk the site.",
     specs: {
       Layout: "4 blocks · 32 plots",
       "Plot areas": "2,400–4,550 sq. ft.",
@@ -134,7 +134,7 @@ const inventory: Home[] = [
     featured: true,
     photos: sunsetPhotos.map(([id]) => id),
     description:
-      "Explore ten independent villas along a tree-lined drive. Choose a single-storey home or a duplex on the master plan to see its entrance, garden and floor layout.",
+      "Ten independent villas along a tree-lined drive. Pick a home to see its layout.",
   },
   ...plots.map((p): Home => ({
     slug: p.slug,

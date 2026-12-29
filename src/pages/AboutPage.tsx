@@ -15,6 +15,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Skyline from "../components/Skyline";
 import { brand, city, projects, propertyPictures as pictures } from "../data/inventory";
 import { Launch } from "../tour/Launch";
+import { plots } from "../plots/data";
 import "../styles/about.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -50,19 +51,8 @@ function AboutPhoto({
   );
 }
 
-const marqueeItems = [
-  "Coastal Light",
-  "Deep Balconies",
-  "Shaded Courtyards",
-  "Sea Breeze",
-  "Landscaped Podiums",
-  "Bronze Fins",
-  "Terracotta Screens",
-  "Visakhapatnam",
-];
-
 const EM_WORDS = new Set(["morning", "breeze", "afternoon", "glare", "quiet", "pause"]);
-const manifestoWords = "In Visakhapatnam, a home should do more than shelter you from the weather. It should welcome the morning breeze, soften the afternoon glare, and turn every walk to your door into a quiet pause."
+const manifestoWords = "A home should welcome the morning breeze, soften the afternoon glare, and turn the walk home into a quiet pause."
   .split(" ")
   .map((raw) => {
     const m = raw.match(/^(.*?)([,.]*)$/)!;
@@ -103,7 +93,7 @@ const principles = [
     tag: "01 · Facade craft",
     icon: Sun,
     description:
-      "Deep slabs shelter outdoor seating and cut direct afternoon glare. Vertical bronze fins gently screen views from neighbouring balconies while letting breezes pass through.",
+      "Deep slabs and bronze fins shade the balconies and let breezes through.",
     note: "Deep overhangs · Bronze fins",
   },
   {
@@ -113,7 +103,7 @@ const principles = [
     tag: "02 · Arrival sequence",
     icon: Trees,
     description:
-      "Paths follow mature trees into a shared courtyard, keeping the daily walk from the gate to the lift lobby cool, green, and calm.",
+      "Shaded paths lead from the gate to the lift lobby.",
     note: "Shaded walks · Courtyards",
   },
   {
@@ -123,7 +113,7 @@ const principles = [
     tag: "03 · Spatial clarity",
     icon: Compass,
     description:
-      "Wide openings pull balanced natural light past the terrace deep into living and dining rooms, reducing daytime reliance on artificial lighting.",
+      "Wide openings bring soft daylight deep into the rooms.",
     note: "Wide spans · Soft glare",
   },
   {
@@ -133,7 +123,7 @@ const principles = [
     tag: "04 · Natural cooling",
     icon: Wind,
     description:
-      "Aligned sliding doors and deep open terraces invite Visakhapatnam's sea breeze straight through the heart of every residence.",
+      "Open terraces let the sea breeze flow through every home.",
     note: "Cross-flow · Open terraces",
   },
 ];
@@ -142,22 +132,22 @@ const processSteps = [
   {
     num: "01",
     title: "Site & Climate Reading",
-    body: "Every concept begins by studying coastal sun arcs, prevailing sea breezes, and sightlines toward the hills and bay.",
+    body: "We start with the sun, the sea breeze and the views.",
   },
   {
     num: "02",
     title: "Courtyard & Massing",
-    body: "Towers and low-rise wings are composed around shared green pockets so homes gain privacy without feeling enclosed.",
+    body: "Shared green courtyards give privacy without feeling closed in.",
   },
   {
     num: "03",
     title: "Material Craft",
-    body: "Pale stone, warm timber soffits, terracotta screens, and bronze shading fins are paired to age gracefully by the coast.",
+    body: "Stone, timber, terracotta and bronze that age well by the coast.",
   },
   {
     num: "04",
     title: "Threshold to Terrace",
-    body: "Arrival is choreographed as one gentle transition—from a shaded garden path to a sunlit living room and open balcony.",
+    body: "One gentle path from shaded garden to sunlit living room.",
   },
 ];
 
@@ -169,6 +159,30 @@ const arcStages = [
   { label: "Material Craft", img: "./study-2.webp" },
   { label: "Finished Concept", img: "./study-3.webp" },
 ];
+
+const arcNotes = [
+  "Sun path, sea breeze and views are drawn before any wall.",
+  "Cores and floors set the shape of the block.",
+  "Stone, timber and terracotta give the frame its character.",
+  "Shaded balconies, courtyards and the podium garden complete it.",
+];
+
+/** A number that counts up once `on` turns true and falls back to 0 when it turns false. */
+function CountUp({ to, on }: { to: number; on: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (reduced()) {
+      el.textContent = String(on ? to : 0);
+      return;
+    }
+    const o = { v: Number(el.textContent) || 0 };
+    const t = gsap.to(o, { v: on ? to : 0, duration: on ? 1.6 : 0.4, ease: "power3.out", onUpdate: () => { el.textContent = String(Math.round(o.v)); } });
+    return () => { t.kill(); };
+  }, [on, to]);
+  return <b ref={ref}>0</b>;
+}
 
 // Single smooth bezier arc spanning 1440 x 520 viewBox; milestone dots sit precisely on the curve.
 const ARC_PATH =
@@ -381,6 +395,12 @@ function ArcStory() {
               {brand} · {city}
             </small>
             <h2>Who we are</h2>
+            {/* Numbers count up when the building is finished */}
+            <ul className="ab-arcStats" aria-label="AG Builders in numbers">
+              <li><CountUp to={projects.length} on={stageIdx === 3} /><span>Developments</span></li>
+              <li><CountUp to={plots.length} on={stageIdx === 3} /><span>Plots, each with a 360° view</span></li>
+              <li><CountUp to={10} on={stageIdx === 3} /><span>Independent villas</span></li>
+            </ul>
           </div>
           <div className="ab-arcCopyWrap">
             <p>
@@ -492,10 +512,11 @@ function ArcStory() {
             <div ref={scanRef} className="ab-arcScanLine" aria-hidden="true" />
           </div>
 
-          {/* Discreet live stage indicator */}
+          {/* Live stage indicator with a one-line note */}
           <div className="ab-arcReadout" aria-live="polite">
             <span className="ab-arcStepNum">0{stageIdx + 1} / 04</span>
             <span className="ab-arcStepName">{arcStages[stageIdx].label}</span>
+            <em className="ab-arcNote" key={stageIdx}>{arcNotes[stageIdx]}</em>
           </div>
         </div>
 
@@ -523,44 +544,8 @@ function DevelopmentCard({
   project: (typeof projects)[number];
   index: number;
 }) {
-  const cardRef = useRef<HTMLElement>(null);
-
-  function handleMove(e: React.PointerEvent<HTMLElement>) {
-    if (reduced() || e.pointerType !== "mouse") return;
-    const el = cardRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;
-    const py = (e.clientY - r.top) / r.height;
-    gsap.to(el, {
-      rotateY: (px - 0.5) * 4.5,
-      rotateX: (0.5 - py) * 3.8,
-      transformPerspective: 1000,
-      duration: 0.42,
-      ease: "power2.out",
-      overwrite: "auto",
-    });
-  }
-
-  function handleLeave() {
-    const el = cardRef.current;
-    if (!el) return;
-    gsap.to(el, {
-      rotateX: 0,
-      rotateY: 0,
-      duration: 0.65,
-      ease: "power3.out",
-      overwrite: "auto",
-    });
-  }
-
   return (
-    <article
-      ref={cardRef}
-      className="ab-devCard"
-      onPointerMove={handleMove}
-      onPointerLeave={handleLeave}
-    >
+    <article className="ab-devCard">
       <Link to={"/projects/" + project.id} className="ab-devMedia">
         <AboutPhoto id={project.photo} sizes="(max-width:960px) 92vw, 44vw" />
         <span className="ab-devIndex">0{index + 1}</span>
@@ -1072,9 +1057,7 @@ export default function AboutPage() {
             </span>
           </h1>
           <p className="ab-heroLead">
-            We design residential concepts around how a day actually unfolds by
-            the Bay of Bengal—deep shade in the afternoon, quiet courtyards at
-            arrival, and living rooms that open cleanly to the sky.
+            We design homes around the day by the Bay of Bengal: afternoon shade, quiet courtyards, open skies.
           </p>
           <div className="ab-heroActions">
             <Link className="btn ab-btnGold" to="/projects">
@@ -1131,19 +1114,8 @@ export default function AboutPage() {
       {/* 2. SCROLL-SCRUBBED HORIZON ARC & SKETCH-TO-FORM REVEAL */}
       <ArcStory />
 
-      {/* 3. KINETIC MARQUEE + SCRUBBED WORD MANIFESTO */}
+      {/* 3. SCRUBBED WORD MANIFESTO */}
       <section className="ab-manifesto" aria-label="Design manifesto">
-        <div className="ab-marquee" aria-hidden="true">
-          <div className="ab-marqueeTrack">
-            {[...marqueeItems, ...marqueeItems].map((item, i) => (
-              <span key={i} className="ab-marqueeItem">
-                {item}
-                <i />
-              </span>
-            ))}
-          </div>
-        </div>
-
         <div className="ab-manifestoInner">
           <div className="ab-manLeft">
             <small>Design Philosophy · Visakhapatnam</small>
@@ -1389,9 +1361,7 @@ export default function AboutPage() {
             <AboutPhoto id="terrace" sizes="(max-width:960px) 92vw, 40vw" />
           </div>
           <p>
-            Open the sliding doors for breakfast on the terrace, filtered
-            morning light across warm timber, or a quiet view of the hills from
-            the living room.
+            Breakfast on the terrace, or a quiet view of the hills.
           </p>
           <Link className="textlink" to="/properties">
             Browse residences <ArrowUpRight size={17} />

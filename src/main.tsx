@@ -122,8 +122,8 @@ function Logo() {
         <img className="logoImg" src="./logo-mark.png" alt="" />
       </span>
       <span className="logoWord">
-        <b>AG</b>
-        <small>BUILDERS</small>
+        <b>AG BUILDERS</b>
+        <small>Build <i /> Develop <i /> Deliver</small>
       </span>
     </Link>
   );
@@ -438,8 +438,7 @@ function Life() {
           <Photo id="terrace" />
         </div>
         <p>
-          Open the sliding doors for breakfast on the terrace or a quiet view of
-          the hills from the living room.
+          Breakfast on the terrace, or a quiet view of the hills.
         </p>
         <Btn plain to="/gallery">
           View gallery
@@ -453,22 +452,22 @@ function Approach() {
     [
       "Balcony shade",
       "facade",
-      "Deep slabs shelter seating and reduce direct afternoon glare. Vertical fins screen views from neighbouring balconies.",
+      "Deep slabs and fins shade the balconies.",
     ],
     [
       "Garden routes",
       "garden",
-      "Paths follow the trees into a shared garden, keeping the walk from the entrance to the courtyard in shade.",
+      "Shaded paths from the entrance to the courtyard.",
     ],
     [
       "Planned plots",
       "plots-aerial",
-      "The Meadows lays out 32 plots in four blocks along tree-lined roads, so every plot has road access and green around it.",
+      "32 plots in four blocks, each with road access and greenery.",
     ],
     [
       "Daylight indoors",
       "room",
-      "Wide openings carry light from the terrace to the dining table, further inside the home.",
+      "Wide openings carry light deep into the home.",
     ],
   ];
   const [i, set] = useState(0),
@@ -515,8 +514,7 @@ function Legacy() {
         <small>Our legacy</small>
         <h2>What grows with a home?</h2>
         <p>
-          We plan courtyards around mature trees. Their future height guides
-          where we place windows, seating and paths for shade and privacy.
+          We plan courtyards around mature trees for shade and privacy.
         </p>
         {milestones.map((m, j) => (
           <button key={m.year} aria-pressed={i === j} onClick={() => set(j)}>
@@ -982,10 +980,8 @@ function Contact() {
           }
         }}
       >
-        <div className="formMark" aria-hidden="true">
-          <img src="./logo-full.png" alt="" />
-        </div>
         <div className="formHead">
+          <img className="formLogo" src="./logo-full.png" alt="AG Builders" />
           <small>Get in touch</small>
           <h3>Let’s find your home</h3>
           <p>Share your details and our team will call you, usually within one working day.</p>
@@ -1132,6 +1128,7 @@ function Footer() {
       <div className="foot">
         <div>
           <Logo />
+          <span className="footTagline">Build <i /> Develop <i /> Deliver</span>
           <p>
             High-rise homes, residential plots and independent villas in {city}.
           </p>
@@ -1257,7 +1254,6 @@ function App() {
                 <Opening />
                 <Hero />
                 <Story />
-                <Ribbon items={[...projects.map((p) => p.name), city, "Concept homes", "360° virtual tours", "Plot-by-plot site views", "Walk every room before you visit"]} />
                 <SavedStrip />
                 <Portfolio home />
                 <WhyTour />
@@ -1265,7 +1261,7 @@ function App() {
                   <Btn to="/projects">Explore Our Developments</Btn>
                 </Vision>
                 <Collection />
-                <EmiCalculator />
+                <PlotsShowcase />
                 <Life />
                 <Approach />
                 <Legacy />
@@ -1319,8 +1315,9 @@ const PlotTour = React.lazy(() => import("./plots/PlotTour"));
 const Tour = React.lazy(() => import("./tour/Tour"));
 const CrmApp = React.lazy(() => import("./crm/CrmApp"));
 import { MotionRoot } from "./crm/motion";
-import SiteFx, { NavInk, Ribbon } from "./components/SiteEffects";
-import { BigCta, EmiCalculator, WhyTour } from "./components/HomeSections";
+import SiteFx, { NavInk } from "./components/SiteEffects";
+import Splash from "./components/Splash";
+import { BigCta, PlotsShowcase, WhyTour } from "./components/HomeSections";
 // One shell around every route.
 const ChatbotWidget = React.lazy(() => import("../chatbot/frontend/ChatbotWidget"));
 function Shell() {
@@ -1329,6 +1326,7 @@ function Shell() {
   return (
     <MotionRoot>
       <Outlet />
+      <Splash />
       <SiteFx />
       {!loc.pathname.startsWith("/crm") && !loc.pathname.startsWith("/tour") && <ContactPanel />}
       {/* the AI property guide: every public page and tour, never inside the CRM */}

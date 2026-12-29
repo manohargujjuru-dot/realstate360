@@ -12,14 +12,6 @@ const titles = [
   ["And a space", "becomes home.", 10.8, 12.03],
 ] as const;
 
-// Chapter rail: label + the film time at which it starts.
-const chapters = [
-  ["Land", 0],
-  ["Structure", 0.74],
-  ["Façade", 6.65],
-  ["Home", 9.08],
-] as const;
-
 export default function Opening() {
   const root = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -46,31 +38,12 @@ export default function Opening() {
           duration: 1.1,
           ease: "power3.out",
         });
-        gsap.from(".filmRail li", {
-          opacity: 0,
-          x: 18,
-          stagger: 0.08,
-          duration: 0.8,
-          delay: 0.5,
-          ease: "power3.out",
-        });
         const progress = { value: 0 };
         const canvas = el.querySelector("canvas")!;
         const build = architecturalFilm(canvas);
-        const rail = [...el.querySelectorAll<HTMLElement>(".filmRail li")];
-        let lastChapter = -1;
         const paint = () => {
           const t = progress.value;
           build.draw(t);
-          let c = 0;
-          chapters.forEach(([, at], i) => {
-            if (t >= at) c = i;
-          });
-          if (c !== lastChapter) {
-            lastChapter = c;
-            rail.forEach((li, i) => li.classList.toggle("on", i === c));
-            rail.forEach((li, i) => li.classList.toggle("done", i < c));
-          }
         };
         const observer = new ResizeObserver(paint);
         observer.observe(el.firstElementChild!);
@@ -132,7 +105,6 @@ export default function Opening() {
         <div className="filmTitles">
           {titles.map(([line, end]) => (
             <div key={line} className="filmTitle">
-              <span className="filmIndex">AG BUILDERS</span>
               <span>{line}</span>
               <span>
                 <em>{end}</em>
@@ -140,14 +112,6 @@ export default function Opening() {
             </div>
           ))}
         </div>
-        <ol className="filmRail" aria-hidden="true">
-          {chapters.map(([name], i) => (
-            <li key={name} className={i === 0 ? "on" : ""}>
-              <b>{String(i + 1).padStart(2, "0")}</b>
-              <span>{name}</span>
-            </li>
-          ))}
-        </ol>
         <div className="filmControls">
           <span className="filmCue">
             <ArrowDown size={17} /> Scroll to explore

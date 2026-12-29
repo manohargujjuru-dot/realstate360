@@ -79,11 +79,6 @@
   --story-progress: 0;
 }
 
-/* Desktop upper-right counter */
-.avHistoryCounter {
-  display: none;
-}
-
 .avHistoryScene {
   position: relative;
   isolation: isolate;
@@ -357,38 +352,6 @@
   .avHistoryCredit {
     will-change: opacity;
     bottom: calc(var(--rail) + 22px);
-  }
-
-  /* Upper-right minimal chapter counter */
-  .avHistoryCounter {
-    position: absolute;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    top: 38px;
-    right: var(--inset);
-    z-index: 12;
-    font:
-      600 11px/1 "Manrope Variable",
-      sans-serif;
-    letter-spacing: 0.18em;
-    font-variant-numeric: tabular-nums;
-    color: rgba(255, 252, 244, 0.85);
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
-  }
-
-  .avCounterNow {
-    color: var(--brass);
-  }
-
-  .avCounterSep {
-    width: 24px;
-    height: 1px;
-    background: rgba(241, 208, 151, 0.5);
-  }
-
-  .avCounterTotal {
-    opacity: 0.72;
   }
 
   .avHistoryBegin {

@@ -97,43 +97,8 @@ footer .foot p, footer .foot a { font-size: 13.5px; line-height: 1.5; }
 .address .addrRow i { width: 30px; height: 30px; }
 
 /* ===== EMI calculator ===== */
-.emi .emiHead { margin-bottom: clamp(18px, 2.4vw, 32px); }
-.emi h2 { margin: 6px 0 0; font: 700 clamp(26px, 3.2vw, 44px)/1.1 var(--display); color: var(--navy); }
-.emiBox { display: grid; grid-template-columns: 1.2fr 1fr; background: white; border: 1px solid var(--rule); box-shadow: 0 14px 40px color-mix(in srgb, var(--navy) 8%, transparent); }
-.emiIn { display: grid; gap: 22px; padding: clamp(20px, 3vw, 40px); align-content: center; }
-.emiIn label span { display: flex; justify-content: space-between; margin-bottom: 10px; font: 600 14px "Manrope Variable", sans-serif; color: var(--slate); }
-.emiIn label b { color: var(--navy); font-weight: 800; }
-.emiIn input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 6px; outline: none; cursor: pointer; background: linear-gradient(90deg, var(--bronze) var(--fill), color-mix(in srgb, var(--gold) 30%, white) var(--fill)); }
-.emiIn input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--navy); border: 3px solid var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: transform 0.2s; }
-.emiIn input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.18); }
-.emiIn input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--navy); border: 3px solid var(--gold); }
-.emiOut { display: grid; gap: 14px; padding: clamp(20px, 3vw, 40px); color: var(--paper); background: radial-gradient(120% 100% at 100% 0%, color-mix(in srgb, var(--blue) 55%, var(--navy)), var(--navy)); align-content: center; justify-items: start; }
-.emiOut small { font: 700 12px "Manrope Variable"; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
-.emiOut strong { font: 700 clamp(34px, 4.4vw, 56px)/1 var(--display); color: var(--gold); }
-.emiBar { width: 100%; height: 8px; background: color-mix(in srgb, var(--paper) 18%, transparent); }
-.emiBar i { display: block; height: 100%; background: var(--gold); transition: width 0.4s var(--ux-ease, ease); }
-.emiOut dl { width: 100%; margin: 0; display: grid; gap: 8px; }
-.emiOut dl div { display: flex; justify-content: space-between; font-size: 14px; border-bottom: 1px solid color-mix(in srgb, var(--paper) 14%, transparent); padding-bottom: 8px; }
-.emiOut dt { opacity: 0.75; } .emiOut dd { margin: 0; font-weight: 700; }
-@media (max-width: 860px) { .emiBox { grid-template-columns: 1fr; } }
-.emiIn input[type=range] { padding: 0; border: 0; min-height: 0; height: 6px; box-shadow: none; }
 
 /* ===== EMI: sharp & compact ===== */
-.emi.pad { padding-block: clamp(26px, 3.4vw, 48px); }
-.emi .emiHead { margin-bottom: 14px; }
-.emi h2 { font-size: clamp(22px, 2.4vw, 32px); }
-.emiBox { border-radius: 0; box-shadow: none; border: 1px solid color-mix(in srgb, var(--navy) 22%, transparent); }
-.emiIn { gap: 14px; padding: clamp(16px, 2vw, 26px); }
-.emiIn label span { margin-bottom: 6px; font-size: 13px; }
-.emiIn input[type=range] { height: 3px; border-radius: 0; background: linear-gradient(90deg, var(--navy) var(--fill), color-mix(in srgb, var(--navy) 18%, white) var(--fill)); }
-.emiIn input[type=range]::-webkit-slider-thumb { width: 14px; height: 14px; border-radius: 0; border: 2px solid var(--gold); box-shadow: none; }
-.emiIn input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 0; border: 2px solid var(--gold); }
-.emiOut { gap: 10px; padding: clamp(16px, 2vw, 26px); }
-.emiOut strong { font-size: clamp(28px, 3.2vw, 40px); }
-.emiBar { height: 3px; }
-.emiOut dl { gap: 6px; } .emiOut dl div { font-size: 13px; padding-bottom: 6px; }
-.emiOut .rlPill { border-radius: 0; padding: 6px 6px 6px 18px; font-size: 13px; }
-.emiOut .rlPill i { width: 34px; height: 34px; border-radius: 0; }
 
 /* Footer: breathing room under the wordmark, sharp CRM button, clear of the floating back-to-top */
 footer .between { padding-top: clamp(14px, 1.6vw, 22px); padding-left: 64px; border-top: 1px solid color-mix(in srgb, var(--gold) 16%, transparent); }
@@ -143,12 +108,9 @@ footer a.crmDoor:hover, footer a.crmDoor:focus-visible { transform: none; backgr
 
 /* ===== Colour refresh: teal accent + richer deep-sea blue (gold/navy brand kept) ===== */
 :root { --blue: #1b5160; --accent: #2fa39a; --paper: #faf8f3; --stone: #e9e4d8; }
-.emiIn input[type=range] { background: linear-gradient(90deg, var(--accent) var(--fill), color-mix(in srgb, var(--navy) 16%, white) var(--fill)); }
-.emiBar i { background: linear-gradient(90deg, var(--gold), var(--accent)); }
-.emiOut dd { color: color-mix(in srgb, var(--accent) 35%, white); }
 .rlWhyGrid article { background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 38%, var(--navy)), var(--navy)); }
 footer a:hover { color: var(--gold); }
-header .navInk { background: linear-gradient(90deg, var(--gold), var(--accent)); }
+header .navInk { background: var(--gold); }
 .textlink:hover, .textlink:hover svg { color: var(--accent); }
 ::selection { background: color-mix(in srgb, var(--accent) 35%, white); color: var(--navy); }
 
@@ -260,15 +222,10 @@ header:has(> nav) .navSearch { margin: 0; }
 
 /* AG Builders mark + title, softly blurred behind the enquiry form */
 .contact form { position: relative; overflow: hidden; isolation: isolate; }
-.contact form > :not(.formMark) { position: relative; z-index: 1; }
-.formMark { position: absolute !important; z-index: 0 !important; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; pointer-events: none; user-select: none; color: var(--navy); opacity: 0.09; filter: blur(3.5px); transform: translateY(6%); }
-.formMark svg { width: clamp(120px, 16vw, 190px); }
-.formMark b { font: 600 clamp(44px, 6.2vw, 84px)/1 var(--display); letter-spacing: 0.14em; margin-right: -0.14em; }
-.formMark small { font: 700 clamp(11px, 1.2vw, 16px)/1 "Manrope Variable", sans-serif; letter-spacing: 0.5em; margin-right: -0.5em; }
 
 /* ===== colourful enquiry form ===== */
 .contact form { background: radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), radial-gradient(80% 60% at 0% 100%, color-mix(in srgb, var(--gold) 28%, transparent), transparent 70%), linear-gradient(180deg, #fffdf8, #faf3e3); border: 1px solid color-mix(in srgb, var(--gold) 55%, white); border-top: 0; box-shadow: 0 24px 60px color-mix(in srgb, var(--navy) 16%, transparent); padding-top: clamp(26px, 2.6vw, 40px); }
-.contact form::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 2; background: linear-gradient(90deg, var(--gold), var(--bronze) 45%, var(--accent)); }
+.contact form::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; z-index: 2; background: var(--gold); }
 .formHead { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px dashed color-mix(in srgb, var(--bronze) 40%, transparent); }
 .formHead small { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; font: 800 10.5px/1 "Manrope Variable", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #fff; background: linear-gradient(90deg, var(--navy), var(--blue)); }
 .formHead h3 { margin: 12px 0 4px; font: 600 clamp(26px, 2.4vw, 34px)/1.1 var(--editorial); color: var(--navy); }
@@ -282,7 +239,6 @@ header:has(> nav) .navSearch { margin: 0; }
 .contact form .btn:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 16px 32px color-mix(in srgb, var(--gold) 55%, transparent); }
 .contact form .btn:disabled { filter: grayscale(0.4); transform: none; }
 .contact form p { font-size: 12.5px; color: var(--slate); }
-.formMark { opacity: 0.075; }
 .contact form .ddButton { background: #fff; border: 1px solid color-mix(in srgb, var(--navy) 16%, transparent); border-bottom: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); padding: 12px 14px; margin-top: 8px; box-shadow: 0 2px 8px color-mix(in srgb, var(--navy) 5%, transparent); transition: border-color 0.2s, box-shadow 0.2s; }
 .contact form .dd.is-open .ddButton, .contact form .ddButton:focus-visible { outline: none; border-color: var(--accent); border-bottom-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
 
@@ -302,7 +258,6 @@ header:has(> nav) .navSearch { margin: 0; }
 .contact form p, .contact form p a { color: color-mix(in srgb, var(--paper) 74%, transparent); }
 .contact form p a:hover { color: var(--gold); }
 .contact form .enqError { color: #ffd9d4; background: #5b1f1a66; border-left-color: #ff8a7d; }
-.formMark { color: var(--gold); opacity: 0.2; filter: blur(3px); }
 .contact form .field:has(.dd.is-open), .contact form .field:focus-within { z-index: 30; }
 
 /* a slightly shorter enquiry card; the AG Builders mark sits higher */
@@ -316,7 +271,6 @@ header:has(> nav) .navSearch { margin: 0; }
 .contact form .ddButton { margin-top: 6px; }
 .contact form .btn { height: 46px; margin-top: 2px; }
 .contact form p { margin-top: 8px; }
-.formMark { transform: translateY(-14%); }
 
 /* no glow on buttons */
 .btn, .btn:hover, .btn:focus-visible, header > .btn, header > .btn:hover, footer .btn, footer .btn:hover, .hero .btn, .hero .btn:hover, .contact form .btn, .contact form .btn:hover, .rlPill, .rlPill:hover, .rlGhost, .homeCard .cardLinks a, .homeCard .cardLinks a:hover, .hc .hcCtas > *, .hc .hcCtas > *:hover, .detailTour, .enqAgain { box-shadow: none !important; filter: none !important; text-shadow: none !important; }
@@ -334,7 +288,7 @@ header:has(> nav) .navSearch { margin: 0; }
 .ctPanel::backdrop { background: color-mix(in srgb, #03141f 70%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .ctPanel[open] { display: grid; place-items: center; padding: 16px; }
 .ctBox { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(22px, 3vw, 36px); background: radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%), linear-gradient(170deg, #16405a, #0f2f46 55%, #0b2234); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); box-shadow: 0 30px 80px #03141f99; animation: enqIn 0.35s var(--ux-ease, ease) both; }
-.ctBox::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--gold), var(--bronze) 45%, var(--accent)); }
+.ctBox::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--gold); }
 .ctClose { position: absolute; right: 14px; top: 16px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: transparent; color: var(--gold); cursor: pointer; }
 .ctClose:hover { background: var(--gold); color: var(--navy); }
 .ctBox > small { display: inline-block; padding: 5px 11px; font: 800 10.5px/1 "Manrope Variable", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--navy); background: linear-gradient(90deg, #f7e3bc, #dfb679); }
@@ -368,7 +322,7 @@ header nav > div:has(> aside.mega) { position: relative; }
 header aside.mega { left: 50%; right: auto; width: min(700px, 92vw); transform: translateX(-50%); top: calc(100% + 6px); padding: 0; display: grid; grid-template-columns: 0.9fr 1.3fr; gap: 0; overflow: visible; background: linear-gradient(170deg, #12384f, #0d2a40 60%, #0a2034); border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent); border-radius: 0; box-shadow: 0 28px 60px #03141f88; animation: megaIn 0.28s var(--ux-ease, ease) both; }
 @keyframes megaIn { from { opacity: 0; translate: 0 8px; } }
 header aside.mega::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
-header aside.mega::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, var(--gold), var(--bronze) 45%, var(--accent)); }
+header aside.mega::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--gold); }
 .megaFeature { position: relative; display: block; overflow: hidden; min-height: 320px; padding: 0 !important; }
 .megaFeature img { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: cover; object-position: 50% 12%; transition: transform 0.6s var(--ux-ease, ease); }
 .megaFeature:hover img { transform: scale(1.04); }
@@ -442,8 +396,6 @@ footer .logoImg { height: 76px; }
 .crm .crmBrandText { display: grid; gap: 2px; }
 .crm .crmBrandText b { font: 700 15px/1 var(--editorial, serif); letter-spacing: 0.1em; }
 .crm .royalCrest .logoFull { display: block; width: min(250px, 80%); height: auto; margin: 0 auto 6px; }
-.formMark img { width: clamp(240px, 30vw, 360px); height: auto; }
-.formMark { opacity: 0.2; filter: blur(3px); }
 
 /* nav title: "AG" on the first line, "BUILDERS" underneath */
 .logoWord { display: grid; gap: 4px; justify-items: start; letter-spacing: normal; }
@@ -471,7 +423,6 @@ header.compact .logoWord b { font-size: 26px; }
   .logoMarkWrap::after, .avara-chat-launcher::before { display: none; animation: none; }
   .hero.hc { contain: paint; }
   .hcImg { will-change: auto; }
-  .fxRibbon .track { animation-duration: 70s; }
   * { -webkit-tap-highlight-color: transparent; }
 }
 img { image-rendering: auto; }
@@ -522,9 +473,6 @@ img { image-rendering: auto; }
   .asList .homeCard .cardLinks { justify-content: stretch; }
   .asList .homeCard .cardLinks svg, .collection .homeCard .cardLinks svg { display: inline-block; }
 
-  /* hero plot strip */
-  .hero.hc .hcPlots { left: var(--g); right: var(--g); bottom: 134px; width: auto; }
-
   /* navbar Enquire Now: medium size */
   header > .btn, header .btn { height: 36px !important; min-height: 36px !important; padding: 0 14px !important; font-size: 13px !important; gap: 6px; }
   header .btn svg { width: 14px; height: 14px; }
@@ -537,7 +485,7 @@ img { image-rendering: auto; }
 
   /* hero: the building sits above the buttons, nothing overlaps */
   .hero.hc { height: max(760px, calc(100svh - var(--h))); }
-  .hero.hc .hcImg { bottom: 200px; width: 520px; translate: -50% 0; }
+  .hero.hc .hcImg { bottom: 176px; width: 520px; translate: -50% 0; }
   .hero.hc .hcCtas { left: var(--g); right: var(--g); bottom: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .hero.hc .hcCtas > * { height: 44px; padding: 0 12px; }
   .hero.hc .hcCtas > :last-child { grid-column: 1 / -1; }
@@ -548,3 +496,140 @@ img { image-rendering: auto; }
 .storyFade { position: relative; width: 100%; height: 100%; }
 .storyFade > img:nth-child(2) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) { .storyFade > img:nth-child(2) { animation: storyIn 12s ease-in-out infinite; } @keyframes storyIn { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } } }
+
+/* home "Why families start with a tour": links become full buttons */
+.rlWhyGrid a { align-self: stretch; justify-content: space-between; height: 52px; padding: 0 18px; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); font-size: 15px; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+.rlWhyGrid a svg { width: 18px; height: 18px; }
+.rlWhyGrid a:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+@media (max-width: 700px) { .rlWhyGrid a { height: 54px; font-size: 15.5px; } }
+
+/* desktop navbar links: larger */
+@media (min-width: 961px) { header nav > div > a, header nav > div > .navItem { font-size: 17px; } header nav > div { gap: 10px; } }
+
+/* home: plots showcase */
+.plotsShow { padding-block: clamp(40px, 5vw, 84px); }
+.plotsShowHead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: clamp(20px, 2.6vw, 36px); }
+.plotsShow h2 { margin: 0; font: 450 clamp(30px, 4vw, 56px)/1.08 var(--editorial, Georgia, serif); color: var(--navy); }
+.plotsShow h2 em { color: var(--bronze); }
+.plotsShowHead p { margin: 0; font-size: 15px; color: var(--slate); }
+.plotsShowGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 26px); margin: 0 0 clamp(22px, 2.6vw, 34px); }
+.plotsShowGrid figure { margin: 0; }
+.plotsShowGrid img { display: block; width: 100%; aspect-ratio: 1.25; object-fit: cover; background: var(--stone); }
+.plotsShowGrid figcaption { padding-top: 10px; font: 600 13px "Manrope Variable", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bronze); }
+@media (max-width: 700px) { .plotsShowGrid { grid-template-columns: minmax(0, 1fr); } .plotsShowGrid img { aspect-ratio: 1.5; } .plotsShowBtn { width: 100%; } }
+.plotsShowBtn { margin-top: clamp(18px, 2.2vw, 30px); }
+
+/* footer tagline from the new logo */
+.footTagline { display: flex; align-items: center; gap: 12px; margin-top: 14px; font: 600 12px "Manrope Variable", sans-serif; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); }
+.footTagline i { width: 5px; height: 5px; background: #f08a1c; }
+
+/* logo text matches the new logo: "AG BUILDERS" on one line, tagline beneath */
+.logoWord { gap: 6px; }
+.logoWord b { font-size: 25px; letter-spacing: 0.05em; font-weight: 600; -webkit-text-stroke: 0; text-shadow: none; color: #f3e9d4; }
+.logoWord small { display: flex; align-items: center; gap: 7px; font: 600 8.5px/1 "Manrope Variable", sans-serif; letter-spacing: 0.24em; text-transform: uppercase; color: #f3e9d4; -webkit-text-stroke: 0; }
+.logoWord small i { width: 3px; height: 3px; background: #f08a1c; flex: none; }
+.logo:hover .logoWord b { letter-spacing: 0.05em; }
+header.compact .logoWord b { font-size: 22px; }
+@media (max-width: 560px) { .logoWord b { font-size: 17px; } .logoWord small { font-size: 6.5px; gap: 4px; letter-spacing: 0.16em; } }
+@media (max-width: 560px) { .logoWord b { font-size: 15.5px; } .logoImg { height: 42px; } .logo { gap: 8px; } }
+
+/* logo text: a little gold colour, a little shorter */
+.logoWord b { font-size: 22px; letter-spacing: 0.03em; background: linear-gradient(95deg, #f6dca6 0%, #f3e9d4 55%, #f6dca6 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.logo:hover .logoWord b { letter-spacing: 0.03em; }
+.logoWord small { font-size: 7.5px; letter-spacing: 0.2em; gap: 6px; color: #efd19c; }
+header.compact .logoWord b { font-size: 20px; }
+@media (max-width: 560px) { .logoWord b { font-size: 14.5px; } .logoWord small { font-size: 6px; letter-spacing: 0.14em; } }
+
+/* ===== enquiry form: roomier, logo and text clearly visible ===== */
+.contact form { padding: clamp(26px, 2.6vw, 40px) clamp(22px, 2.6vw, 38px) clamp(24px, 2.4vw, 34px); }
+.formHead { margin-bottom: 20px; padding-bottom: 18px; }
+.formLogo { display: block; height: clamp(46px, 4.4vw, 62px); width: auto; margin-bottom: 16px; }
+.formHead h3 { margin: 14px 0 6px; font-size: clamp(26px, 2.3vw, 32px); }
+.formHead p { font-size: 14px; line-height: 1.55; color: color-mix(in srgb, var(--paper) 88%, transparent); }
+.contact form label { margin-bottom: 18px; font-size: 11.5px; color: #f1d9a8; }
+.contact form label input, .contact form label select { margin-top: 9px; }
+.contact form input:not([type=hidden]):not([name=company]), .contact form select, .contact form .ddButton { padding-block: 13px; background: color-mix(in srgb, #fff 13%, transparent); border-color: color-mix(in srgb, var(--gold) 38%, transparent); }
+.contact form .ddButton { margin-top: 9px; }
+.contact form input::placeholder { color: color-mix(in srgb, var(--paper) 68%, transparent); }
+.contact form .btn { height: 50px; margin-top: 8px; }
+.contact form p { margin-top: 14px; font-size: 13px; color: color-mix(in srgb, var(--paper) 86%, transparent); }
+@media (max-width: 700px) { .formLogo { height: 44px; } .contact form { padding: 24px 18px 22px; } }
+.contact form .formLogo { width: auto !important; max-width: 70%; height: clamp(46px, 4vw, 58px) !important; object-fit: contain; object-position: left center; margin-bottom: 16px; }
+@media (max-width: 700px) { .contact form .formLogo { height: 42px !important; } }
+
+/* CRM login: a shorter card */
+.royalLogin .royalCard { padding: 20px 28px 14px; }
+.crm .royalCrest .logoFull { width: min(210px, 72%); margin-bottom: 2px; }
+.royalLogin .royalCrest small { font-size: 9.5px; }
+.royalLogin .royalCard .royalTag { height: 16px; margin: 8px 0 12px; font-size: 14px; }
+.royalLogin form { display: grid; gap: 10px; }
+.royalLogin .royalCard .royalField input { height: 48px !important; padding: 21px 44px 5px 15px !important; font-size: 14.5px !important; }
+.royalLogin .royalCard .royalField span { top: 7px !important; font-size: 10px !important; }
+.royalLogin .royalCard .royalField input:placeholder-shown + span { top: 15px !important; font-size: 14px !important; }
+.royalLogin .royalCard .royalField input:focus + span { top: 7px !important; font-size: 10px !important; }
+.royalLogin .royalCard .royalBtn { height: 44px; font-size: 12.5px; margin-top: 2px; }
+.royalLogin .royalCard .royalQuick { margin-top: 12px; padding-top: 10px; }
+.royalLogin .royalCard .royalQuick small { margin-bottom: 6px; }
+.royalLogin .royalCard .royalQuick div { gap: 10px; }
+.royalLogin .royalCard .royalQuick button svg { padding: 8px; width: 20px; height: 20px; }
+.royalLogin .royalCard .royalQuick button { gap: 3px; }
+.royalLogin .royalBack { display: block; margin-top: 8px; font-size: 12px; }
+@media (max-width: 480px) { .royalLogin .royalCard { padding: 18px 16px 12px; } }
+.royalLogin .royalCard { padding: 14px 24px 10px; }
+.crm .royalCrest .logoFull { width: min(180px, 66%); }
+.royalLogin .royalCard .royalTag { height: 14px; margin: 4px 0 8px; font-size: 13px; }
+.royalLogin .royalCard form { gap: 8px; }
+.royalLogin .royalCard .royalField input { height: 42px !important; padding: 17px 42px 3px 14px !important; }
+.royalLogin .royalCard .royalField span { top: 5px !important; font-size: 9.5px !important; left: 14px !important; }
+.royalLogin .royalCard .royalField input:placeholder-shown + span { top: 12px !important; font-size: 13.5px !important; }
+.royalLogin .royalCard .royalField input:focus + span { top: 5px !important; font-size: 9.5px !important; }
+.royalLogin .royalCard .royalBtn { height: 40px; }
+.royalLogin .royalCard .royalQuick { margin-top: 8px; padding-top: 7px; }
+.royalLogin .royalCard .royalQuick small { margin-bottom: 4px; font-size: 9px; }
+.royalLogin .royalCard .royalQuick button svg { padding: 6px; width: 18px; height: 18px; }
+.royalLogin .royalCard .royalQuick button span { font-size: 9.5px; }
+.royalLogin .royalBack { margin-top: 4px; }
+.royalLogin .royalCard .royalEye { top: 50% !important; translate: 0 -50%; }
+
+/* enquiry form: sized by screen height so it always fits with a gap above and below */
+@media (min-width: 900px) {
+  .contact { align-items: center; padding-block: clamp(40px, 8vh, 96px) !important; }
+  .contact form { padding: clamp(18px, 3vh, 34px) clamp(22px, 2.4vw, 38px) clamp(16px, 2.6vh, 30px); }
+  .contact form .formLogo { height: clamp(34px, 5vh, 54px) !important; margin-bottom: clamp(8px, 1.6vh, 16px); }
+  .formHead { margin-bottom: clamp(10px, 1.8vh, 20px); padding-bottom: clamp(10px, 1.6vh, 18px); }
+  .formHead h3 { margin: clamp(8px, 1.4vh, 14px) 0 4px; font-size: clamp(22px, 3.2vh, 30px); }
+  .formHead p { font-size: clamp(12.5px, 1.6vh, 14px); line-height: 1.45; }
+  .contact form label { margin-bottom: clamp(9px, 1.7vh, 18px); }
+  .contact form label input, .contact form label select, .contact form .ddButton { margin-top: clamp(5px, 1vh, 9px); }
+  .contact form input:not([type=hidden]):not([name=company]), .contact form select, .contact form .ddButton { padding-block: clamp(8px, 1.4vh, 13px); }
+  .contact form .btn { height: clamp(42px, 5.2vh, 50px); margin-top: 4px; }
+  .contact form p { margin-top: clamp(8px, 1.4vh, 14px); }
+}
+
+/* ===== Vision ("From vision to reality") extras ===== */
+.stageNote { margin: 0 0 14px; max-width: 46ch; font-size: 15px; line-height: 1.55; color: var(--slate); animation: stageNoteIn 0.6s var(--ux-ease, ease) both; }
+@keyframes stageNoteIn { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.buildSteps li { padding: 0; }
+.buildSteps li button { display: flex; align-items: center; gap: 7px; padding: 5px 11px 5px 8px; font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; border-radius: 99px; cursor: pointer; }
+.buildSteps li:hover { opacity: 1; border-color: var(--gold); }
+.buildSteps li button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.study { position: relative; }
+.studyRuler { position: absolute; left: clamp(8px, 2vw, 28px); top: 12%; bottom: 10%; width: 22px; z-index: 3; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; font: 700 10px "Manrope Variable", sans-serif; letter-spacing: 0.08em; color: var(--bronze); }
+.studyRuler::before { content: ""; position: absolute; left: 14px; top: 8px; bottom: 8px; width: 7px; background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--bronze) 55%, transparent) 0 1px, transparent 1px calc(100% / 14)); border-left: 1px solid color-mix(in srgb, var(--bronze) 40%, transparent); }
+.studyRuler::after { content: ""; position: absolute; left: 13px; bottom: 8px; width: 3px; height: calc((100% - 16px) * var(--built-n, 1)); background: linear-gradient(to top, var(--gold), var(--bronze)); transition: height 0.12s linear; }
+@media (max-width: 700px) { .studyRuler { display: none; } }
+
+/* ===== About: "Who we are" extras ===== */
+.ab-arcReadout { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; width: min(340px, 40%); }
+.ab-arcNote { flex-basis: 100%; text-align: right; font: italic 500 15px/1.35 var(--editorial, Georgia, serif); letter-spacing: 0; text-transform: none; color: var(--slate); animation: stageNoteIn 0.6s var(--ux-ease, ease) both; }
+.ab-arcStats { display: flex; gap: clamp(18px, 3vw, 44px); margin: clamp(18px, 2.6vw, 34px) 0 0; padding: 0; list-style: none; }
+.ab-arcStats li { display: grid; gap: 2px; }
+.ab-arcStats b { font: 600 clamp(28px, 3vw, 42px)/1 var(--editorial, Georgia, serif); color: var(--navy); font-variant-numeric: tabular-nums; }
+.ab-arcStats span { max-width: 14ch; font: 700 10px/1.35 "Manrope Variable", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bronze); }
+@media (max-width: 900px) { .ab-arcStats { justify-content: center; } .ab-arcNote { text-align: center; } .ab-arcBuilding { transform: none; } }
+
+/* CRM login: clear Show / Hide toggle for the password */
+.royalLogin .royalCard .royalEye { width: auto !important; height: 30px; padding: 0 9px !important; display: flex !important; align-items: center; gap: 6px; right: 7px !important; top: 50% !important; translate: 0 -50%; color: #efd19c !important; background: #ffffff14 !important; border-radius: 8px; font: 700 10px "Manrope Variable", sans-serif; letter-spacing: 0.1em; text-transform: uppercase; }
+.royalLogin .royalCard .royalEye:hover { background: #ffffff26 !important; }
+.royalLogin .royalCard .royalEye b { font: inherit; }
+.royalLogin .royalCard .royalField input[name=password] { padding-right: 86px !important; }

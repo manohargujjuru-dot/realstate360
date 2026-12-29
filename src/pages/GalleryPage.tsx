@@ -98,8 +98,7 @@ function GalleryHero({ open }: { open: Open }) {
           <i>Tell a Story</i>
         </h1>
         <p>
-          Discover the architecture, craftsmanship and thoughtfully designed
-          spaces behind the AG Builders experience.
+          Architecture, craftsmanship and well-planned spaces.
         </p>
       </div>
       <div className="folio-base">
@@ -320,9 +319,6 @@ function Plate({
     <button className="folio-plate" onClick={() => open(key, group)}>
       <span className="folio-image" data-image={id}>
         <Photograph id={key} />
-        <span>
-          Explore <ArrowUpRight size={16} />
-        </span>
       </span>
       <span className="folio-caption">
         {title}

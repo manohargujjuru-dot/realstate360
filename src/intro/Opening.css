@@ -38,7 +38,7 @@
   translate: 0 -50%;
   font: 400 min(6.4vw, 11vh)/0.98 var(--display);
   letter-spacing: -0.055em;
-  text-shadow: 0 2px 24px #15141266;
+  text-shadow: 0 2px 24px #15141299;
 }
 .filmTitle:not(:first-child) {
   visibility: hidden;
@@ -49,13 +49,6 @@
 .filmTitle em {
   font: italic 500 1.15em/0.95 var(--editorial);
   color: #ffe7bd;
-}
-.filmIndex {
-  font:
-    600 11px/1.4 "Manrope Variable",
-    sans-serif;
-  letter-spacing: 0.22em;
-  margin-bottom: 2rem;
 }
 .filmControls {
   position: absolute;
@@ -104,9 +97,6 @@
   .filmLens:after {
     background: linear-gradient(0deg, #081419d9, transparent 76%);
   }
-  .filmIndex {
-    margin-bottom: 1rem;
-  }
   .filmControls {
     font-size: 12px;
   }
@@ -151,24 +141,14 @@
 .filmLens { will-change: transform; transform-origin: 50% 60%; }
 .filmFx { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, #05101666 100%); }
 .filmTitle span { will-change: transform, opacity, filter; }
-.filmRail { position: absolute; z-index: 3; right: 4vw; top: 50%; translate: 0 -50%; margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; text-align: right; }
-.filmRail li { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font: 600 11px/1 "Manrope Variable", sans-serif; letter-spacing: 0.2em; text-transform: uppercase; color: #ffffffd0; text-shadow: 0 1px 10px #0a1a2aaa; transition: color 0.4s, transform 0.4s; }
-.filmRail li b { font-weight: 600; opacity: 0.8; }
-.filmRail li::after { content: ""; width: 26px; height: 1px; background: currentColor; transition: width 0.4s, background-color 0.4s; }
-.filmRail li.done { color: #ffe7bdee; }
-.filmRail li.on { color: #ffe7bd; transform: translateX(-4px); }
-.filmRail li.on::after { width: 46px; background: #ebcd96; }
-@media (max-aspect-ratio: 1/1) { .filmRail { right: 4vw; top: 14%; translate: 0; gap: 8px; } .filmRail li span { display: none; } }
 
 /* zig-zag captions: odd ones sit right-bottom, even ones left-top */
 .filmTitle { translate: 0 0; }
 .filmTitle:nth-child(odd) { top: auto; bottom: 19%; left: auto; right: 7vw; text-align: right; }
 .filmTitle:nth-child(even) { top: 24%; bottom: auto; left: 7vw; right: auto; text-align: left; }
-.filmTitle:nth-child(odd) .filmIndex { display: block; }
 @media (max-aspect-ratio: 1/1) {
   .filmTitle:nth-child(odd) { bottom: 22%; right: 6vw; font-size: 9vw; }
   .filmTitle:nth-child(even) { top: 20%; left: 6vw; font-size: 9vw; }
 }
-.filmRail { top: 17%; translate: 0 0; }
 
 @media (max-width: 860px), (pointer: coarse) { .film { height: 380vh; height: 380svh; } .filmTitle span, .filmLens { will-change: auto; } }

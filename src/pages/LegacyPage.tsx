@@ -34,7 +34,7 @@ const chapters: Chapter[] = [
     location: "AG Builders · Visakhapatnam",
     leadLines: ["Every Legacy", "Begins"],
     accent: "With A Thought.",
-    text: "Every meaningful place begins with a vision. AG Builders approaches every space with the belief that thoughtful decisions today shape the lives of tomorrow.",
+    text: "Every meaningful place begins with a vision.",
     credit: "AG Builders · Concept view",
   },
   {
@@ -46,7 +46,7 @@ const chapters: Chapter[] = [
     location: "The Meadows · Avenue",
     leadLines: ["Spaces That Bring"],
     accent: "People Together.",
-    text: "Beyond individual homes, meaningful architecture creates shared spaces where everyday moments become lasting memories.",
+    text: "Shared spaces turn everyday moments into lasting memories.",
     credit: "The Meadows · Avenue concept view",
     link: "/projects/plots",
     action: "Explore The Meadows",
@@ -60,7 +60,7 @@ const chapters: Chapter[] = [
     location: "The Horizon · Architecture",
     leadLines: ["Architecture That"],
     accent: "Leaves An Impression.",
-    text: "Distinctive proportions, thoughtful materials and carefully considered details shape architecture that feels relevant beyond changing trends.",
+    text: "Good proportions and honest materials stay relevant.",
     credit: "The Horizon · Architecture concept view",
     link: "/projects/horizon",
     action: "Explore The Horizon",
@@ -74,7 +74,7 @@ const chapters: Chapter[] = [
     location: "IndoHouse · Interiors",
     leadLines: ["Designed Around"],
     accent: "The Way We Live.",
-    text: "Every interior should feel considered, comfortable and connected to its surroundings. The details matter because everyday life happens within these spaces.",
+    text: "Interiors should feel comfortable and connected to their surroundings.",
     credit: "IndoHouse · Interiors concept view",
     link: "/gallery",
     action: "View the gallery",
@@ -88,7 +88,7 @@ const chapters: Chapter[] = [
     location: "AG Builders · Looking Ahead",
     leadLines: ["What We Build Today", "Becomes"],
     accent: "Tomorrow's Legacy.",
-    text: "True value extends beyond the moment of completion. It lives in the spaces people enjoy, the communities they build and the memories they create.",
+    text: "Value lives in the spaces people enjoy and the memories they make.",
     credit: "The Horizon · Concept view",
     link: "/properties",
     action: "Find a home",
@@ -99,17 +99,17 @@ const philosophyPillars = [
   {
     index: "01",
     title: "Thoughtful Architecture",
-    text: "Design that balances proportions, functionality and timeless aesthetics—guided by daylight, shade and the rhythms of daily life.",
+    text: "Balanced proportions, guided by daylight and shade.",
   },
   {
     index: "02",
     title: "Connected Living",
-    text: "Spaces that encourage meaningful interactions and a sense of belonging, moving naturally from private thresholds into shared courtyards.",
+    text: "Spaces that lead from private thresholds into shared courtyards.",
   },
   {
     index: "03",
     title: "Respect For Nature",
-    text: "Landscapes, greenery and natural elements integrated into the living experience so architecture grows alongside its surroundings.",
+    text: "Greenery woven into everyday living.",
   },
 ];
 
@@ -130,7 +130,7 @@ const architecturalDetails: ArchDetail[] = [
     label: "01",
     title: "Exterior Façade",
     description:
-      "Calm horizontal bands, pale stone planes and rhythmic framing compose an elevation shaped to age with poise against the coastal skyline.",
+      "Calm bands and pale stone built to age well.",
     photo: "sky",
     focus: "50% 42%",
     caption: "The Horizon · Elevation study",
@@ -141,7 +141,7 @@ const architecturalDetails: ArchDetail[] = [
     label: "02",
     title: "Balcony Design",
     description:
-      "Deep planted overhangs shelter interiors from afternoon glare while vertical bronze fins introduce privacy and quiet architectural rhythm.",
+      "Planted overhangs and bronze fins for shade and privacy.",
     photo: "facade",
     focus: "62% 48%",
     caption: "The Horizon · Planted terraces",
@@ -152,7 +152,7 @@ const architecturalDetails: ArchDetail[] = [
     label: "03",
     title: "Material Combinations",
     description:
-      "Terracotta screens, natural teak and honed travertine come together in honest tonal harmony—tactile surfaces that soften daylight into warmth.",
+      "Terracotta, teak and travertine in warm harmony.",
     photo: "dining",
     focus: "58% 52%",
     caption: "AG Builders · Material palette",
@@ -163,7 +163,7 @@ const architecturalDetails: ArchDetail[] = [
     label: "04",
     title: "Natural Lighting",
     description:
-      "Generous glazed openings welcome coastal daylight deep indoors, transforming quietly as dusk settles across the hills and bay.",
+      "Large glazing brings in daylight, then dusk.",
     photo: "room",
     focus: "54% 50%",
     caption: "IndoHouse · Dusk illumination",
@@ -174,7 +174,7 @@ const architecturalDetails: ArchDetail[] = [
     label: "05",
     title: "Landscaping",
     description:
-      "Winding stone paths follow mature tree canopies, framing shaded arrivals and flowering garden pockets beneath the windows.",
+      "Stone paths through shaded arrivals and garden pockets.",
     photo: "garden",
     focus: "56% 52%",
     caption: "AG Builders · Canopy pathway",
@@ -185,7 +185,7 @@ const architecturalDetails: ArchDetail[] = [
     label: "06",
     title: "Interior Details",
     description:
-      "Warm timber soffits, woven textures and seamless thresholds extend everyday living spaces effortlessly toward the sea breeze.",
+      "Timber and woven textures open toward the sea breeze.",
     photo: "terrace",
     focus: "45% 56%",
     caption: "The Horizon · Living threshold",
@@ -637,13 +637,6 @@ export default function LegacyPage() {
             })}
           </div>
 
-          {/* Minimal chapter indicator in upper-right frame edge */}
-          <div className="avHistoryCounter" aria-hidden="true">
-            <span className="avCounterNow">{number(active)}</span>
-            <span className="avCounterSep" />
-            <span className="avCounterTotal">{number(count - 1)}</span>
-          </div>
-
           {/* Clean full-width timeline bar (no arrow buttons) */}
           <div
             className="avHistoryBar"
@@ -687,9 +680,7 @@ export default function LegacyPage() {
             Beyond Buildings. <i>A Way Of Thinking.</i>
           </h2>
           <p className="avPhilLead">
-            Great places are shaped by more than architecture. They emerge from
-            the relationship between people, nature, materials and the spaces we
-            share.
+            Great places are shaped by people, nature and the spaces we share.
           </p>
         </div>
 
@@ -780,8 +771,7 @@ export default function LegacyPage() {
               Architecture Is In <i>The Details.</i>
             </h2>
             <p>
-              Select or hover any study to inspect how proportion, shadow,
-              planting and material craft shape the experience of each home.
+              Hover any study to see the detail.
             </p>
           </div>
         </div>
@@ -877,9 +867,7 @@ export default function LegacyPage() {
               Where Architecture <i>Meets Nature.</i>
             </h2>
             <p>
-              Courtyards, sheltered walkways and layered planting are not
-              afterthoughts placed beside a building—they define the climate,
-              quietness and everyday rhythm of the community living within.
+              Courtyards, walkways and planting shape the climate and rhythm of a community.
             </p>
           </div>
         </div>
@@ -920,9 +908,7 @@ export default function LegacyPage() {
               <span className="avNatureIndex">I · Shade &amp; Arrival</span>
               <h3>Guided by the canopy</h3>
               <p>
-                Walkways wind naturally around trees and flowering edges,
-                turning the everyday return home into an unhurried transition
-                from street to stillness.
+                Paths wind around trees, turning the walk home into a pause.
               </p>
             </figcaption>
           </figure>
@@ -948,9 +934,7 @@ export default function LegacyPage() {
               <span className="avNatureIndex">II · Shared Ground</span>
               <h3>Places built for pause</h3>
               <p>
-                A shaded bench beside a screened colonnade gives neighbours room
-                to linger, read in filtered morning light and watch the garden
-                change through the seasons.
+                A shaded bench to linger, read and watch the garden change.
               </p>
             </figcaption>
           </figure>
@@ -972,9 +956,7 @@ export default function LegacyPage() {
               The Difference Is In <i>The Details.</i>
             </h2>
             <p>
-              Quiet permanence comes from honest textures, disciplined joinery
-              and the way natural light moves across stone, timber and carved
-              terracotta through the day.
+              Honest textures and good joinery, lit by moving daylight.
             </p>
           </div>
         </div>
@@ -1001,8 +983,7 @@ export default function LegacyPage() {
               <div>
                 <span>Filtered Light &amp; Joinery</span>
                 <p>
-                  Hand-crafted screen geometry softens noon sun across solid
-                  timber dining surfaces and pale travertine underfoot.
+                  Carved screens soften the noon sun across timber and stone.
                 </p>
               </div>
               <span className="avCraftTag">AG Builders</span>
@@ -1103,8 +1084,7 @@ export default function LegacyPage() {
             <i>Creating A Legacy.</i>
           </h2>
           <p>
-            The true measure of architecture is not only how it looks today, but
-            how meaningfully it becomes part of people&apos;s lives tomorrow.
+            The true measure of architecture is how it becomes part of people&apos;s lives.
           </p>
 
           <div className="avClosingActions">

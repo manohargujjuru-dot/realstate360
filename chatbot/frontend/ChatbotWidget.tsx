@@ -1162,7 +1162,6 @@ export default function ChatbotWidget({
               <Sparkles size={9} strokeWidth={2} className="avara-ai-spark mini" />
             </span>
             <span className="avara-ask-in" aria-hidden="true">Ask</span>
-            <span className="avara-ai-tag" aria-hidden="true">AI</span>
             <span className="avara-chat-launcher-text">Ask AG</span>
             {online && (
               <span className="avara-chat-launcher-dot" aria-label="Online" />

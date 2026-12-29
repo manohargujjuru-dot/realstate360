@@ -148,7 +148,8 @@ function Login({ onDone }: { onDone: () => void }) {
               aria-pressed={show}
               onClick={() => setShow(!show)}
             >
-              {show ? <EyeOff size={18} /> : <Eye size={18} />}
+              {show ? <EyeOff size={16} /> : <Eye size={16} />}
+              <b>{show ? "Hide" : "Show"}</b>
             </button>
           </label>
           {caps && <div className="royalHint">Caps Lock is on</div>}

@@ -86,12 +86,26 @@ function Model({ driver, url }: { driver: Driver; url?: string }) {
   );
 }
 const stages = ["Outline", "Structure", "Materials", "Finished form"];
+const stageNotes = [
+  "Sun path, sea breeze and the shape of the block are drawn first.",
+  "Cores, slabs and columns rise, one floor at a time.",
+  "Stone, timber and terracotta screens are fitted to the frame.",
+  "Balconies, glazing and the landscaped podium complete the building.",
+];
+// scroll position (0-1 of the build) each stage button jumps to
+const stageAt = [0.04, 0.3, 0.66, 1];
 export function Vision({ children }: { children: React.ReactNode }) {
   const node = useRef<HTMLElement>(null),
     sequence = useRef<HTMLDivElement>(null),
     driver = useRef(makeDriver()).current;
   const [phase, change] = useState(3);
   const lastPhase = useRef(3);
+  const trig = useRef<ScrollTrigger | null>(null);
+  const jump = (i: number) => {
+    const st = trig.current;
+    if (!st) return;
+    scrollTo({ top: st.start + (st.end - st.start) * stageAt[i], behavior: "smooth" });
+  };
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
     mm.add(
@@ -155,6 +169,7 @@ export function Vision({ children }: { children: React.ReactNode }) {
                 change(next);
               }
               el.style.setProperty("--built", p * 100 + "%");
+              el.style.setProperty("--built-n", String(p));
               const pc = el.querySelector<HTMLElement>(".buildPct");
               if (pc) pc.textContent = Math.round(p * 100) + "%";
               const fl = el.querySelector<HTMLElement>(".buildFloor");
@@ -162,12 +177,15 @@ export function Vision({ children }: { children: React.ReactNode }) {
             },
           },
         );
+        trig.current = t.scrollTrigger ?? null;
         return () => {
+          trig.current = null;
           t.scrollTrigger?.kill();
           t.kill();
           lastPhase.current = 3;
           change(3);
           el.style.removeProperty("--built");
+          el.style.removeProperty("--built-n");
         };
       },
     );
@@ -189,6 +207,10 @@ export function Vision({ children }: { children: React.ReactNode }) {
             alt=""
           />
           <Model driver={driver} />
+          <div className="studyRuler" aria-hidden="true">
+            <span>14</span>
+            <span>1</span>
+          </div>
         </div>
         <div className="visionCopy">
           <small>Architectural study · Concept</small>
@@ -208,8 +230,10 @@ export function Vision({ children }: { children: React.ReactNode }) {
           <ol className="buildSteps" aria-label="Construction stages">
             {stages.map((n, i) => (
               <li key={n} className={i < phase ? "done" : i === phase ? "now" : ""}>
-                <i />
-                {n}
+                <button type="button" onClick={() => jump(i)} aria-label={"Show stage: " + n}>
+                  <i />
+                  {n}
+                </button>
               </li>
             ))}
           </ol>
@@ -217,6 +241,9 @@ export function Vision({ children }: { children: React.ReactNode }) {
             <span>0{phase + 1} / 04</span>
             {stages[phase]}
           </div>
+          <p className="stageNote" key={"n" + phase} aria-live="polite">
+            {stageNotes[phase]}
+          </p>
           {children}
         </div>
       </section>

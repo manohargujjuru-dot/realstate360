@@ -8,9 +8,6 @@
 .fxTop .bar { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-linecap: round; }
 .fxTop:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-/* photos tilt toward the pointer */
-.homeCard .tourPhoto, .projectPhoto { position: relative; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.45s var(--ux-ease, ease); will-change: transform; }
-.homeCard .tourPhoto[data-tilt], .projectPhoto[data-tilt] { transition-duration: 0.12s; }
 
 /* magnetic buttons (independent `translate` property, so GSAP transforms are untouched) */
 main .btn, .hero .btn { translate: var(--tx, 0) var(--ty, 0); transition: translate 0.3s var(--ux-ease, ease), transform 0.25s var(--ux-ease, ease), box-shadow 0.25s var(--ux-ease, ease); }
@@ -22,30 +19,9 @@ main .btn, .hero .btn { translate: var(--tx, 0) var(--ty, 0); transition: transl
   .fxImg { clip-path: inset(0 100% 0 0); }
   .fxImg.fxIn { clip-path: inset(0 0 0 0); transition: clip-path 1.2s var(--ux-ease, ease); }
 
-  /* ribbon */
-  .fxRibbon .track { animation: fxSlide 46s linear infinite; }
-  .fxRibbon:hover .track { animation-play-state: paused; }
-  @keyframes fxSlide { to { transform: translateX(-50%); } }
 }
-@media (prefers-reduced-motion: reduce) { .fxRibbon .track { overflow-x: auto; } }
 
-.fxRibbon { overflow: hidden; background: var(--ocean); color: var(--gold); border-block: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); }
-.fxRibbon .track { display: flex; width: max-content; }
-.fxRibbon ul { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
-.fxRibbon li { display: inline-flex; align-items: center; gap: clamp(22px, 3vw, 46px); padding: clamp(14px, 1.8vw, 26px) 0 clamp(14px, 1.8vw, 26px) clamp(22px, 3vw, 46px); font: 500 clamp(22px, 2.8vw, 44px)/1 var(--editorial, Georgia, serif); font-style: italic; white-space: nowrap; letter-spacing: 0.01em; }
-.fxRibbon li i { font-style: normal; font-size: 0.5em; color: var(--bronze); }
-@media print { .fxProgress, .fxTop, .fxRibbon { display: none !important; } }
-
-/* Ribbon: smaller, in the site's UI sans-serif instead of the large italic serif */
-.fxRibbon li {
-  font: 600 12.5px/1 "Manrope Variable", system-ui, sans-serif;
-  font-style: normal;
-  text-transform: uppercase;
-  letter-spacing: 0.26em;
-  gap: clamp(18px, 2.2vw, 34px);
-  padding: 15px 0 15px clamp(18px, 2.2vw, 34px);
-}
-.fxRibbon li i { font-size: 9px; }
+@media print { .fxProgress, .fxTop { display: none !important; } }
 
 /* ===================== navigation bar ===================== */
 /* smart header: slides up while reading down, glass once the page has moved */

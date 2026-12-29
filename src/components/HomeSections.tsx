@@ -1,6 +1,5 @@
 // Home-page sections in the site theme: the "why start with a tour" block, the giant call to action
-// and the home-loan EMI calculator. Every number comes from the project data.
-import { useState } from "react";
+// and the plots showcase. Every number comes from the project data.
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Building2, Home, MapPinned, Trees } from "lucide-react";
 import { plots } from "../plots/data";
@@ -62,80 +61,32 @@ export function BigCta() {
   );
 }
 
-const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
-/** Home-loan EMI calculator with live results and a principal / interest split. */
-export function EmiCalculator() {
-  const [price, setPrice] = useState(6500000);
-  const [down, setDown] = useState(20);
-  const [rate, setRate] = useState(8.5);
-  const [years, setYears] = useState(20);
-  const loan = price * (1 - down / 100);
-  const r = rate / 1200,
-    n = years * 12;
-  const emi = r === 0 ? loan / n : (loan * r * (1 + r) ** n) / ((1 + r) ** n - 1);
-  const total = emi * n,
-    interest = total - loan;
-  const share = Math.round((loan / total) * 100);
-  const rows: [string, number, number, number, string, (v: number) => void, (v: number) => string][] = [
-    ["Property price", price, 1000000, 30000000, "100000", setPrice, inr],
-    ["Down payment", down, 5, 80, "1", setDown, (v) => v + "%"],
-    ["Interest rate", rate, 6, 14, "0.1", setRate, (v) => v.toFixed(1) + "%"],
-    ["Loan tenure", years, 5, 30, "1", setYears, (v) => v + " yrs"],
+/** Home: The Meadows plots – three photos and one short line. */
+export function PlotsShowcase() {
+  const shots = [
+    ["meadows", "Tree-lined avenue"],
+    ["plots-aerial", "Aerial view"],
+    ["plots-plan", "Master plan"],
   ];
   return (
-    <section className="pad emi" aria-labelledby="emiTitle">
-      <div className="emiHead">
-        <p className="eyebrow">Plan your purchase</p>
-        <h2 id="emiTitle">Home loan EMI calculator</h2>
+    <section className="pad plotsShow" aria-labelledby="plotsShowTitle">
+      <div className="plotsShowHead">
+        <h2 id="plotsShowTitle">
+          Land, <em>planned plot by plot.</em>
+        </h2>
+        <p>32 plots in four blocks, each with road access and greenery.</p>
       </div>
-      <div className="emiBox">
-        <div className="emiIn">
-          {rows.map(([label, v, min, max, step, set, fmt]) => (
-            <label key={label}>
-              <span>
-                {label}
-                <b>{fmt(v)}</b>
-              </span>
-              <input
-                type="range"
-                min={min}
-                max={max}
-                step={step}
-                value={v}
-                onChange={(e) => set(Number(e.target.value))}
-                style={{ ["--fill" as string]: ((v - min) / (max - min)) * 100 + "%" }}
-              />
-            </label>
-          ))}
-        </div>
-        <div className="emiOut" aria-live="polite">
-          <small>Monthly EMI</small>
-          <strong>{inr(emi)}</strong>
-          <div className="emiBar" aria-hidden="true">
-            <i style={{ width: share + "%" }} />
-          </div>
-          <dl>
-            <div>
-              <dt>Loan amount</dt>
-              <dd>{inr(loan)}</dd>
-            </div>
-            <div>
-              <dt>Total interest</dt>
-              <dd>{inr(interest)}</dd>
-            </div>
-            <div>
-              <dt>Total payable</dt>
-              <dd>{inr(total)}</dd>
-            </div>
-          </dl>
-          <Link className="rlPill" to="/contact">
-            Talk to our team
-            <i aria-hidden="true">
-              <ArrowUpRight size={20} />
-            </i>
-          </Link>
-        </div>
+      <div className="plotsShowGrid">
+        {shots.map(([id, label]) => (
+          <figure key={id}>
+            <img src={"./" + id + ".webp"} alt={"The Meadows " + label.toLowerCase()} loading="lazy" decoding="async" />
+            <figcaption>{label}</figcaption>
+          </figure>
+        ))}
       </div>
+      <Link className="btn plotsShowBtn" to="/properties/meadows">
+        Explore The Meadows <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
     </section>
   );
 }

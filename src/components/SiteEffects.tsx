@@ -49,7 +49,7 @@ function BackToTop() {
   );
 }
 
-/** Title / photo reveals, 3-D photo tilt and magnetic buttons – one small engine. */
+/** Title / photo reveals, magnetic buttons – one small engine. */
 function useEngine(pathname: string) {
   // 1. scroll reveals (titles wipe up, photos open like a curtain)
   useLayoutEffect(() => {
@@ -96,21 +96,13 @@ function useEngine(pathname: string) {
     };
   }, [pathname]);
 
-  // 2. tilt + magnetic buttons (delegated, mouse only)
+  // 2. magnetic buttons (delegated, mouse only)
   useEffect(() => {
     if (!finePointer() || reduced()) return;
-    let tilted: HTMLElement | null = null, pulled: HTMLElement | null = null;
+    let pulled: HTMLElement | null = null;
     const reset = (el: HTMLElement | null, ...vars: string[]) => el && vars.forEach((v) => el.style.removeProperty(v));
     const move = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
-      const card = t.closest?.(".homeCard .tourPhoto, .projectPhoto") as HTMLElement | null;
-      if (card !== tilted) (reset(tilted, "--rx", "--ry"), tilted?.removeAttribute("data-tilt"), (tilted = card));
-      if (card) {
-        const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--rx", ((0.5 - py) * 6).toFixed(2) + "deg");
-        card.style.setProperty("--ry", ((px - 0.5) * 8).toFixed(2) + "deg");
-        card.setAttribute("data-tilt", "1");
-      }
       const btn = t.closest?.("main .btn, .hero .btn") as HTMLElement | null;
       if (btn !== pulled) (reset(pulled, "--tx", "--ty"), (pulled = btn));
       if (btn) {
@@ -119,7 +111,7 @@ function useEngine(pathname: string) {
         btn.style.setProperty("--ty", (((e.clientY - r.top) / r.height - 0.5) * 6).toFixed(1) + "px");
       }
     };
-    const leave = () => (reset(tilted, "--rx", "--ry"), tilted?.removeAttribute("data-tilt"), reset(pulled, "--tx", "--ty"), (tilted = pulled = null));
+    const leave = () => (reset(pulled, "--tx", "--ty"), (pulled = null));
     document.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
     return () => {
@@ -360,23 +352,3 @@ export default function SiteFx() {
 }
 
 /** Endless ribbon of the developments and what they offer. */
-export function Ribbon({ items }: { items: string[] }) {
-  const row = (k: string) => (
-    <ul aria-hidden={k === "b"} key={k}>
-      {items.map((t) => (
-        <li key={k + t}>
-          {t}
-          <i aria-hidden="true">✦</i>
-        </li>
-      ))}
-    </ul>
-  );
-  return (
-    <section className="fxRibbon" aria-label="Our developments">
-      <div className="track">
-        {row("a")}
-        {row("b")}
-      </div>
-    </section>
-  );
-}
