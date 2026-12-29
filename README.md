@@ -14,6 +14,26 @@ npm run build
 npm run preview
 ```
 
+## Project layout
+
+```
+index.html            entry page (loads src/main.tsx)
+src/
+  main.tsx            router, header, footer, home page
+  pages/              About, Gallery, Legacy, Properties
+  components/         shared UI: hero, home sections, site effects, contact panel, 3D study
+  data/               inventory + shortlist data
+  styles/             site-wide CSS
+  intro/              scroll-driven opening film
+  plots/  tour/  sunset/   plot site tour, apartment tour, villa community tour
+  crm/                CRM front end (own CSS)
+chatbot/              AI property guide (frontend widget, backend routes, tests, data)
+server/               Express API, migrations, demo seeds
+public/               images served as-is
+tests/                browser + route + property tests   (npm run test:all runs everything)
+scripts/              one-off tools (render-study.cjs re-bakes the building stills)
+```
+
 ## Design
 
 The design uses midnight blue, champagne and warm ivory with locally bundled Cormorant Garamond headings. Edit premium.css for the website and tour/journey.css for the interactive views. Header navigation, property filters, room comparisons and the contact flow use the same local sample data.

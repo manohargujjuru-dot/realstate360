@@ -20,9 +20,9 @@ import {
   imagePath,
   type ProjectKey,
 } from "../catalog.mjs";
-import { plots, siteHeight } from "../../plots/viewData";
-import { Plate } from "../../plots/TourPlate";
-import { PlotImage } from "../../plots/Plate";
+import { plots, siteHeight } from "../../src/plots/viewData";
+import { Plate } from "../../src/plots/TourPlate";
+import { PlotImage } from "../../src/plots/Plate";
 import "./chatbot.css";
 
 interface Media {

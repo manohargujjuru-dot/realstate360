@@ -37,8 +37,8 @@ export async function migrate({ log = console.log } = {}) {
   // Plot inventory from the site's plot schedule (new plots only; existing
   // status, price and geometry are never overwritten). data.ts is TypeScript in a
   // CommonJS package, so load a temporary .mts copy (Node strips the types).
-  const tmp = path.join(os.tmpdir(), `avara-plots-${process.pid}.mts`);
-  fs.copyFileSync(path.join(here, "..", "plots", "data.ts"), tmp);
+  const tmp = path.join(os.tmpdir(), `ag-plots-${process.pid}.mts`);
+  fs.copyFileSync(path.join(here, "..", "src", "plots", "data.ts"), tmp);
   const { plots } = await import(pathToFileURL(tmp).href);
   fs.rmSync(tmp, { force: true });
   const project = (await query("SELECT id FROM projects ORDER BY created_at LIMIT 1")).rows[0];

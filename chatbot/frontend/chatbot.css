@@ -709,9 +709,6 @@
 .avara-unit:hover {
   border-color: #bc9760;
 }
-.avara-chat-lightbox .avara-placeholder {
-  min-height: 100px;
-}
 .avara-chat-options:has(> :nth-child(8):last-child) {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
