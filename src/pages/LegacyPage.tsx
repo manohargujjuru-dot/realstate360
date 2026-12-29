@@ -809,9 +809,6 @@ export default function LegacyPage() {
                 >
                   <span className="avDetailNum">{item.label}</span>
                   <span className="avDetailTitle">{item.title}</span>
-                  <span className="avDetailArrow" aria-hidden="true">
-                    <ArrowUpRight size={17} />
-                  </span>
                 </button>
               );
             })}

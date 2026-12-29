@@ -756,7 +756,7 @@
 
 .avDetailRow {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 24px;
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
   width: 100%;
@@ -795,21 +795,6 @@
 .avDetailTitle {
   font: 500 clamp(22px, 2.15vw, 31px)/1.12 var(--editorial);
   letter-spacing: -0.02em;
-}
-
-.avDetailArrow {
-  color: var(--brass);
-  opacity: 0;
-  transform: translate(-6px, 6px);
-  transition:
-    opacity 0.28s ease,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.avDetailRow.is-active .avDetailArrow,
-.avDetailRow:hover .avDetailArrow {
-  opacity: 1;
-  transform: translate(0, 0);
 }
 
 .avDetailsViewer {
@@ -1439,7 +1424,7 @@
   }
 
   .avDetailRow {
-    grid-template-columns: 34px minmax(0, 1fr) 20px;
+    grid-template-columns: 34px minmax(0, 1fr);
     padding: 16px 4px 16px 0;
   }
 
