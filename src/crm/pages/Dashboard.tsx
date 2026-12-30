@@ -126,7 +126,7 @@ export default function Dashboard() {
                 label: m.month,
                 bookings: m.bookings,
               }))}
-              series={[{ key: "bookings", color: "var(--accent)", name: "Bookings" }]}
+              series={[{ key: "bookings", color: "var(--gold)", name: "Bookings" }]}
             />
           </section>
         </div>
