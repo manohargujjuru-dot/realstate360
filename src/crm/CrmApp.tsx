@@ -221,12 +221,15 @@ function SignOut({ onConfirm }: { onConfirm: () => void }) {
   );
 }
 
-function Palette({ onClose }: { onClose: () => void }) {
+// Inline search in the top bar: results drop down right under the field.
+function GlobalSearch() {
   const nav = useNavigate();
   const [q, setQ] = useState("");
+  const [on, setOn] = useState(false);
   const dq = useDebounced(q, 200);
   const [res, setRes] = useState<Row[]>([]);
   const [hi, setHi] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (dq.trim().length < 2) return setRes([]);
     let dead = false;
@@ -237,45 +240,40 @@ function Palette({ onClose }: { onClose: () => void }) {
       dead = true;
     };
   }, [dq]);
-  const go = (r: Row) => (nav(r.to), onClose());
+  useEffect(() => {
+    const c = (e: MouseEvent) =>
+      box.current && !box.current.contains(e.target as Node) && setOn(false);
+    document.addEventListener("mousedown", c);
+    return () => document.removeEventListener("mousedown", c);
+  }, []);
+  const close = () => (setOn(false), setQ(""), setRes([]));
+  const go = (r: Row) => (nav(r.to), close());
   return (
-    <div
-      className="crmModalBack"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        className="crmModal"
-        role="dialog"
-        aria-label="Search"
-        style={{
-          width: "min(520px,100%)",
-          alignSelf: "start",
-          marginTop: "10svh",
-        }}
-      >
-        <label className="crmSearch" style={{ maxWidth: "none" }}>
-          <Search size={14} />
-          <input
-            autoFocus
-            value={q}
-            placeholder="Search leads, plots, units, projects, invoices…"
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") onClose();
-              else if (e.key === "ArrowDown")
-                (e.preventDefault(),
-                  setHi((h) => Math.min(res.length - 1, h + 1)));
-              else if (e.key === "ArrowUp")
-                (e.preventDefault(), setHi((h) => Math.max(0, h - 1)));
-              else if (e.key === "Enter" && res[hi]) go(res[hi]);
-            }}
-          />
-        </label>
-        <ul className="crmList click" style={{ marginTop: 6 }}>
+    <div className={"crmGS" + (on ? " on" : "")} ref={box}>
+      <label className="crmGlobal">
+        <Search size={14} />
+        <input
+          value={q}
+          placeholder="Search everything"
+          aria-label="Search everything"
+          onFocus={() => setOn(true)}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") (close(), (e.target as HTMLElement).blur());
+            else if (e.key === "ArrowDown")
+              (e.preventDefault(), setHi((h) => Math.min(res.length - 1, h + 1)));
+            else if (e.key === "ArrowUp")
+              (e.preventDefault(), setHi((h) => Math.max(0, h - 1)));
+            else if (e.key === "Enter" && res[hi]) go(res[hi]);
+          }}
+        />
+      </label>
+      {on && dq.trim().length >= 2 && (
+        <ul className="crmGSList crmList click">
           {res.map((r, i) => (
             <li
               key={r.type + r.to + r.title}
-              onClick={() => go(r)}
+              onMouseDown={(e) => (e.preventDefault(), go(r))}
               style={i === hi ? { background: "var(--hover)" } : undefined}
             >
               <div>
@@ -285,11 +283,9 @@ function Palette({ onClose }: { onClose: () => void }) {
               <span className="crmBadge">{r.type}</span>
             </li>
           ))}
-          {dq.trim().length >= 2 && !res.length && (
-            <li className="muted">No results</li>
-          )}
+          {!res.length && <li className="muted">No results</li>}
         </ul>
-      </div>
+      )}
     </div>
   );
 }
@@ -379,7 +375,6 @@ export default function CrmApp() {
     localStorage.setItem("avara.crm.collapsed", v ? "1" : "0");
     setCollapsed(v);
   };
-  const [pal, setPal] = useState(false);
   const [dark, setDark] = useState(
     () => localStorage.getItem("avara.crm.theme") === "dark",
   );
@@ -521,10 +516,7 @@ export default function CrmApp() {
               >
                 <Menu size={18} />
               </button>
-              <button className="crmGlobal" onClick={() => setPal(true)}>
-                <Search size={14} />
-                <span>Search everything</span>
-              </button>
+              <GlobalSearch />
               <div className="crmTopSpace" />
               <button
                 className="crmGhost"
@@ -625,7 +617,6 @@ export default function CrmApp() {
                 </m.div>
               </Suspense>
             </main>
-            {pal && <Palette onClose={() => setPal(false)} />}
           </div>
         </AskProvider>
       </Toasts>

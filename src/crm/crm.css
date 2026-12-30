@@ -2296,3 +2296,18 @@
 .crm .crmTable.stable { table-layout: fixed; min-width: 720px; }
 .crm .crmTable.stable td, .crm .crmTable.stable th { overflow-wrap: anywhere; }
 .crm .crmTable.stable td:first-child { min-width: 0; }
+
+/* ===== Inline top-bar search (no floating dialog) ===== */
+.crm .crmGS { position: relative; flex: 1; max-width: 420px; min-width: 0; }
+.crm .crmGS .crmGlobal { width: 100%; max-width: none; cursor: text; }
+.crm .crmGS .crmGlobal input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0 !important; box-shadow: none !important; background: none !important; color: var(--text); font: inherit; padding: 0; }
+.crm .crmGS .crmGlobal svg { flex: none; }
+.crm .crmGS.on .crmGlobal { border-color: var(--gold); }
+.crm .crmGSList { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60; margin: 0; padding: 4px; max-height: min(60svh, 420px); overflow: auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 8px; box-shadow: 0 12px 30px #0006; list-style: none; }
+@media (max-width: 600px) {
+  .crm .crmGS { flex: none; width: 34px; }
+  .crm .crmGS:not(.on) .crmGlobal { width: 34px; padding: 0; justify-content: center; }
+  .crm .crmGS:not(.on) .crmGlobal input { width: 0; flex: none; opacity: 0; }
+  .crm .crmGS.on { position: fixed; left: 8px; right: 8px; top: 8px; width: auto; max-width: none; z-index: 70; }
+  .crm .crmGS.on .crmGlobal { height: 38px; background: var(--panel); }
+}
