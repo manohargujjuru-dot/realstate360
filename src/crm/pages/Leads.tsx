@@ -251,7 +251,7 @@ export default function Leads() {
     dir: "desc" as "asc" | "desc",
   });
   const [modal, setModal] = useState<"" | "new" | "import">("");
-  const search = useDebounced(f.search, 300);
+  const search = useDebounced(f.search);
   const list = useList("/leads", {
     ...f,
     search,

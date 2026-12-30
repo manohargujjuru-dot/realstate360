@@ -89,32 +89,55 @@ export function reportRoutes(api) {
   // ================= global search (command palette) =================
   r.get("/search", wrap(async (req, res) => {
     const q = String(req.query.q || "").trim().slice(0, 60);
-    if (q.length < 2) return res.json([]);
-    const like = "%" + q + "%", out = [];
-    if (can(req, "lead:read")) {
-      const w = where(); const sc = leadScope(req.user, w.vals); if (sc) w.raw(sc);
-      w.add("(l.name ILIKE ? OR l.phone ILIKE ? OR l.email ILIKE ?)", like);
-      for (const l of (await query(`SELECT l.id,l.name,l.phone,s.name AS stage FROM leads l JOIN pipeline_stages s ON s.id=l.stage_id${w.sql()} ORDER BY l.updated_at DESC LIMIT 6`, w.vals)).rows)
-        out.push({ type: "Lead", title: l.name, sub: [l.phone, l.stage].filter(Boolean).join(" · "), to: "/crm/leads/" + l.id });
-    }
-    if (can(req, "plot:read")) {
-      for (const p of (await query(`SELECT p.id,p.code,p.status,pr.name AS project FROM plots p JOIN projects pr ON pr.id=p.project_id WHERE p.code ILIKE $1 ORDER BY p.code LIMIT 5`, [like])).rows)
-        out.push({ type: "Plot", title: p.code, sub: `${p.project} · ${p.status}`, to: "/crm/plots?search=" + encodeURIComponent(p.code) });
-    }
-    if (can(req, "unit:read")) {
-      for (const u of (await query(`SELECT u.id,u.unit_no,u.status,pr.name AS project FROM units u JOIN projects pr ON pr.id=u.project_id WHERE u.unit_no ILIKE $1 ORDER BY u.unit_no LIMIT 5`, [like])).rows)
-        out.push({ type: "Unit", title: u.unit_no, sub: `${u.project} · ${u.status}`, to: "/crm/units?search=" + encodeURIComponent(u.unit_no) });
-    }
-    if (can(req, "project:read")) {
-      for (const p of (await query(`SELECT id,name,code FROM projects WHERE name ILIKE $1 OR code ILIKE $1 LIMIT 4`, [like])).rows) out.push({ type: "Project", title: p.name, sub: p.code, to: "/crm/projects" });
-    }
-    if (can(req, "invoice:read")) {
-      const w = where(); const sc = leadScope(req.user, w.vals); if (sc) w.raw(sc);
-      w.add("i.number ILIKE ?", like);
-      for (const i of (await query(`SELECT i.id,i.number,l.name FROM invoices i JOIN leads l ON l.id=i.lead_id${w.sql()} ORDER BY i.id DESC LIMIT 4`, w.vals)).rows)
-        out.push({ type: "Invoice", title: i.number, sub: i.name, to: "/crm/payments?invoice=" + i.id });
-    }
-    res.json(out);
+    if (q.length < 1) return res.json([]);
+    const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
+    // Every source is queried at the same time, so results arrive as fast as the slowest one.
+    const groups = await Promise.all([
+      (async () => {
+        const out = [];
+        if (can(req, "lead:read")) {
+          const w = where(); const sc = leadScope(req.user, w.vals); if (sc) w.raw(sc);
+          w.add("(l.name ILIKE ? OR l.phone ILIKE ? OR l.email ILIKE ?)", like);
+          for (const l of (await query(`SELECT l.id,l.name,l.phone,s.name AS stage FROM leads l JOIN pipeline_stages s ON s.id=l.stage_id${w.sql()} ORDER BY l.updated_at DESC LIMIT 6`, w.vals)).rows)
+            out.push({ type: "Lead", title: l.name, sub: [l.phone, l.stage].filter(Boolean).join(" · "), to: "/crm/leads/" + l.id });
+        }
+        return out;
+      })(),
+      (async () => {
+        const out = [];
+        if (can(req, "plot:read")) {
+          for (const p of (await query(`SELECT p.id,p.code,p.status,pr.name AS project FROM plots p JOIN projects pr ON pr.id=p.project_id WHERE p.code ILIKE $1 ORDER BY p.code LIMIT 5`, [like])).rows)
+            out.push({ type: "Plot", title: p.code, sub: `${p.project} · ${p.status}`, to: "/crm/plots?search=" + encodeURIComponent(p.code) });
+        }
+        return out;
+      })(),
+      (async () => {
+        const out = [];
+        if (can(req, "unit:read")) {
+          for (const u of (await query(`SELECT u.id,u.unit_no,u.status,pr.name AS project FROM units u JOIN projects pr ON pr.id=u.project_id WHERE u.unit_no ILIKE $1 ORDER BY u.unit_no LIMIT 5`, [like])).rows)
+            out.push({ type: "Unit", title: u.unit_no, sub: `${u.project} · ${u.status}`, to: "/crm/units?search=" + encodeURIComponent(u.unit_no) });
+        }
+        return out;
+      })(),
+      (async () => {
+        const out = [];
+        if (can(req, "project:read")) {
+          for (const p of (await query(`SELECT id,name,code FROM projects WHERE name ILIKE $1 OR code ILIKE $1 LIMIT 4`, [like])).rows) out.push({ type: "Project", title: p.name, sub: p.code, to: "/crm/projects" });
+        }
+        return out;
+      })(),
+      (async () => {
+        const out = [];
+        if (can(req, "invoice:read")) {
+          const w = where(); const sc = leadScope(req.user, w.vals); if (sc) w.raw(sc);
+          w.add("i.number ILIKE ?", like);
+          for (const i of (await query(`SELECT i.id,i.number,l.name FROM invoices i JOIN leads l ON l.id=i.lead_id${w.sql()} ORDER BY i.id DESC LIMIT 4`, w.vals)).rows)
+            out.push({ type: "Invoice", title: i.number, sub: i.name, to: "/crm/payments?invoice=" + i.id });
+        }
+        return out;
+      })(),
+    ]);
+    res.json(groups.flat());
   }));
 
   // ================= reports =================

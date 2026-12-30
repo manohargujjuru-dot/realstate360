@@ -31,7 +31,7 @@ import {
   type User,
   type Stage,
 } from "./api";
-import { AskProvider, ErrorBox, Spinner, Toasts, useAsk, useDebounced } from "./ui";
+import { AskProvider, ErrorBox, Highlight, PageHighlight, Spinner, Toasts, matches, useAsk } from "./ui";
 import { EASE, RouteBar, m } from "./motion";
 import { SessionCtx, hasPerm, type Session } from "./session";
 import Sidebar from "./Sidebar";
@@ -226,20 +226,41 @@ function GlobalSearch() {
   const nav = useNavigate();
   const [q, setQ] = useState("");
   const [on, setOn] = useState(false);
-  const dq = useDebounced(q, 200);
+  const term = q.trim();
   const [res, setRes] = useState<Row[]>([]);
+  const [busy, setBusy] = useState(false);
   const [hi, setHi] = useState(0);
   const box = useRef<HTMLDivElement>(null);
+  const cache = useRef(new Map<string, Row[]>());
+  const last = useRef<{ q: string; rows: Row[] }>({ q: "", rows: [] });
   useEffect(() => {
-    if (dq.trim().length < 2) return setRes([]);
+    const key = term.toLowerCase();
+    if (!key) return (setRes([]), setBusy(false), undefined);
+    const hit = cache.current.get(key);
+    if (hit) return (setRes(hit), setBusy(false), setHi(0), undefined);
+    // Show something at once: narrow the previous answer while the new one loads.
+    const prev = last.current;
+    if (prev.q && key.startsWith(prev.q))
+      setRes(prev.rows.filter((r) => matches(r.title + " " + r.sub, key)));
+    setBusy(true);
     let dead = false;
-    get<Row[]>("/search?q=" + encodeURIComponent(dq))
-      .then((r) => !dead && (setRes(r), setHi(0)))
-      .catch(() => {});
+    const t = setTimeout(() => {
+      get<Row[]>("/search?q=" + encodeURIComponent(term))
+        .then((r) => {
+          if (dead) return;
+          cache.current.set(key, r);
+          last.current = { q: key, rows: r };
+          setRes(r);
+          setHi(0);
+        })
+        .catch(() => {})
+        .finally(() => !dead && setBusy(false));
+    }, 50);
     return () => {
       dead = true;
+      clearTimeout(t);
     };
-  }, [dq]);
+  }, [term]);
   useEffect(() => {
     const c = (e: MouseEvent) =>
       box.current && !box.current.contains(e.target as Node) && setOn(false);
@@ -268,7 +289,7 @@ function GlobalSearch() {
           }}
         />
       </label>
-      {on && dq.trim().length >= 2 && (
+      {on && term.length >= 1 && (
         <ul className="crmGSList crmList click">
           {res.map((r, i) => (
             <li
@@ -277,13 +298,19 @@ function GlobalSearch() {
               style={i === hi ? { background: "var(--hover)" } : undefined}
             >
               <div>
-                <b>{r.title}</b>
-                <small>{r.sub}</small>
+                <b>
+                  <Highlight text={r.title} term={term} />
+                </b>
+                <small>
+                  <Highlight text={r.sub || ""} term={term} />
+                </small>
               </div>
               <span className="crmBadge">{r.type}</span>
             </li>
           ))}
-          {!res.length && <li className="muted">No results</li>}
+          {!res.length && (
+            <li className="muted">{busy ? "Searching…" : "No results found"}</li>
+          )}
         </ul>
       )}
     </div>
@@ -479,6 +506,7 @@ export default function CrmApp() {
               (dark ? " dark" : "")
             }
           >
+            <PageHighlight />
             <RouteBar routeKey={loc.pathname} />
             <div className="crmScrim" onClick={() => setNav(false)} />
             <div className="crmNav">

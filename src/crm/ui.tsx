@@ -207,7 +207,7 @@ export function useList(
     reload: r.reload,
   };
 }
-export function useDebounced<T>(v: T, ms = 300) {
+export function useDebounced<T>(v: T, ms = 120) {
   const [d, setD] = useState(v);
   useEffect(() => {
     const t = setTimeout(() => setD(v), ms);
@@ -463,6 +463,90 @@ export const Stat = ({
   </div>
 );
 
+// ---------- search-term highlighting ----------
+// One reusable matcher: case-insensitive, partial matches anywhere, each word of the
+// search is highlighted wherever it appears.
+const escRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export const termRegex = (term: string) => {
+  const t = term.trim().split(/\s+/).filter(Boolean).map(escRe);
+  return t.length ? new RegExp("(" + t.join("|") + ")", "gi") : null;
+};
+export const matches = (text: string | undefined | null, term: string) => {
+  const t = term.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const x = (text || "").toLowerCase();
+  return t.every((w) => x.includes(w));
+};
+export function Highlight({ text, term }: { text: string; term?: string }) {
+  const re = useMemo(() => (term ? termRegex(term) : null), [term]);
+  if (!re || !text) return <>{text}</>;
+  const parts = text.split(re);
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 ? (
+          <mark key={i} className="crmMark">
+            {p}
+          </mark>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
+// Tables and lists: highlight with the CSS Highlight API (no DOM changes, so React is
+// never disturbed). FilterBar publishes its search text here.
+let pageTerm = "";
+export const setPageTerm = (t: string) => {
+  pageTerm = t;
+  window.dispatchEvent(new Event("crm-term"));
+};
+export function PageHighlight() {
+  useEffect(() => {
+    const hs = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights;
+    const HL = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
+    if (!hs || !HL) return;
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      hs.delete("crmhl");
+      const re = termRegex(pageTerm);
+      const root = document.querySelector(".crmMain");
+      if (!re || !root) return;
+      const ranges: Range[] = [];
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n && ranges.length < 600; n = w.nextNode()) {
+        const el = n.parentElement;
+        if (!el || el.closest(".crmFilters,select,option,script,style,.crmHead,.crmTabs,th")) continue;
+        const txt = n.nodeValue || "";
+        re.lastIndex = 0;
+        for (let m = re.exec(txt); m; m = re.exec(txt)) {
+          if (!m[0]) break;
+          const r = new Range();
+          r.setStart(n, m.index);
+          r.setEnd(n, m.index + m[0].length);
+          ranges.push(r);
+        }
+      }
+      if (ranges.length) hs.set("crmhl", new HL(...ranges));
+    };
+    const sched = () => {
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    window.addEventListener("crm-term", sched);
+    const root = document.querySelector(".crmMain");
+    const mo = new MutationObserver(sched);
+    if (root) mo.observe(root, { childList: true, subtree: true, characterData: true });
+    sched();
+    return () => {
+      window.removeEventListener("crm-term", sched);
+      mo.disconnect();
+      hs.delete("crmhl");
+    };
+  }, []);
+  return null;
+}
+
 // ---------- searchable dropdown ----------
 export type Opt = { value: string; label: string; hint?: string };
 export function Combo({
@@ -494,7 +578,7 @@ export function Combo({
   const [picked, setPicked] = useState<Opt | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const menuEl = useRef<HTMLDivElement>(null);
-  const dq = useDebounced(q, 250);
+  const dq = useDebounced(q, 80);
   useEffect(() => {
     if (!open || !load) return;
     let dead = false;
@@ -647,8 +731,12 @@ export function Combo({
                 onMouseDown={(e) => (e.preventDefault(), choose(o))}
               >
                 <span>
-                  {o.label}
-                  {o.hint && <small>{o.hint}</small>}
+                  <Highlight text={o.label} term={q} />
+                  {o.hint && (
+                    <small>
+                      <Highlight text={o.hint} term={q} />
+                    </small>
+                  )}
                 </span>
                 {o.value === value && <Check size={13} />}
               </li>
@@ -1245,6 +1333,12 @@ export function FilterBar({
   onSearch?: (s: string) => void;
   placeholder?: string;
 }) {
+  const has = !!onSearch;
+  useEffect(() => {
+    if (!has) return;
+    setPageTerm(search ?? "");
+    return () => setPageTerm("");
+  }, [search, has]);
   return (
     <div className="crmFilters">
       {onSearch && (

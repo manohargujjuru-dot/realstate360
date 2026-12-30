@@ -2305,9 +2305,49 @@
 .crm .crmGS.on .crmGlobal { border-color: var(--gold); }
 .crm .crmGSList { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60; margin: 0; padding: 4px; max-height: min(60svh, 420px); overflow: auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 8px; box-shadow: 0 12px 30px #0006; list-style: none; }
 @media (max-width: 600px) {
-  .crm .crmGS { flex: none; width: 34px; }
-  .crm .crmGS:not(.on) .crmGlobal { width: 34px; padding: 0; justify-content: center; }
-  .crm .crmGS:not(.on) .crmGlobal input { width: 0; flex: none; opacity: 0; }
-  .crm .crmGS.on { position: fixed; left: 8px; right: 8px; top: 8px; width: auto; max-width: none; z-index: 70; }
-  .crm .crmGS.on .crmGlobal { height: 38px; background: var(--panel); }
+  /* The field stays in the top bar between the menu and the theme / bell buttons. */
+  .crm .crmGS { flex: 1 1 0; width: auto; max-width: none; min-width: 0; }
+  .crm .crmGS .crmGlobal { height: 34px; padding: 0 10px; }
+  .crm .crmGS .crmGlobal input { font-size: 14px; }
+  .crm .crmGSList { position: fixed; left: 8px; right: 8px; top: 54px; max-height: calc(100svh - 70px); }
+}
+.crm .crmTopSpace { flex: 0 0 0; }
+@media (min-width: 601px) { .crm .crmTopSpace { flex: 1; } }
+
+/* ===== Search-term highlight (theme colour) ===== */
+.crm mark.crmMark { background: #c9984a55; color: inherit; font-weight: 800; border-radius: 3px; padding: 0 1px; box-shadow: inset 0 -2px 0 var(--gold); }
+::highlight(crmhl) { background-color: #c9984a66; color: inherit; }
+.crm .crmGS .crmGlobal { justify-content: flex-start; }
+
+/* ===== Small laptops & short screens ===== */
+/* Dialogs: header and Save / Cancel stay visible while the fields scroll. */
+.crm .crmModal { max-height: calc(100svh - 24px); overscroll-behavior: contain; }
+.crm .crmModal > header { position: sticky; top: -12px; z-index: 3; margin: -12px -14px 8px; padding: 12px 14px 8px; background: var(--panel); }
+.crm .crmModal .crmForm footer { position: sticky; bottom: -12px; z-index: 3; grid-column: 1 / -1; margin: 4px -14px -12px; padding: 10px 14px 12px; background: var(--panel); border-top: 1px solid var(--line); }
+.crm .crmModal .crmForm > .full, .crm .crmModal .crmForm > .crmField.full { grid-column: 1 / -1; }
+@media (max-width: 560px) { .crm .crmModal .crmForm { grid-template-columns: 1fr; } }
+@media (max-height: 600px) { .crm .crmModalBack { padding: 6px; } .crm .crmModal { max-height: calc(100svh - 12px); } }
+
+/* One control height everywhere, so fields on the same row line up. */
+.crm .crmField input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.crm .crmField select { height: 38px; box-sizing: border-box; }
+.crm .crmField .crmComboBtn, .crm .crmField .crmComboField { min-height: 38px; height: 38px; box-sizing: border-box; }
+.crm .crmField .crmComboField input { height: 34px; }
+
+/* Narrower menu on 13–14" screens so the page keeps its room. */
+@media (min-width: 901px) and (max-width: 1280px) { .crm.crmShell:not(.navCollapsed) { --navw: 232px; } }
+
+/* Dashboard tiles fill every row evenly (no lone tile on the last row). */
+@media (min-width: 601px) and (max-width: 1320px) {
+  .crm .dashKpis { grid-template-columns: repeat(6, 1fr); }
+  .crm .dashKpis .dashKpi { grid-column: span 2; }
+  .crm .dashKpis .dashKpi:nth-child(n + 4) { grid-column: span 3; }
+  .crm .crmStats:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, 1fr); }
+  .crm .crmStats:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .crm .crmStats:has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 3; }
+}
+.crm .dashKpi small { padding-right: 44px; }
+@media (min-width: 901px) and (max-width: 1280px) {
+  .crm .crmNav a { font-size: 14px; }
+  .crm .crmNav a > span, .crm .crmNav a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
