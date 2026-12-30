@@ -118,7 +118,7 @@ function Notify() {
   return (
     <section className="crmCard" style={{ maxWidth: 560 }}>
       <h2>Notification preferences</h2>
-      <table className="crmTable">
+      <div className="crmTableWrap"><table className="crmTable">
         <thead>
           <tr>
             <th>Event</th>
@@ -149,7 +149,7 @@ function Notify() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <button
         className="crmBtn small"
         onClick={() =>

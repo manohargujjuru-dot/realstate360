@@ -249,7 +249,6 @@ export default function Pipeline() {
           ]}
           onSubmit={async (v) => {
             const b = clean(splitItem(v));
-            delete b.assigned_to;
             await post("/deals", b);
             toast("Deal created");
             setAdd(false);

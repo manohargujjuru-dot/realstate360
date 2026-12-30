@@ -73,6 +73,7 @@ export default function Bookings() {
         />
       </FilterBar>
       <DataTable
+        stable
         loading={list.loading}
         rows={list.items}
         onRow={(b) => setOpen(b.id)}

@@ -92,7 +92,7 @@ export function salesRoutes(api) {
     res.json({ ...d, history });
   }));
   r.post("/deals", need("deal:create"), wrap(async (req, res) => {
-    const b = parse(z.object({ lead_id: z_.uuid, plot_id: z_.idO, unit_id: z_.idO, offer_amount: z_.num, notes: z_.str(1000) }).refine((v) => !(v.plot_id && v.unit_id), { message: "choose a plot or a unit, not both" }), req.body);
+    const b = parse(z.object({ lead_id: z_.uuid, assigned_to: z_.idO, plot_id: z_.idO, unit_id: z_.idO, offer_amount: z_.num, notes: z_.str(1000) }).refine((v) => !(v.plot_id && v.unit_id), { message: "choose a plot or a unit, not both" }), req.body);
     const id = await tx(async (db) => {
       const lead = await leadOr404(req, b.lead_id, db);
       let projectId = null, item = null;
@@ -105,7 +105,7 @@ export function salesRoutes(api) {
       }
       const { rows } = await db.query(
         `INSERT INTO deals(lead_id,project_id,plot_id,unit_id,offer_amount,notes,assigned_to,created_by,stage) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'New Inquiry') RETURNING id`,
-        [b.lead_id, projectId, b.plot_id ?? null, b.unit_id ?? null, b.offer_amount ?? null, b.notes ?? null, lead.assigned_to || req.user.id, req.user.id])
+        [b.lead_id, projectId, b.plot_id ?? null, b.unit_id ?? null, b.offer_amount ?? null, b.notes ?? null, (b.assigned_to && can(req, "lead:assign") ? b.assigned_to : lead.assigned_to) || req.user.id, req.user.id])
         .catch((e) => { if (e.code === "23505") throw conflict("This customer already has an open deal on that property"); throw e; });
       await db.query("INSERT INTO deal_stage_history(deal_id,to_stage,user_id) VALUES($1,'New Inquiry',$2)", [rows[0].id, req.user.id]);
       await activity(db, b.lead_id, req.user.id, "system", "Deal created" + (item ? " for " + item.code : ""));

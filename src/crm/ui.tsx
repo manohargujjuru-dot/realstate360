@@ -1,6 +1,7 @@
 // Shared building blocks for every CRM screen: toasts, dialogs, data hooks,
 // searchable dropdowns, config-driven forms, tables, pager and charts.
 import { AnimatePresence, CountUp, EASE, m } from "./motion";
+import { createPortal } from "react-dom";
 import {
   createContext,
   useCallback,
@@ -23,6 +24,17 @@ import {
 } from "lucide-react";
 import { STATUS_COLORS, get, nice, qs, uploadFile, type Row } from "./api";
 import { Skyline, hashSeed } from "./art";
+
+// ---------- portal layer ----------
+// Dialogs, drawers and dropdown lists render on <body> (still inside a .crm scope),
+// so no transformed / clipped / stacked page container can hide or shift them.
+export function Layer({ children }: { children: React.ReactNode }) {
+  const dark = !!document.querySelector(".crm.crmShell.dark");
+  return createPortal(
+    <div className={"crm crmAskLayer" + (dark ? " dark" : "")}>{children}</div>,
+    document.body,
+  );
+}
 
 // ---------- toasts ----------
 // bad: true = error, "warn" = warning, otherwise success.
@@ -51,9 +63,9 @@ export function Toasts({ children }: { children: React.ReactNode }) {
               key={t.id}
               layout
               className={t.bad === "warn" ? "warn" : t.bad ? "bad" : ""}
-              initial={{ opacity: 0, x: 48, scale: 0.96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 48, scale: 0.96 }}
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.96 }}
               transition={{ duration: 0.28, ease: EASE }}
             >
               {t.text}
@@ -98,8 +110,6 @@ export function AskProvider({ children }: { children: React.ReactNode }) {
     <AskCtx.Provider value={ask}>
       {children}
       {o && (
-        // Rendered outside the app shell, so re-enter the .crm style scope.
-        <div className="crm crmAskLayer">
         <Modal title={o.title} onClose={() => close(null)} small>
           <form
             className="crmForm one"
@@ -134,7 +144,6 @@ export function AskProvider({ children }: { children: React.ReactNode }) {
             </footer>
           </form>
         </Modal>
-        </div>
       )}
     </AskCtx.Provider>
   );
@@ -236,6 +245,7 @@ export function Modal({
     return () => document.removeEventListener("keydown", k);
   }, [close]);
   return (
+    <Layer>
     <m.div
       className="crmModalBack"
       onMouseDown={(e) => e.target === e.currentTarget && close()}
@@ -261,6 +271,7 @@ export function Modal({
         {children}
       </m.div>
     </m.div>
+    </Layer>
   );
 }
 export function Drawer({
@@ -283,6 +294,7 @@ export function Drawer({
     return () => document.removeEventListener("keydown", k);
   }, [onClose]);
   return (
+    <Layer>
     <div
       className="crmDrawerBack"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
@@ -300,6 +312,7 @@ export function Drawer({
         <div className="body">{children}</div>
       </div>
     </div>
+    </Layer>
   );
 }
 export function Tabs({
@@ -480,6 +493,7 @@ export function Combo({
   const [hi, setHi] = useState(0);
   const [picked, setPicked] = useState<Opt | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const menuEl = useRef<HTMLDivElement>(null);
   const dq = useDebounced(q, 250);
   useEffect(() => {
     if (!open || !load) return;
@@ -497,6 +511,7 @@ export function Combo({
     const c = (e: MouseEvent) =>
       root.current &&
       !root.current.contains(e.target as Node) &&
+      !menuEl.current?.contains(e.target as Node) &&
       setOpen(false);
     document.addEventListener("mousedown", c);
     return () => document.removeEventListener("mousedown", c);
@@ -612,7 +627,9 @@ export function Combo({
         </button>
       )}
       {open && pos && (
+        <Layer>
         <m.div
+          ref={menuEl}
           className="crmComboMenu"
           style={{ left: pos.left, top: pos.top, width: pos.width }}
           initial={{ opacity: 0, y: -6, scale: 0.98 }}
@@ -641,10 +658,20 @@ export function Combo({
             )}
           </ul>
         </m.div>
+        </Layer>
       )}
     </div>
   );
 }
+// Filter dropdowns list "All …" for the empty choice, never the field's own name.
+const allLabel = (label: string) => {
+  const t = label.trim();
+  if (/^(all|any)\b/i.test(t)) return t;
+  if (/[/]/.test(t)) return "All";
+  const w = t === t.toUpperCase() ? t : t.toLowerCase();
+  if (/s$/i.test(w)) return "All " + w;
+  return "All " + (/[^aeiou]y$/i.test(w) ? w.slice(0, -1) + "ies" : w + "s");
+};
 export const SelectBox = ({
   value,
   onChange,
@@ -664,7 +691,7 @@ export const SelectBox = ({
     onChange={(e) => onChange(e.target.value)}
     className={value ? "set" : ""}
   >
-    <option value="">{placeholder || label}</option>
+    <option value="">{placeholder || allLabel(label)}</option>
     {options.map((o) =>
       typeof o === "string" ? (
         <option key={o} value={o}>
@@ -1044,6 +1071,7 @@ export function DataTable<T = Row>({
   selected,
   onSelect,
   rowClass,
+  stable,
 }: {
   cols: Col<T>[];
   rows: T[];
@@ -1056,13 +1084,15 @@ export function DataTable<T = Row>({
   selected?: Set<string>;
   onSelect?: (s: Set<string>) => void;
   rowClass?: (r: T) => string;
+  /** Fixed column widths, so filtering never makes the columns jump. */
+  stable?: boolean;
 }) {
   const id = (r: T) => String((r as Row)[rowKey]);
   const all =
     rows.length > 0 && selected && rows.every((r) => selected.has(id(r)));
   return (
     <div className={"crmTableWrap" + (loading ? " loading" : "")}>
-      <table className="crmTable">
+      <table className={"crmTable" + (stable ? " stable" : "")}>
         <thead>
           <tr>
             {onSelect && (

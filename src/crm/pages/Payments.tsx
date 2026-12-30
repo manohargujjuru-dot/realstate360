@@ -204,7 +204,7 @@ export function InvoiceView({
             <br />
             <b>Property:</b> {i.project} · {i.item}
           </p>
-          <table className="crmTable">
+          <div className="crmTableWrap"><table className="crmTable">
             <thead>
               <tr>
                 <th>Description</th>
@@ -220,7 +220,7 @@ export function InvoiceView({
                 <td className="right">{inrFull(i.amount)}</td>
               </tr>
             </tbody>
-          </table>
+          </table></div>
           <h3 style={{ fontSize: 12, margin: "10px 0 4px" }}>
             Payments received
           </h3>
@@ -406,24 +406,29 @@ export default function Payments() {
             />
           </>
         )}
-        <input
-          type="date"
-          aria-label="From"
-          value={f.from}
-          onChange={(e) => set("from")(e.target.value)}
-          style={{ width: 140 }}
-        />
-        <input
-          type="date"
-          aria-label="To"
-          value={f.to}
-          onChange={(e) => set("to")(e.target.value)}
-          style={{ width: 140 }}
-        />
+        <label className="crmDateF">
+          <span>From</span>
+          <input
+            type="date"
+            aria-label="From"
+            value={f.from}
+            onChange={(e) => set("from")(e.target.value)}
+          />
+        </label>
+        <label className="crmDateF">
+          <span>To</span>
+          <input
+            type="date"
+            aria-label="To"
+            value={f.to}
+            onChange={(e) => set("to")(e.target.value)}
+          />
+        </label>
       </FilterBar>
       {tab === "invoices" ? (
         <>
           <DataTable
+        stable
             loading={inv.loading}
             rows={inv.items}
             onRow={(i) => setView(i.id)}
@@ -498,6 +503,7 @@ export default function Payments() {
         </>
       ) : (
         <DataTable
+        stable
           loading={pays.loading}
           rows={pays.items}
           onRow={(p) => setRcpt(p.id)}

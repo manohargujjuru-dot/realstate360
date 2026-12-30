@@ -228,7 +228,7 @@ export default function Dashboard() {
           {d.performance.length > 0 && (
             <section className="crmCard">
               <h2>Salesperson performance</h2>
-              <table className="crmTable">
+              <div className="crmTableWrap"><table className="crmTable">
                 <thead>
                   <tr>
                     <th>Name</th>
@@ -247,7 +247,7 @@ export default function Dashboard() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             </section>
           )}
           <section className="crmCard">
